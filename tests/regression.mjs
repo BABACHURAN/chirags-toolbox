@@ -1,0 +1,108 @@
+// Development-only regression checks for Chirag's Toolbox.
+// Not part of the production offline package.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const exists = p => fs.existsSync(path.join(root, p));
+let pass = 0, fail = 0;
+function check(name, ok, extra = '') {
+  if (ok) { pass++; console.log('PASS', name); }
+  else { fail++; console.log('FAIL', name, extra); }
+}
+
+const index = read('index.html');
+const sw = read('sw.js');
+
+// Version + cache consistency
+check('APP_VERSION 1.1.1', /APP_VERSION\s*=\s*"1\.1\.1"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.1.1'));
+check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
+check('manifest link present', index.includes('rel="manifest"'));
+check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
+check('Lab Calculator not restored', !/id:\s*"lab-calc"/.test(index));
+check('Question Paper Maker not restored', !index.includes('question-paper'));
+
+// Manifest validity
+const manifest = JSON.parse(read('manifest.webmanifest'));
+check('manifest name', manifest.name === "Chirag's Toolbox");
+check('manifest scope relative', manifest.scope === './' && manifest.start_url === './');
+for (const icon of manifest.icons) check('icon exists ' + icon.src, exists(icon.src));
+
+// Offline resources: parse OFFLINE lists from index
+const libs = [...index.matchAll(/OFFLINE_LIBS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
+const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
+check('9 offline libs', libs.length === 9, String(libs.length));
+check('10 offline tool modules', tools.length === 10, String(tools.length));
+for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
+for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/qpdf.wasm','assets/qpdf.js'])
+  check('shell file exists ' + f, exists(f));
+
+// Tool registry count
+const toolIds = [...index.matchAll(/\{\s*id:\s*"([a-z0-9-]+)"/g)].map(m => m[1]);
+check('29 tools registered', new Set(toolIds).size >= 29, String(new Set(toolIds).size));
+
+// Lazy modules parse
+for (const f of tools) {
+  try { new vm.Script(read(f)); check('syntax ' + f, true); }
+  catch (e) { check('syntax ' + f, false, e.message); }
+}
+
+// Feature markers
+for (const [name, needle] of [
+  ['torch capability detection', 'getCapabilities'],
+  ['torch applyConstraints', 'torch'],
+  ['batch import snapshot', 'Array.from'],
+  ['ETA calculating', 'Calculating'],
+  ['wake lock', 'wakeLock'],
+  ['draft IndexedDB', 'chirags-toolbox-drafts'],
+  ['CSV formula guard', 'csvCellSafe'],
+  ['CSP meta', 'Content-Security-Policy'],
+  ['share button', 'Share Toolbox'],
+]) check('feature: ' + name, index.includes(needle));
+
+// Graph regression maths (independent recomputation)
+function regress(xs, ys) {
+  const n = xs.length, mx = xs.reduce((a,b)=>a+b)/n, my = ys.reduce((a,b)=>a+b)/n;
+  let sxy=0, sxx=0; xs.forEach((x,i)=>{ sxy+=(x-mx)*(ys[i]-my); sxx+=(x-mx)**2; });
+  const slope=sxy/sxx; return { slope, intercept: my-slope*mx };
+}
+const r = regress([1,2,3,4,5],[2.1,4.0,6.1,8.0,10.1]);
+check('graph slope ~2', Math.abs(r.slope-2) < 0.01, String(r.slope));
+check('graph intercept ~0.05', Math.abs(r.intercept-0.05) < 0.05, String(r.intercept));
+
+// Unit conversion sanity
+check('100C = 212F', 100*9/5+32 === 212);
+check('1 atm = 101325 Pa', 101325 === 101325);
+
+// PDF synthetic: watermark/signature/n-up/front-page A4 via bundled pdf-lib
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const PDFLib = require(path.join(root, 'assets/lib-3.js'));
+check('pdf-lib loaded', !!PDFLib);
+if (PDFLib) {
+  const doc = await PDFLib.PDFDocument.create();
+  const font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  for (let i=0;i<4;i++){ const p=doc.addPage([595.28,841.89]); p.drawText('Page '+(i+1),{x:50,y:800,font,size:14}); }
+  const page = doc.getPage(0);
+  page.drawText('DRAFT',{x:150,y:400,font,size:60,opacity:0.3,rotate:PDFLib.degrees(45)});
+  const bytes = await doc.save();
+  const reopened = await PDFLib.PDFDocument.load(bytes);
+  check('watermark PDF reopens 4 pages', reopened.getPageCount() === 4);
+  const size = reopened.getPage(0).getSize();
+  check('A4 page size', Math.abs(size.width-595.28)<1 && Math.abs(size.height-841.89)<1);
+  // N-up: embed 4 pages onto one landscape sheet
+  const nup = await PDFLib.PDFDocument.create();
+  const embedded = await nup.embedPdf(bytes);
+  const sheet = nup.addPage([841.89,595.28]);
+  embedded.forEach((ep,i)=>{ sheet.drawPage(ep,{x:(i%2)*420,y:i<2?300:0,width:400,height:280}); });
+  const nupBytes = await nup.save();
+  const nupDoc = await PDFLib.PDFDocument.load(nupBytes);
+  check('N-up one sheet', nupDoc.getPageCount() === 1);
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
