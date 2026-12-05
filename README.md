@@ -3,7 +3,9 @@
 A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.2.6 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+**Current source version:** 1.3.0 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+
+**v1.3.0 adds:** standalone AI Background Remover (with local mask editing) and an offline Resume / CV Builder, plus Settings grouped into seven categories.
 
 **Technology:** Vanilla JavaScript · HTML · CSS · WebAssembly · PWA
 
@@ -59,10 +61,10 @@ Unit Converter + Scientific Constants · Graph Plotter
 ## Architecture
 
 Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
-all 30 tools are lazy-loaded through 15 tool modules; expensive work uses Web Workers where
+all 32 tools are lazy-loaded through 17 tool modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.2.6`) ; offline packs are per-version, so after an update the new version
+(`chirags-toolbox-v1.3.0`) ; offline packs are per-version, so after an update the new version
 needs its own offline download before it is offline-ready.
 
 Shared CSS lives in `assets/app.css`, and the reusable Cloudflare integration in `assets/cloud-api.js`. The development-time `tools/generate-manifest.mjs` regenerates resource hashes. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
