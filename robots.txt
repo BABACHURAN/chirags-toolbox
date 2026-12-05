@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://babachuran.github.io/chirags-toolbox/sitemap.xml

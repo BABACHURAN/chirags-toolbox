@@ -10,12 +10,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Toolbox" />
-<meta name="description" content="Chirag's Toolbox — audit, PDF, scanning, image and tuition tools that process files locally on your device." />
+<meta name="description" content="Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://babachuran.github.io/chirags-toolbox/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Chirag's Toolbox" />
+<meta property="og:title" content="Chirag's Toolbox – Free Offline PDF &amp; Student Tools" />
+<meta property="og:description" content="Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device." />
+<meta property="og:url" content="https://babachuran.github.io/chirags-toolbox/" />
+<meta property="og:image" content="https://babachuran.github.io/chirags-toolbox/icon-512.png" />
+<meta property="og:image:alt" content="Chirag's Toolbox app icon" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Chirag's Toolbox – Free Offline PDF &amp; Student Tools" />
+<meta name="twitter:description" content="Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device." />
+<meta name="twitter:image" content="https://babachuran.github.io/chirags-toolbox/icon-512.png" />
+<meta name="twitter:image:alt" content="Chirag's Toolbox app icon" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
-<title>Chirag's Toolbox</title>
+<title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.1.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+</script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <style>
@@ -57,6 +74,7 @@ body.in-tool .wrap{padding-bottom:40px}
 .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;min-width:0}
 .brandmark .box{color:var(--ink);display:grid;place-items:center;flex:none}
 .brandmark .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandmark h1.bname-wrap{font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;margin:0;min-width:0;display:flex;align-items:center}
 .topbar .spacer{flex:1}
 .sidebar{display:none}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line-soft);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -415,7 +433,7 @@ footer{font-size:12.5px;margin-top:28px}
 <header class="topbar">
   <div class="topbar-in">
     <button class="iconbtn hidden" id="backBtn" aria-label="Go back" title="Go back"><span class="sr-only">Go back</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname" id="brandText">toolbox.</span></div>
+    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><h1 class="bname-wrap"><span class="bname" id="brandText">toolbox.</span><span class="sr-only"> — Chirag&rsquo;s Toolbox: Free Offline PDF &amp; Student Tools</span></h1></div>
     <div class="spacer"></div>
     <button class="iconbtn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode"><span class="sr-only">Toggle dark mode</span><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
     <button class="iconbtn" id="headerSettingsBtn" aria-label="Open settings" title="Open settings"><span class="sr-only">Open settings</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></button>
@@ -448,6 +466,8 @@ footer{font-size:12.5px;margin-top:28px}
 
     <footer>
       <p><strong>Private by design.</strong> Every tool runs inside your browser. Files, passwords and data you enter are never uploaded, and file contents are never stored — only your favourite tools and recent tool names are remembered on this device.</p>
+      <p style="margin-top:12px;text-align:center"><button class="btn small" id="shareBtnHome" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share Toolbox</button></p>
+      <p class="status" id="shareMsgHome" role="status" aria-live="polite" style="text-align:center"></p>
       <p style="margin-top:10px;font-weight:600;color:var(--ink);text-align:center">Made with ❤️ Chirag (baba_churan)</p>
     </footer>
   </div>
@@ -526,7 +546,7 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Privacy &amp; data</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first. There are no accounts and no mandatory server uploads — GitHub Pages only hosts the app&rsquo;s own files, and the files you process never leave this device to reach it. You can also clear this app&rsquo;s browser storage at any time from your browser settings.</p>
       <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
       <div class="seg" role="group" aria-label="Scanner draft recovery">
         <button data-drafts-set="off" aria-pressed="true">Off</button>
@@ -544,6 +564,8 @@ footer{font-size:12.5px;margin-top:28px}
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
       <p style="margin:6px 0 0;color:var(--ink2);font-size:13.5px">The first screen loads no tool libraries: PDF, Excel and QR engines — and the calculator, QR and receipt tool modules — are fetched only when a tool is opened, and heavy work runs one job at a time.</p>
+      <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
+      <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="panel">
       <h2>Licenses &amp; dependencies</h2>
@@ -1419,6 +1441,22 @@ function confirmSheet(title,text,btnLabel,onYes){
     '<div class="row"><button class="btn" data-sheet-close>Cancel</button><button class="btn danger" id="sheetYes">'+esc(btnLabel)+"</button></div>");
   $("#sheetYes").addEventListener("click",()=>{closeSheet();onYes()});
 }
+/* ============ Share Toolbox (Stage 6) ============
+   Web Share API where available; otherwise copy the canonical link to
+   the clipboard and say so in the status line next to the button used.
+   A dismissed share sheet (AbortError) is not an error — stay silent. */
+const SHARE_URL="https://babachuran.github.io/chirags-toolbox/";
+function shareReport(el,msg,ok){if(el)statusBox(el,ok?"ok":"err",esc(msg))}
+async function shareToolbox(msgEl){
+  const data={title:"Chirag's Toolbox – Free Offline PDF & Student Tools",text:"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.",url:SHARE_URL};
+  if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(SHARE_URL);shareReport(msgEl,"Link copied — paste it anywhere to share Chirag's Toolbox.",true);return}
+  catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=SHARE_URL;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand&&document.execCommand("copy");ta.remove();shareReport(msgEl,ok?"Link copied — paste it anywhere to share Chirag's Toolbox.":"Copy this link to share: "+SHARE_URL,!!ok)}
+  catch(e){shareReport(msgEl,"Copy this link to share: "+SHARE_URL,false)}
+}
+const _shS=$("#shareBtnSettings");if(_shS)_shS.addEventListener("click",()=>shareToolbox($("#shareMsg")));
+const _shH=$("#shareBtnHome");if(_shH)_shH.addEventListener("click",()=>shareToolbox($("#shareMsgHome")));
 $("#clearFavsBtn").addEventListener("click",()=>confirmSheet("Clear favourites?","All starred tools will be unstarred. This only affects this device.","Clear favourites",()=>{setFavs([]);renderSettings()}));
 $("#clearRecentBtn").addEventListener("click",()=>confirmSheet("Clear recent tools?","The Recent tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderSettings()}));
 
