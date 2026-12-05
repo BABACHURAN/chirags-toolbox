@@ -10,7 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Toolbox" />
 <meta name="description" content="Chirag's Toolbox — audit, PDF, scanning, image and tuition tools that process files locally on your device." />
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox</title>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -474,9 +477,10 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>Offline</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened — the tool libraries load later, so unopened tools fail without internet. The offline pack fixes that: it saves the app shell and <b>all</b> tool libraries to this device in one go.</p>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
+      <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="18" value="0" aria-label="Offline pack download progress"></progress>
+        <progress id="offlineProgress" max="19" value="0" aria-label="Offline pack download progress"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
         <button class="btn small hidden" id="offlineCancelBtn" type="button">Cancel download</button>
       </div>
@@ -805,7 +809,7 @@ function lowEndDevice(){
    low-memory behaviour is ON when the user turned the toggle on OR the
    device was auto-detected as low-end; the toggle itself only ever
    reflects the manual choice. ---- */
-const APP_VERSION="2026.12.05-scanq2";
+const APP_VERSION="2026.12.05-offline1";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1151,7 +1155,7 @@ function renderSettings(){
   $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
   updateInstallBtn();
-  refreshOfflineStatus();
+  refreshSwStatus();
 }
 function confirmSheet(title,text,btnLabel,onYes){
   openSheet(title,"<p>"+esc(text)+"</p>",
@@ -1178,6 +1182,51 @@ $("#installBtn").addEventListener("click",async()=>{
     '<button class="btn primary block" data-sheet-close>Got it</button>');
 });
 
+/* ============ service worker: register sw.js so the published site can launch offline ============
+   The registration path is relative, so the worker's scope follows the
+   /chirags-toolbox/ subdirectory on GitHub Pages. Registration only runs in
+   secure contexts where a sw.js can exist (https or localhost); anywhere
+   else — including previews without one — the failure is caught and
+   Settings simply reports the worker as unavailable. No reload is ever
+   forced: when a new worker takes control, the existing update banner
+   offers the reload instead. */
+const SW_STATE={supported:("serviceWorker" in navigator),registered:false,active:false,controlling:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)};
+function swStatusText(){
+  if(!SW_STATE.supported)return "Not available in this browser — offline launch needs the published site in a browser that supports service workers.";
+  if(SW_STATE.controlling&&SW_STATE.active)return "Active — the service worker is controlling this page, so the toolbox can launch offline.";
+  if(SW_STATE.registered)return "Registered, but not controlling this page yet — reload the app once so it takes over.";
+  return "Not registered on this copy — the service worker registers on the published site.";
+}
+function refreshSwStatus(){
+  SW_STATE.controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+  const el=$("#swStatus"); if(el)el.textContent=swStatusText();
+  refreshOfflineStatus();
+}
+function initServiceWorker(){
+  if(!SW_STATE.supported)return;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{SW_STATE.controlling=true;refreshSwStatus()});
+  const okProto=location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+  if(!okProto)return;
+  const track=reg=>{
+    if(!reg)return;
+    SW_STATE.registered=true;
+    if(reg.active)SW_STATE.active=true;
+    const watch=sw=>{if(sw)sw.addEventListener("statechange",()=>{if(sw.state==="activated"){SW_STATE.active=true;refreshSwStatus()}})};
+    watch(reg.active||reg.waiting||reg.installing);
+    reg.addEventListener("updatefound",()=>watch(reg.installing));
+    refreshSwStatus();
+  };
+  const register=()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      track(reg);
+      return navigator.serviceWorker.ready;
+    }).then(reg=>{track(reg)}).catch(()=>{SW_STATE.registered=false;refreshSwStatus()});
+  };
+  if(document.readyState==="complete")register();
+  else window.addEventListener("load",register);
+}
+initServiceWorker();
+
 /* ============ offline pack: save shell + every tool library into the service-worker cache ============
    The GitHub Pages deployment loads its tool libraries as assets/lib-1.js … lib-9.js and only
    runtime-caches each one after its tool is first opened online — so a home-screen shortcut
@@ -1187,8 +1236,8 @@ $("#installBtn").addEventListener("click",async()=>{
    searches every cache — so files saved here are found whichever cache they landed in. */
 const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
 const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js"];
-const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
-const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline-v1";
+const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
+const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline";
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
 function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
 function setOfflineMsg(text,kind){
@@ -1223,8 +1272,10 @@ async function refreshOfflineStatus(){
   }
   try{
     const n=await countOfflineCached(), total=OFFLINE_FILES.length;
-    if(n>=total)line.textContent="Offline pack complete — all "+total+" files saved. Every tool works offline.";
-    else if(n>0)line.textContent=n+" of "+total+" offline files saved on this device. Download the pack to save the rest.";
+    const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    if(n>=total&&controlling)line.textContent="Offline Ready — all "+total+" files saved and the service worker is controlling this page. Every tool works offline.";
+    else if(n>=total)line.textContent="All "+total+" files saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline.";
+    else if(n>0)line.textContent=n+" of "+total+" offline files saved on this device — "+(total-n)+" missing. Download the pack to save the rest.";
     else line.textContent="Not downloaded yet — no offline files saved on this device.";
   }catch(e){
     line.textContent="Couldn't check the offline cache on this device.";
@@ -1259,13 +1310,13 @@ async function downloadOfflinePack(){
     if(offlineCancel){cancelled=true;break} /* safe between files: everything saved so far stays saved */
     const f=OFFLINE_FILES[i];
     try{
-      const res=await fetch(f,{credentials:"same-origin"});
+      const res=await fetch(f,{credentials:"same-origin",cache:"reload"});
       if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
       await cache.put(f,res);
       ok++;
     }catch(e){failed.push(f)}
     if(bar){bar.value=i+1;bar.setAttribute("aria-valuenow",String(Math.round((i+1)/total*100)))}
-    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
+    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files ("+Math.round((i+1)/total*100)+"%) · "+(total-i-1)+" left · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
   }
   if(cancelBtn)cancelBtn.classList.add("hidden");
   if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files saved in "+fmtElapsed(Date.now()-t0)+".";
@@ -1277,7 +1328,10 @@ async function downloadOfflinePack(){
     return;
   }
   if(!failed.length){
-    setOfflineMsg("Offline pack ready — all "+total+" files saved. Open your home-screen shortcut or the installed app without internet and every tool will work.","ok");
+    const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    setOfflineMsg(controlling
+      ?"Offline Ready — all "+total+" files saved and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
+      :"All "+total+" files saved. The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
   }else if(ok){
     setOfflineMsg("Saved "+ok+" of "+total+" files. Couldn't save: "+failed.join(", ")+". Check your connection and tap Download again — already-saved files are kept.","err");
   }else{
