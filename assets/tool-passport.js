@@ -1,5 +1,11 @@
 "use strict";
-/* Lazy tool module — Passport Photo Studio (v1.2.3: AI processing
+/* Lazy tool module — Passport Photo Studio (v1.2.4: Cloudflare
+   Turnstile bot verification gates the one cloud step — the official
+   Turnstile script is lazy-loaded only when Remove Background is
+   tapped, a fresh single-use token is obtained BEFORE any upload,
+   the photo is sent only after verification passes (token in the
+   X-Turnstile-Token header, raw body and Content-Type unchanged),
+   and the widget is removed after every operation; v1.2.3: AI processing
    lock — while background removal runs, every route that could
    replace the photo is disabled and setFile() refuses to run, so a
    photo can no longer be changed mid-request; v1.2.1: Android file
@@ -17,6 +23,16 @@
 /*PASSPORT-CORE-START*/
 const PP_API="https://chirags-toolbox-api.city16448.workers.dev/remove-background";
 const PP_MAX_UPLOAD=5*1024*1024;
+/* v1.2.4 Cloudflare Turnstile (bot verification for the one cloud
+   step). The site key is PUBLIC by design — it ships in the page and
+   only identifies this site's widget; the secret key exists solely
+   inside the Cloudflare Worker and never appears in frontend code.
+   The script URL is the official explicit-render build; it is loaded
+   lazily, only when Remove Background is tapped, and is never part
+   of the offline pack. */
+const PP_TURNSTILE_KEY="0x4AAAAAAGhgQ1XLkFI106LN";
+const PP_TURNSTILE_SRC="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const PP_TURNSTILE_ACTION="remove_background";
 const PP_PHOTO_PRESETS=[
  {id:"35x45",label:"35 × 45 mm — India passport / most visas",w:35,h:45},
  {id:"35x35",label:"35 × 35 mm",w:35,h:35},
@@ -204,6 +220,36 @@ function ppPngDpi300(b){
 }
 /*PASSPORT-CORE-END*/
 
+/* v1.2.4: lazy loader for the official Turnstile script. It runs ONLY
+   when Remove Background is tapped in this tool — never at app load,
+   never for any other tool, never during offline editing or export —
+   and the script is never cached into the offline pack (it is not in
+   OFFLINE_FILES and the service worker never sees a request for it
+   from anywhere else). A failed or hung load clears the cached
+   promise so a later tap can try again, and rejects so the caller can
+   tell the user verification could not load — WITHOUT uploading
+   anything. The 20 s cap turns a blocked/hung script into that clear
+   error instead of an endless wait. */
+let _ppTsLoad=null;
+function ppLoadTurnstile(){
+  if(window.turnstile&&typeof window.turnstile.render==="function")return Promise.resolve(window.turnstile);
+  if(_ppTsLoad)return _ppTsLoad;
+  _ppTsLoad=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src=PP_TURNSTILE_SRC;s.async=true;
+    const timer=setTimeout(()=>fail(new Error("Turnstile script load timed out")),20000);
+    function fail(e){clearTimeout(timer);_ppTsLoad=null;try{s.remove()}catch(err){}reject(e)}
+    s.onload=()=>{
+      clearTimeout(timer);
+      if(window.turnstile&&typeof window.turnstile.render==="function")resolve(window.turnstile);
+      else fail(new Error("Turnstile script loaded without its API"));
+    };
+    s.onerror=()=>fail(new Error("Turnstile script failed to load"));
+    document.head.appendChild(s);
+  });
+  return _ppTsLoad;
+}
+
 RENDER["passport-photo"]=function(root){
   const S={
     snap:null,          /* memory-backed snapshot of the chosen photo (ppSnapshotFile); the original picker File is never retained */
@@ -217,6 +263,11 @@ RENDER["passport-photo"]=function(root){
     bg:"white", bgCustom:"#87b5e5",
     photoW:35, photoH:45,
     busy:false, aborter:null, cancelFlag:false, timeoutFlag:false,
+    /* v1.2.4: while a Turnstile verification is pending, this holds the
+       function that rejects its promise — the Cancel button and the
+       tool-cleanup path call it so cancelling aborts the verification
+       wait immediately, not just the fetch. Null at all other times. */
+    verifyReject:null,
     /* AUD-003 generation counters: photoGen increments every time a new
        photo is selected (and when the tool is left); reqGen increments
        every time a background-removal request starts, is cancelled or
@@ -236,9 +287,10 @@ RENDER["passport-photo"]=function(root){
   +'<p class="kbd-note" data-fileinfo>No photo chosen yet. You can also drag &amp; drop a photo onto the editor below.</p>'
   +'<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px">'
   +'<b>Optional: remove the background (online)</b>'
-  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Remove background uploads this photo to your Cloudflare Worker for AI processing. Keeping the original stays fully on-device. The photo is sent only when you tap the button below — never automatically — and this app never stores it.</p>'
+  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Remove background first runs a quick Cloudflare bot check (Turnstile — it may show a short challenge in the box below), and only after that check passes is this photo uploaded to your Cloudflare Worker for AI processing. The verification token is single-use and is never stored. Keeping the original stays fully on-device. The photo is sent only when you tap the button below — never automatically — and this app never stores it.</p>'
   +'<div class="row"><button type="button" class="btn primary" data-remove-bg disabled>Remove background</button>'
   +'<button type="button" class="btn danger hidden" data-cancel-bg>Cancel</button></div>'
+  +'<div data-turnstile class="hidden" style="margin-top:10px" role="group" aria-label="Cloudflare bot verification challenge"></div>'
   +'<div data-cutseg class="hidden" style="margin-top:10px"><div class="seg" role="group" aria-label="Which photo to use">'
   +'<button type="button" data-src="orig" aria-pressed="true">Original</button>'
   +'<button type="button" data-src="cut" aria-pressed="false">Background removed</button></div></div>'
@@ -549,6 +601,64 @@ RENDER["passport-photo"]=function(root){
     if(!blob||blob.size>PP_MAX_UPLOAD)throw new Error("This photo is too large to shrink under the 5 MB upload limit on this device. Keeping the original instead.");
     return {blob:blob,type:"image/jpeg",note:"Your photo was "+fmtBytes(S.snap.size)+", so a smaller copy ("+fmtBytes(blob.size)+") was made on this device to fit the 5 MB upload limit. Only that copy is sent."};
   }
+  /* ----- v1.2.4 Cloudflare Turnstile bot verification -----
+     One fresh, single-use token per background-removal operation. The
+     widget is rendered explicitly into [data-turnstile] only for the
+     duration of the check and removed after every operation; the
+     token lives only in a local variable in the request handler, is
+     sent exactly once in the X-Turnstile-Token header, and is never
+     persisted (not localStorage, not IndexedDB, not the offline
+     pack). Expired, timed-out and error callbacks mark the token
+     dead — it is never reused, and no upload happens without a
+     token: there is deliberately no unverified fallback path. */
+  let tsWidgetId=null;
+  function tsCleanup(){
+    if(tsWidgetId!==null){
+      try{if(window.turnstile&&typeof window.turnstile.remove==="function")window.turnstile.remove(tsWidgetId)}catch(e){}
+      tsWidgetId=null;
+    }
+    const box=q("turnstile");
+    if(box){box.innerHTML="";box.classList.add("hidden")}
+  }
+  function tsError(code){const e=new Error("turnstile-"+code);e.tsCode=code;return e}
+  /* Resolves with the fresh token; rejects with a tsError whose
+     tsCode is "blocked" (script could not load — ad-blocker, no
+     internet, CSP), "failed" (widget error / verification did not
+     pass), "expired", "timeout" (challenge or overall wait cap) or
+     "cancelled" (Cancel button / tool closed / superseded). The
+     Cancel path reaches the pending wait through S.verifyReject. */
+  function runTurnstile(stale){
+    return new Promise((resolve,reject)=>{
+      let settled=false;
+      const cancel=()=>finish(reject,tsError("cancelled"));
+      const finish=(fn,val)=>{if(settled)return;settled=true;S.verifyReject=null;fn(val)};
+      S.verifyReject=cancel;
+      (async()=>{
+        let ts;
+        try{ts=await ppLoadTurnstile()}
+        catch(e){finish(reject,tsError("blocked"));return}
+        if(settled)return;
+        if(stale()){finish(reject,tsError("cancelled"));return}
+        const box=q("turnstile");
+        box.innerHTML="";box.classList.remove("hidden");
+        /* A challenge the user walks away from must not hold the
+           processing lock (or a half-open widget) forever. */
+        const waitTimer=setTimeout(()=>finish(reject,tsError("timeout")),120000);
+        const done=(fn,val)=>{clearTimeout(waitTimer);finish(fn,val)};
+        S.verifyReject=()=>{clearTimeout(waitTimer);finish(reject,tsError("cancelled"))};
+        try{
+          tsWidgetId=ts.render(box,{
+            sitekey:PP_TURNSTILE_KEY,
+            action:PP_TURNSTILE_ACTION,
+            callback:t=>done(resolve,t),
+            "expired-callback":()=>done(reject,tsError("expired")),
+            "error-callback":()=>done(reject,tsError("failed")),
+            "timeout-callback":()=>done(reject,tsError("timeout"))
+          });
+        }catch(e){clearTimeout(waitTimer);finish(reject,tsError("failed"))}
+      })();
+    });
+  }
   q("remove-bg").addEventListener("click",async()=>{
     if(!S.snap||S.busy)return;
     /* AUD-003: this request owns (reqGen, photoGen). The generation is
@@ -572,15 +682,25 @@ RENDER["passport-photo"]=function(root){
     try{
       const prep=await prepareUpload();
       if(stale())return;
-      if(prep.note)statusBox(s1,"info",esc(prep.note)+" Removing background — this can take up to a minute…");
-      else statusBox(s1,"info","Removing background — this can take up to a minute…");
+      /* v1.2.4: bot verification comes BEFORE any upload. A fresh
+         Turnstile token is obtained for this one operation, and the
+         photo leaves the device only after verification passes. If
+         the script is blocked, verification fails/expires/times out
+         or the user cancels, runTurnstile rejects and NO upload
+         happens — there is no unverified fallback. */
+      statusBox(s1,"info",(prep.note?esc(prep.note)+" ":"")+"Verifying you&rsquo;re human&hellip; a short challenge may appear below.");
+      let token=await runTurnstile(stale);
+      tsCleanup(); /* the token is captured — the widget's job is done, remove it now */
+      if(stale()){token=null;return}
+      statusBox(s1,"info","Removing background — this can take up to a minute…");
       const ctrl=new AbortController();S.aborter=ctrl;
       const timer=setTimeout(()=>{S.timeoutFlag=true;ctrl.abort()},60000);
       let res;
       try{
-        res=await fetch(PP_API,{method:"POST",headers:{"Content-Type":prep.type},body:prep.blob,signal:ctrl.signal});
-      }finally{clearTimeout(timer)}
+        res=await fetch(PP_API,{method:"POST",headers:{"Content-Type":prep.type,"X-Turnstile-Token":token},body:prep.blob,signal:ctrl.signal});
+      }finally{clearTimeout(timer);token=null} /* single-use token: dropped as soon as the request settles — never stored, never reused, and a failed upload is never retried with it */
       if(stale())return;
+      if(res.status===429)throw new Error("The background service is receiving too many requests right now (rate limit, HTTP 429). Your original photo is unchanged — wait a moment, then try again.");
       if(!res.ok)throw new Error("The background service replied with an error (HTTP "+res.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
       const outBuf=new Uint8Array(await res.arrayBuffer());
       if(stale())return;
@@ -606,6 +726,12 @@ RENDER["passport-photo"]=function(root){
       if(S.cancelFlag)statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
       else if(S.timeoutFlag)statusBox(s1,"err","Background removal timed out after 60 seconds. Check your connection and try again — your original photo is unchanged.");
       else if(e&&e.name==="AbortError")statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
+      /* v1.2.4: verification failures — in every one of these the
+         photo was NOT uploaded and the original is unchanged. */
+      else if(e&&e.tsCode==="blocked")statusBox(s1,"err","Bot verification couldn&rsquo;t load — check your connection, or disable any content blocker for this site, then try again. Your photo was not uploaded, and your original photo is unchanged.");
+      else if(e&&e.tsCode==="expired")statusBox(s1,"err","Bot verification expired before it completed. Your photo was not uploaded — tap Remove background to verify again. Your original photo is unchanged.");
+      else if(e&&e.tsCode==="timeout")statusBox(s1,"err","Bot verification timed out. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
+      else if(e&&e.tsCode==="failed")statusBox(s1,"err","Bot verification didn&rsquo;t pass. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
       else statusBox(s1,"err",esc((e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection."));
     }finally{
       /* Only the CURRENT request may reset the busy/button state — a
@@ -613,6 +739,7 @@ RENDER["passport-photo"]=function(root){
          hide the Cancel button of the request that replaced it. */
       if(!stale()){
         S.busy=false;S.aborter=null;
+        tsCleanup(); /* v1.2.4: no widget or challenge survives the operation, whatever path it took */
         q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
         setProcessingLock(false); /* v1.2.3: release the processing lock with the rest of this request's UI state */
       }
@@ -623,6 +750,11 @@ RENDER["passport-photo"]=function(root){
        as stale, abort the fetch, and reset the UI here — the stale
        request's own finally-block deliberately does not touch it. */
     S.cancelFlag=true;S.reqGen++;
+    /* v1.2.4: cancelling also aborts a pending Turnstile verification
+       wait and removes the widget — the stale request's finally-block
+       will not touch the UI again, so both happen here. */
+    if(S.verifyReject){const vr=S.verifyReject;S.verifyReject=null;try{vr()}catch(e){}}
+    tsCleanup();
     if(S.aborter){try{S.aborter.abort()}catch(e){}S.aborter=null}
     S.busy=false;
     q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
@@ -894,6 +1026,10 @@ RENDER["passport-photo"]=function(root){
        generations so a late response is stale even if this same tool is
        reopened later, then abort the fetch itself. */
     S.reqGen++;S.photoGen++;
+    /* v1.2.4: leaving mid-verification aborts the wait and removes
+       the widget; no token is kept anywhere. */
+    if(S.verifyReject){try{S.verifyReject()}catch(e){}S.verifyReject=null}
+    tsCleanup();
     if(S.aborter)try{S.aborter.abort()}catch(e){}
     if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
     if(S.origImg&&S.origImg.close)try{S.origImg.close()}catch(e){}

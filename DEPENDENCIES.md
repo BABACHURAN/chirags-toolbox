@@ -1,4 +1,4 @@
-# Dependency Inventory — Chirag's Toolbox v1.2.3
+# Dependency Inventory — Chirag's Toolbox v1.2.4
 
 All libraries are bundled locally (no runtime CDN) and lazy-loaded where practical.
 Versions below are taken from the bundled files themselves and verified against
@@ -18,7 +18,7 @@ enforced before caching.
 | assets/lib-9.js / assets/qpdf.js | QPDF (Emscripten loader, @neslinesli93/qpdf-wasm 0.3.1) | QPDF 12.2.0 | Apache-2.0 / ISC | PDF encrypt/decrypt worker loader |
 | assets/qpdf.wasm | QPDF WebAssembly | 12.2.0, 1,334,286 bytes | Apache-2.0 | PDF encryption engine |
 
-## v1.2.3 security updates
+## v1.2.4 security updates
 
 - SheetJS 0.18.5 → 0.20.3: fixes CVE-2023-30533 (prototype pollution when
   reading crafted files) and CVE-2024-22363 (ReDoS). Fixed releases are
@@ -54,7 +54,7 @@ and jsPDF generates simple documents/tables.
 - Offline assets are versioned (`?v=1.1.2`), SHA-256 verified before
   caching, staged, and promoted atomically; see `sw.js`.
 
-## Cloud service (v1.2.3)
+## Cloud service (v1.2.4)
 
 Passport Photo Studio background removal optionally POSTs the chosen photo
 (raw bytes, max 5 MB) to `https://chirags-toolbox-api.city16448.workers.dev/remove-background`

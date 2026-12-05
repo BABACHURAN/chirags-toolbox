@@ -127,3 +127,35 @@ test('image tools: header, long filename ellipsis, same-file reselection', async
   await input.setInputFiles(file);
   await expect(page.locator('.filerow.imgrow')).toHaveCount(2);
 });
+
+test('turnstile: fresh token header, no upload before verification', async ({ page }) => {
+  let apiCalls = 0; let tokenSeen = null;
+  await page.route('**/challenges.cloudflare.com/**', async route => {
+    await route.fulfill({ status: 200, contentType: 'application/javascript', body: `
+      window.turnstile = { render: (el, opts) => { setTimeout(() => opts.callback && opts.callback('tok-test-1'), 50); return 'w1'; }, remove: () => {}, reset: () => {} };` });
+  });
+  await page.route('**/remove-background', async route => {
+    apiCalls++; tokenSeen = route.request().headers()['x-turnstile-token'];
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
+    await route.fulfill({ status: 200, contentType: 'image/png', body: png });
+  });
+  await openTool(page, 'Passport Photo Studio');
+  const png = await syntheticPng(page);
+  await page.locator('main input[type=file][accept*="image/jpeg"]').first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: /^Remove background$/ }).click();
+  await expect(page.locator('[data-change-photo]')).toBeEnabled({ timeout: 15000 });
+  expect(apiCalls).toBe(1);
+  expect(tokenSeen).toBe('tok-test-1');
+});
+
+test('turnstile: blocked script means no upload', async ({ page }) => {
+  let apiCalls = 0;
+  await page.route('**/challenges.cloudflare.com/**', route => route.abort('failed'));
+  await page.route('**/remove-background', async route => { apiCalls++; await route.abort('failed'); });
+  await openTool(page, 'Passport Photo Studio');
+  const png = await syntheticPng(page);
+  await page.locator('main input[type=file][accept*="image/jpeg"]').first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: /^Remove background$/ }).click();
+  await expect(page.locator('[data-change-photo]')).toBeEnabled({ timeout: 30000 });
+  expect(apiCalls).toBe(0);
+});

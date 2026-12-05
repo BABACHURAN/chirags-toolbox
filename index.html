@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://chirags-toolbox-api.city16448.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://challenges.cloudflare.com; worker-src 'self' blob:; img-src 'self' blob: data:; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://chirags-toolbox-api.city16448.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.3","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.4","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -583,7 +583,7 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>Privacy &amp; data</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device — with one optional, clearly-marked exception in Passport Photo Studio, described below. Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates (the app&rsquo;s own files are hosted on GitHub Pages; the files you process never go there). Camera access is used only while you scan.</p>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and — only if you turn it on below — scanner drafts. Offline resources live in the browser cache, which the browser can evict if the device runs very low on space. Each kind of data can be cleared separately below; every clear asks for confirmation first, and you can also clear this app&rsquo;s storage from your browser settings.</p>
-      <div class="setrow"><div class="grow"><b>Passport Photo Studio — background removal (optional, online)</b><p>Every other tool is fully on-device, and so is Passport Photo Studio unless you tap its &ldquo;Remove background&rdquo; button. Only then is that one photo uploaded to the toolbox&rsquo;s own Cloudflare Worker for AI background removal; the transparent PNG result comes straight back to this device. The upload never happens automatically, the app never stores the photo (not in localStorage, not in IndexedDB), and keeping the original photo stays fully on-device.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Passport Photo Studio — background removal (optional, online)</b><p>Every other tool is fully on-device, and so is Passport Photo Studio unless you tap its &ldquo;Remove background&rdquo; button. Tapping it first runs a Cloudflare Turnstile bot verification in your browser — Cloudflare&rsquo;s script loads only at that moment, it may show a short challenge, and it helps confirm the request comes from a person rather than a bot. Only after that check passes is that one photo uploaded to the toolbox&rsquo;s own Cloudflare Worker for AI background removal; the transparent PNG result comes straight back to this device. The verification token is single-use, travels only with that one upload, and is never stored (not in localStorage, not in IndexedDB, and never in the offline pack — Turnstile itself is not part of the offline pack, so background removal needs internet while everything else in the studio keeps working offline). The upload never happens automatically, the app never stores the photo, and keeping the original photo stays fully on-device.</p></div></div>
       <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
       <div class="seg" role="group" aria-label="Scanner draft recovery">
         <button data-drafts-set="off" aria-pressed="true">Off</button>
@@ -600,14 +600,14 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>About</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.3</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.4</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Offline packs are per-version: after an update, download the new version&rsquo;s pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="panel">
       <h2>Licenses &amp; dependencies</h2>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.3; versions are read from the bundled files themselves.</p>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. The one thing ever fetched at use time is Cloudflare Turnstile bot verification, loaded on demand only when Passport Photo Studio&rsquo;s Remove background is tapped (see Privacy &amp; data above). Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.4; versions are read from the bundled files themselves.</p>
       <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
       <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
@@ -616,6 +616,7 @@ footer{font-size:12.5px;margin-top:28px}
       <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>6.5.438 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates. Updated from 3.11.174 (CVE-2024-4367 and later fixes); it always runs with PDF script evaluation disabled.</p></div></div>
       <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>2.0.4 · Kazuhiko Arase · MIT · QR code generation.</p></div></div>
       <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES. No known advisory matches this build, so the exact verified files are kept.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for Passport Photo Studio&rsquo;s optional background removal only. Cloudflare&rsquo;s script is loaded from challenges.cloudflare.com on demand when Remove background is tapped — never at app load, never for other tools, and never saved into the offline pack. Only the public site key is in the app; verification itself is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why two PDF engines?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot, so none is a removable duplicate. jsPDF is kept for the simple generated documents it already produces reliably.</p>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed, and pdf.js renders with script evaluation switched off. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere. Every library file is loaded with the app version in its address, and the offline pack verifies each file's SHA-256 fingerprint before saving it, so files from different versions can never be mixed.</p>
     </div>
@@ -1099,7 +1100,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.3";
+const APP_VERSION="1.2.4";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1753,7 +1754,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.2.3 files. */
+   file. Hashes below were computed from the bundled v1.2.4 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1775,7 +1776,7 @@ const OFFLINE_HASHES={
   "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
-  "assets/tool-passport.js":"7f35c4f57c644717dbb4150b023881bd571f95907b35d461c4087cd8d32bda25","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-passport.js":"d2ee536dbb8c781d43bf590486fae78b180667e9101fdf3d21f8058f2cc6392f","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
