@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://chirags-toolbox-api.city16448.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.1.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -541,12 +541,13 @@ footer{font-size:12.5px;margin-top:28px}
         <button data-wakelock-set="on" aria-pressed="true">On</button>
       </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.1.2</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.0</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
       <h2>Privacy &amp; data</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first. There are no accounts and no mandatory server uploads — GitHub Pages only hosts the app&rsquo;s own files, and the files you process never leave this device to reach it. You can also clear this app&rsquo;s browser storage at any time from your browser settings.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device — with one optional, clearly-marked exception in Passport Photo Studio, described below. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first. There are no accounts and no mandatory server uploads — GitHub Pages only hosts the app&rsquo;s own files, and the files you process never leave this device to reach it. You can also clear this app&rsquo;s browser storage at any time from your browser settings.</p>
+      <div class="setrow"><div class="grow"><b>Passport Photo Studio — background removal (optional, online)</b><p>Every other tool is fully on-device, and so is Passport Photo Studio unless you tap its &ldquo;Remove background&rdquo; button. Only then is that one photo uploaded to the toolbox&rsquo;s own Cloudflare Worker for AI background removal; the transparent PNG result comes straight back to this device. The upload never happens automatically, the app never stores the photo (not in localStorage, not in IndexedDB), and keeping the original photo stays fully on-device.</p></div></div>
       <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
       <div class="seg" role="group" aria-label="Scanner draft recovery">
         <button data-drafts-set="off" aria-pressed="true">Off</button>
@@ -1061,7 +1062,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.1.2";
+const APP_VERSION="1.2.0";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1222,6 +1223,7 @@ const ICONS={
   flask:'<path d="M10 2.5h4M10 2.5V8L4.6 18a2.2 2.2 0 0 0 2 3.3h10.8a2.2 2.2 0 0 0 2-3.3L14 8V2.5"/><path d="M7.3 14.5h9.4"/>',
   ruler:'<rect x="2.5" y="9" width="19" height="6.5" rx="1"/><path d="M6.5 9v3M10.5 9v3M14.5 9v3M18.5 9v3"/>',
   graph:'<path d="M4 3v18h17"/><circle cx="9" cy="14.5" r="1.5"/><circle cx="13.5" cy="9" r="1.5"/><circle cx="18" cy="11.5" r="1.5"/><path d="M9 14.5l4.5-5.5 4.5 2.5"/>',
+  idphoto:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 19.2c.9-3 3-4.4 5.7-4.4s4.8 1.4 5.7 4.4"/>',
 };
 function icon(name,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.pdf)+'</svg>'}
 const CATS=[
@@ -1256,6 +1258,7 @@ const TOOLS=[
   {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
   {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
   {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
+  {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",desc:"Make exact-size passport & ID photos: optional AI background removal, white/blue/red backgrounds, crop & align, and print-ready sheets (PDF/JPG/PNG) at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
   {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",desc:"18 unit categories with correct factors, plus CODATA / SI scientific constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
   {id:"graph-plotter",cat:"science",icon:"graph",name:"Graph Plotter",desc:"Enter your readings, name the axes, and get the graph with best-fit line, slope and equation — automatically.",kw:"graph plotter scatter best fit slope regression log semilog chart observations lab"},
   {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
@@ -1659,20 +1662,20 @@ initServiceWorker();
      magic bytes for qpdf.wasm, and — for every file listed in
      OFFLINE_HASHES — a SHA-256 fingerprint match. A file that fails any
      check is never stored anywhere.
-   - Downloads land in the staging cache first. Only when all 25 files
+   - Downloads land in the staging cache first. Only when all 26 files
      are present and verified are they promoted into the current cache;
      only after promotion verifies are the previous version's caches
      deleted (migration), together with resources of removed tools and
      libraries (ExcelJS lib-1.js, Lab Calculator). A cancelled, failed or
      interrupted download deletes the staging cache and leaves the
      previous pack and the current cache completely untouched.
-   - "Offline Ready" requires all 25 versioned entries present in the
+   - "Offline Ready" requires all 26 versioned entries present in the
      CURRENT cache, the service worker controlling this page, and no
      staging/partial state left behind.
    - Favourites, recents, preferences and saved profiles live in
      localStorage, which cache migration never touches. */
 const OFFLINE_LIBS=["assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js","assets/lib-9.js"];
-const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js"];
+const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/tool-passport.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
 const STAGING_CACHE_NAME=APP_CACHE_NAME+"-staging";
@@ -1687,7 +1690,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.1.2 files. */
+   file. Hashes below were computed from the bundled v1.2.0 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1708,7 +1711,8 @@ const OFFLINE_HASHES={
   "assets/tool-pdf-nup.js":"e8a6478c4fb6ef126c969f3596dc38357b112e8a7327b467a6cf8cb8e0eb21af",
   "assets/tool-frontpage.js":"ea215bc720e6a908b44f21d58458e461eae1ab5efb2f39a44550aaa1156f3f07",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
-  "assets/tool-graph-plotter.js":"f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-graph-plotter.js":"f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737",
+  "assets/tool-passport.js":"4f5814f70cae185fa0252a4d87eac48b22e29caafa3c922a16ce8bba95360e0f","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -1933,7 +1937,7 @@ async function downloadOfflinePack(){
     if(txt){const _doneN=i+1,_el=Date.now()-t0;const _eta=_doneN>=3?(" · ~"+fmtElapsed(_el/_doneN*(total-_doneN))+" remaining"):(_doneN>0?" · remaining: calculating…":"");txt.textContent="Saving "+_doneN+" of "+total+" files ("+Math.round(_doneN/total*100)+"%) · "+(total-_doneN)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(_el)+" elapsed"+_eta}
   }
   if(!cancelled&&!failed.length){
-    /* Promotion — all 25 files are in staging and verified. Copy them
+    /* Promotion — all 26 files are in staging and verified. Copy them
        into the current cache and re-count there; only a fully verified
        promotion counts, and only then are old caches migrated away. */
     try{
@@ -2071,7 +2075,7 @@ function takeHandoff(id){const f=handoff[id];delete handoff[id];return f||null}
    step) and register themselves on the shared RENDER table. Every other
    tool also renders only on open, and each heavy library loads only
    inside the tool/action that needs it. */
-const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js"};
+const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js","passport-photo":"assets/tool-passport.js"};
 const RENDER={};
 
 /* ============ shared spreadsheet loading ============ */

@@ -5,7 +5,7 @@ and student tools. Files are processed privately on your device — no account,
 no mandatory server upload.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Version:** 1.1.2
+**Version:** 1.2.0
 
 Made with ❤️ Chirag (baba_churan)
 
@@ -57,7 +57,7 @@ Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
 several tools are lazy-loaded modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.1.2`) and the previous offline pack is preserved until a
+(`chirags-toolbox-v1.2.0`) and the previous offline pack is preserved until a
 new pack is downloaded and validated.
 
 Dependencies and licenses: see [DEPENDENCIES.md](DEPENDENCIES.md).
@@ -102,6 +102,11 @@ documents.
 
 ## Release history
 
+- **v1.2.0** — Passport Photo Studio: optional Cloudflare AI background
+  removal (only on explicit tap; photo uploaded to the Worker), background
+  colours, crop/align editor, preset/custom sizes, printable multi-page
+  sheets at exact physical size, 300 DPI + target-KB exports. 30 tools,
+  26-file offline pack.
 - **v1.1.2** — Security & cache consistency: SheetJS 0.20.3, pdf.js 6.5.438,
   jsPDF 4.2.1 + AutoTable 5.0.9, qrcode-generator 2.0.4, ExcelJS removed
   (built-in TAG_BAG OpenXML writer); versioned asset URLs, SHA-256 verified

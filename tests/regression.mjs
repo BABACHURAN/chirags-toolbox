@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.1.2', /APP_VERSION\s*=\s*"1\.1\.2"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.1.2'));
+check('APP_VERSION 1.2.0', /APP_VERSION\s*=\s*"1\.2\.0"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.0'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -38,14 +38,14 @@ const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"(
 check('8 offline libs (ExcelJS removed)', libs.length === 8, String(libs.length));
 check('ExcelJS lib-1 not in offline libs', !libs.includes('assets/lib-1.js'));
 check('pdf.js mjs in offline libs', libs.includes('assets/lib-6.mjs') && libs.includes('assets/lib-7.mjs'));
-check('10 offline tool modules', tools.length === 10, String(tools.length));
+check('11 offline tool modules', tools.length === 11, String(tools.length));
 for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/qpdf.wasm','assets/qpdf.js'])
   check('shell file exists ' + f, exists(f));
 
 // Tool registry count
 const toolIds = [...index.matchAll(/\{\s*id:\s*"([a-z0-9-]+)"/g)].map(m => m[1]);
-check('29 tools registered', new Set(toolIds).size >= 29, String(new Set(toolIds).size));
+check('30 tools registered', new Set(toolIds).size >= 30, String(new Set(toolIds).size));
 
 // Lazy modules parse
 for (const f of tools) {
@@ -106,10 +106,10 @@ if (PDFLib) {
   check('N-up one sheet', nupDoc.getPageCount() === 1);
 }
 
-// v1.1.2 dependency + cache consistency checks
+// v1.2.0 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
-check('24 offline hashes embedded', hashPairs.length === 24, String(hashPairs.length));
+check('25 offline hashes embedded', hashPairs.length === 25, String(hashPairs.length));
 for (const [, file, expected] of hashPairs) {
   const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
   check('sha256 ' + file, actual === expected);
@@ -133,5 +133,7 @@ const qr = require(path.join(root, 'assets/lib-8.js'));
 const q = qr(0, 'M'); q.addData('https://example.com'); q.make();
 check('QR generates modules', q.getModuleCount() > 20, String(q.getModuleCount()));
 
+check('passport module in offline tools', tools.includes('assets/tool-passport.js'));
+check('CSP only worker origin', (index.match(/chirags-toolbox-api\.city16448\.workers\.dev/g)||[]).length === 1);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

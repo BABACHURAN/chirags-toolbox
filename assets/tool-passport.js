@@ -1,0 +1,620 @@
+"use strict";
+/* Lazy tool module — Passport Photo Studio (v1.2.0).
+   Loaded on demand by openTool() via TOOL_MODULES. Everything runs
+   on-device EXCEPT the one optional, clearly-labelled cloud step:
+   tapping "Remove background" sends that single photo to the toolbox's
+   own Cloudflare Worker (POST raw image bytes, no key, no FormData)
+   and receives a transparent PNG back. The photo is never stored by
+   this app — not in localStorage, not in IndexedDB — and is only ever
+   uploaded on that explicit tap.
+   Pure maths (layout, unit conversion, KB-target search, magic-byte
+   sniffing) lives between the PASSPORT-CORE markers for Node testing. */
+/*PASSPORT-CORE-START*/
+const PP_API="https://chirags-toolbox-api.city16448.workers.dev/remove-background";
+const PP_MAX_UPLOAD=5*1024*1024;
+const PP_PHOTO_PRESETS=[
+ {id:"35x45",label:"35 × 45 mm — India passport / most visas",w:35,h:45},
+ {id:"35x35",label:"35 × 35 mm",w:35,h:35},
+ {id:"25x35",label:"25 × 35 mm",w:25,h:35},
+ {id:"30x40",label:"30 × 40 mm",w:30,h:40},
+ {id:"33x48",label:"33 × 48 mm — China visa",w:33,h:48},
+ {id:"2x2in",label:"50.8 × 50.8 mm — US passport / visa (2 × 2 in)",w:50.8,h:50.8}
+];
+const PP_PAPERS=[
+ {id:"a4",label:"A4 — 210 × 297 mm",w:210,h:297},
+ {id:"a3",label:"A3 — 297 × 420 mm",w:297,h:420},
+ {id:"letter",label:"Letter — 215.9 × 279.4 mm",w:215.9,h:279.4},
+ {id:"4x6",label:"4 × 6 in — 101.6 × 152.4 mm",w:101.6,h:152.4},
+ {id:"5x7",label:"5 × 7 in — 127 × 177.8 mm",w:127,h:177.8}
+];
+function ppMmToPt(mm){return mm*72/25.4}
+function ppMmToPx300(mm){return Math.round(mm/25.4*300)}
+function ppValidDim(v){return isFinite(v)&&v>=10&&v<=100}
+/* Grid layout in millimetres. Positions are top-left corners in mm,
+   origin at the paper's top-left. Returns cols/rows of 0 when the
+   photo cannot fit inside the margins at all. */
+function ppLayout(paperW,paperH,photoW,photoH,margin,spacing,copies){
+  const uw=paperW-2*margin, uh=paperH-2*margin;
+  const cols=photoW>0?Math.max(0,Math.floor((uw+spacing)/(photoW+spacing))):0;
+  const rows=photoH>0?Math.max(0,Math.floor((uh+spacing)/(photoH+spacing))):0;
+  const perPage=cols*rows;
+  const pages=perPage>0?Math.ceil(copies/perPage):0;
+  const positions=[];
+  if(perPage>0){
+    for(let i=0;i<copies;i++){
+      const onPage=i%perPage, page=Math.floor(i/perPage);
+      const c=onPage%cols, r=Math.floor(onPage/cols);
+      positions.push({page:page,x:margin+c*(photoW+spacing),y:margin+r*(photoH+spacing)});
+    }
+  }
+  return {cols:cols,rows:rows,perPage:perPage,pages:pages,positions:positions,fits:perPage>0};
+}
+/* Magic-byte sniffing for the three uploadable formats plus PNG
+   (the API response). Returns "jpeg" | "png" | "webp" | null. */
+function ppSniffImage(b){
+  if(!b||b.length<4)return null;
+  if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return "png";
+  if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return "jpeg";
+  if(b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b.length>11&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50)return "webp";
+  return null;
+}
+function ppContentType(kind){return kind==="png"?"image/png":kind==="webp"?"image/webp":"image/jpeg"}
+/* Exact-KB JPEG search. encode(scale, quality) must return (a promise
+   of) an object with a numeric .size (a Blob in the browser). Binary-
+   searches quality at full size first; only if even the lowest
+   quality is too big does it step the scale down (×0.8, up to 4
+   steps). Returns {blob, quality, scale, over} — over:true means the
+   target could not be reached and blob is the smallest achieved;
+   sizes are "at or under" the target, never claimed byte-exact. */
+async function ppEncodeToTarget(encode,targetBytes){
+  let scale=1, smallest=null;
+  for(let step=0;step<5;step++){
+    const loBlob=await encode(scale,0.05);
+    if(!smallest||loBlob.size<smallest.blob.size)smallest={blob:loBlob,quality:0.05,scale:scale,over:true};
+    if(loBlob.size<=targetBytes){
+      let lo=0.05, hi=1, best=loBlob, bestQ=0.05;
+      for(let i=0;i<7;i++){
+        const mid=(lo+hi)/2, b=await encode(scale,mid);
+        if(b.size<=targetBytes){best=b;bestQ=mid;lo=mid}else{hi=mid}
+      }
+      return {blob:best,quality:bestQ,scale:scale,over:false};
+    }
+    scale*=0.8;
+  }
+  return smallest;
+}
+/*PASSPORT-CORE-END*/
+
+RENDER["passport-photo"]=function(root){
+  const S={
+    file:null,          /* original File chosen by the user */
+    origImg:null,       /* decoded original (ImageBitmap|HTMLImageElement) */
+    cutImg:null,        /* decoded background-removed PNG, or null */
+    cutUrl:null,        /* object URL of the cutout blob (revoked on cleanup) */
+    useCut:false,
+    work:null,          /* canvas: current source with 90° steps applied */
+    zoom:1, ox:0, oy:0, rot:0, quarter:0,
+    bright:0, contrast:0,
+    bg:"white", bgCustom:"#87b5e5",
+    photoW:35, photoH:45,
+    busy:false, aborter:null, cancelFlag:false, timeoutFlag:false
+  };
+  const BG_COLORS={white:"#ffffff",blue:"#0066cc",red:"#d92323"};
+  root.innerHTML=
+  /* ---------- 1 · photo ---------- */
+  '<div class="panel"><h2>1 · Your photo</h2>'
+  + pickPanelHTML("image/jpeg,image/png,image/webp","Choose a photo from the gallery")
+  +'<div class="row" style="margin-top:10px"><button type="button" class="btn" data-camera>Take a photo</button>'
+  +'<input type="file" class="hidden" data-camera-input accept="image/*" capture="environment" aria-label="Take a photo with the camera">'
+  +'<button type="button" class="btn" data-change-photo disabled>Change photo</button></div>'
+  +'<p class="kbd-note" data-fileinfo>No photo chosen yet. You can also drag &amp; drop a photo onto the editor below.</p>'
+  +'<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px">'
+  +'<b>Optional: remove the background (online)</b>'
+  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Remove background uploads this photo to your Cloudflare Worker for AI processing. Keeping the original stays fully on-device. The photo is sent only when you tap the button below — never automatically — and this app never stores it.</p>'
+  +'<div class="row"><button type="button" class="btn primary" data-remove-bg disabled>Remove background</button>'
+  +'<button type="button" class="btn danger hidden" data-cancel-bg>Cancel</button></div>'
+  +'<div data-cutseg class="hidden" style="margin-top:10px"><div class="seg" role="group" aria-label="Which photo to use">'
+  +'<button type="button" data-src="orig" aria-pressed="true">Original</button>'
+  +'<button type="button" data-src="cut" aria-pressed="false">Background removed</button></div></div>'
+  +'<div class="status" data-status1></div></div></div>'
+  /* ---------- 2 · background & align ---------- */
+  +'<div class="panel"><h2>2 · Background &amp; alignment</h2>'
+  +'<label class="f">Background</label><div class="seg" role="group" aria-label="Background colour">'
+  +'<button type="button" data-bg="white" aria-pressed="true">White</button>'
+  +'<button type="button" data-bg="blue" aria-pressed="false">Blue</button>'
+  +'<button type="button" data-bg="red" aria-pressed="false">Red</button>'
+  +'<button type="button" data-bg="transparent" aria-pressed="false">Transparent</button>'
+  +'<button type="button" data-bg="custom" aria-pressed="false">Custom</button></div>'
+  +'<div data-customrow class="hidden"><label class="f">Custom colour</label><input type="color" data-bgcustom value="#87b5e5" aria-label="Custom background colour"></div>'
+  +'<p class="kbd-note hidden" data-transnote>Transparent background: JPG and PDF downloads flatten it to white — download PNG to keep the transparency.</p>'
+  +'<div data-editorwrap style="margin-top:10px;text-align:center">'
+  +'<canvas data-editor width="660" height="849" tabindex="0" role="img" aria-label="Photo editor preview. Drag to move the photo; arrow keys move it too." style="max-width:min(100%,380px);width:100%;height:auto;border:1px solid var(--line);border-radius:8px;touch-action:none;background:#fff"></canvas></div>'
+  +'<p class="kbd-note">Drag the photo to position it. The dashed oval and eye line are a framing guide only — they are never printed.</p>'
+  +'<div class="row"><div><label class="f">Zoom <span data-zoomv>100%</span></label><input type="range" data-zoom min="100" max="400" value="100" aria-label="Zoom"></div>'
+  +'<div><label class="f">Tilt <span data-rotv>0°</span></label><input type="range" data-rot min="-30" max="30" value="0" step="0.5" aria-label="Fine rotation in degrees"></div></div>'
+  +'<div class="row" style="margin-top:6px"><button type="button" class="btn small" data-rotl aria-label="Rotate 90 degrees left">⟲ 90°</button>'
+  +'<button type="button" class="btn small" data-rotr aria-label="Rotate 90 degrees right">⟳ 90°</button>'
+  +'<button type="button" class="btn small" data-reset>Reset alignment</button></div>'
+  +'<div class="row"><div><label class="f">Brightness <span data-brightv>0</span></label><input type="range" data-bright min="-50" max="50" value="0" aria-label="Brightness"></div>'
+  +'<div><label class="f">Contrast <span data-contrastv>0</span></label><input type="range" data-contrast min="-50" max="50" value="0" aria-label="Contrast"></div></div>'
+  +'<label class="checkline"><input type="checkbox" data-guide checked> Show face guide (oval + eye line)</label>'
+  +'</div>'
+  /* ---------- 3 · photo size ---------- */
+  +'<div class="panel"><h2>3 · Photo size</h2>'
+  +'<label class="f">Standard size</label><select data-preset aria-label="Passport photo size">'
+  + PP_PHOTO_PRESETS.map(p=>'<option value="'+p.id+'">'+esc(p.label)+'</option>').join("")
+  +'<option value="custom">Custom size…</option></select>'
+  +'<div data-customsize class="hidden"><div class="row"><div><label class="f">Width (mm)</label><input type="number" data-cw min="10" max="100" step="0.1" value="35"></div>'
+  +'<div><label class="f">Height (mm)</label><input type="number" data-ch min="10" max="100" step="0.1" value="45"></div></div></div>'
+  +'<p class="kbd-note">Sizes are exact physical millimetres. Requirements differ by document and country — check the official size for your passport, visa or exam form before printing.</p>'
+  +'<div class="status" data-status3></div></div>'
+  /* ---------- 4 · print sheet ---------- */
+  +'<div class="panel"><h2>4 · Print sheet &amp; downloads</h2>'
+  +'<div class="row"><div><label class="f">Paper</label><select data-paper aria-label="Paper size">'
+  + PP_PAPERS.map(p=>'<option value="'+p.id+'">'+esc(p.label)+'</option>').join("")+'</select></div>'
+  +'<div><label class="f">Copies (1–200)</label><input type="number" data-copies min="1" max="200" step="1" value="8"></div></div>'
+  +'<label class="f">Orientation</label><div class="seg" role="group" aria-label="Paper orientation">'
+  +'<button type="button" data-orient="portrait" aria-pressed="true">Portrait</button>'
+  +'<button type="button" data-orient="landscape" aria-pressed="false">Landscape</button></div>'
+  +'<div class="row"><div><label class="f">Margin (mm)</label><input type="number" data-margin min="0" max="25" step="0.5" value="5"></div>'
+  +'<div><label class="f">Gap between photos (mm)</label><input type="number" data-spacing min="0" max="20" step="0.5" value="3"></div></div>'
+  +'<label class="checkline"><input type="checkbox" data-guides checked> Cutting guidelines</label>'
+  +'<div data-sheetwrap style="text-align:center;margin-top:8px"><canvas data-sheet width="560" height="792" aria-label="Print sheet preview" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff"></canvas></div>'
+  +'<p class="kbd-note" data-sheetinfo></p>'
+  +'<label class="f">Target size for JPG downloads (optional)</label>'
+  +'<div class="row"><input type="number" data-targetkb min="5" max="5120" step="1" placeholder="e.g. 200"><span style="flex:0 0 auto;align-self:center;color:var(--ink2)">KB — the JPG is compressed to at or under this size</span></div>'
+  +'<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">'
+  +'<button type="button" class="btn primary" data-dl-pdf>Download print-ready PDF</button>'
+  +'<button type="button" class="btn" data-dl-sheetjpg>Sheet JPG</button>'
+  +'<button type="button" class="btn" data-dl-sheetpng>Sheet PNG</button>'
+  +'<button type="button" class="btn" data-dl-photojpg>Photo JPG</button>'
+  +'<button type="button" class="btn" data-dl-photopng>Photo PNG</button>'
+  +'<button type="button" class="btn" data-share-photo>Share photo</button></div>'
+  +'<div class="status" data-status4></div></div>';
+
+  const q=a=>root.querySelector("[data-"+a+"]");
+  const s1=q("status1"), s3=q("status3"), s4=q("status4");
+  const editor=q("editor"), ectx=editor.getContext("2d");
+  const sheetCv=q("sheet"), sctx=sheetCv.getContext("2d");
+
+  function curImg(){return S.useCut&&S.cutImg?S.cutImg:S.origImg}
+  function hasPhoto(){return !!S.origImg}
+
+  /* ----- decoding (EXIF orientation honoured where supported) ----- */
+  async function decodeBlob(blob){
+    if(typeof createImageBitmap==="function"){
+      try{return await createImageBitmap(blob,{imageOrientation:"from-image"})}catch(e){}
+      try{return await createImageBitmap(blob)}catch(e){}
+    }
+    return decodeFullImage(blob);
+  }
+  function imgDims(im){return {w:im.width||im.naturalWidth,h:im.height||im.naturalHeight}}
+
+  /* ----- quarter-turn working copy ----- */
+  function rebuildWork(){
+    const im=curImg();
+    if(S.work){releaseCanvas(S.work);S.work=null}
+    if(!im)return;
+    const {w,h}=imgDims(im);
+    const cv=document.createElement("canvas");
+    const q=((S.quarter%4)+4)%4;
+    if(q%2===0){cv.width=w;cv.height=h}else{cv.width=h;cv.height=w}
+    const cx=cv.getContext("2d");
+    cx.translate(cv.width/2,cv.height/2);cx.rotate(q*Math.PI/2);
+    cx.drawImage(im,-w/2,-h/2);
+    S.work=cv;
+  }
+
+  /* ----- core draw: renders the framed photo into any ctx at W×H ----- */
+  function drawPhoto(ctx,W,H,forExport){
+    const bgc=S.bg==="custom"?S.bgCustom:BG_COLORS[S.bg];
+    if(S.bg==="transparent"){
+      if(!forExport){ /* checkerboard so transparency is visible */
+        const s=Math.max(8,Math.round(W/16));
+        for(let y=0;y<H;y+=s)for(let x=0;x<W;x+=s){ctx.fillStyle=((x/s+y/s)%2===0)?"#e8e8e8":"#c9c9c9";ctx.fillRect(x,y,s,s)}
+      }
+    }else{ctx.fillStyle=bgc;ctx.fillRect(0,0,W,H)}
+    if(!S.work)return;
+    const iw=S.work.width, ih=S.work.height;
+    const cover=Math.max(W/iw,H/ih), sc=cover*S.zoom;
+    ctx.save();
+    ctx.translate(W/2+S.ox*W,H/2+S.oy*H);
+    ctx.rotate(S.rot*Math.PI/180);
+    if(S.bright||S.contrast){try{ctx.filter="brightness("+(1+S.bright/100)+") contrast("+(1+S.contrast/100)+")"}catch(e){}}
+    ctx.drawImage(S.work,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc);
+    ctx.restore();
+    if(!forExport&&q("guide").checked){
+      ctx.save();
+      ctx.strokeStyle="rgba(20,90,200,0.85)";ctx.lineWidth=Math.max(1.5,W/220);ctx.setLineDash([W/45,W/30]);
+      ctx.beginPath();ctx.ellipse(W/2,H*0.46,W*0.235,H*0.335,0,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(W*0.30,H*0.44);ctx.lineTo(W*0.70,H*0.44);ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function drawEditor(){
+    const ratio=S.photoH/S.photoW;
+    let W=660,H=Math.round(W*ratio);
+    if(H>900){H=900;W=Math.round(H/ratio)}
+    if(editor.width!==W||editor.height!==H){editor.width=W;editor.height=H}
+    ectx.clearRect(0,0,W,H);
+    if(!hasPhoto()){
+      ectx.fillStyle="#f4f4f4";ectx.fillRect(0,0,W,H);
+      ectx.fillStyle="#777";ectx.font="600 26px system-ui,sans-serif";ectx.textAlign="center";
+      ectx.fillText("Choose a photo to begin",W/2,H/2);
+      return;
+    }
+    drawPhoto(ectx,W,H,false);
+  }
+
+  /* ----- the finished photo at 300 DPI, rendered once and reused ----- */
+  function renderPhoto300(flattenWhite){
+    const W=ppMmToPx300(S.photoW), H=ppMmToPx300(S.photoH);
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const ctx=cv.getContext("2d");
+    if(flattenWhite&&S.bg==="transparent"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H)}
+    drawPhoto(ctx,W,H,true);
+    return cv;
+  }
+  function canvasBlob(cv,type,quality){
+    return new Promise(res=>{if(cv.toBlob)cv.toBlob(res,type,quality);else res(null)});
+  }
+
+  /* ----- sheet layout + preview ----- */
+  function sheetParams(){
+    const paper=PP_PAPERS.find(p=>p.id===q("paper").value)||PP_PAPERS[0];
+    const land=root.querySelector('[data-orient="landscape"]').getAttribute("aria-pressed")==="true";
+    const pw=land?paper.h:paper.w, ph=land?paper.w:paper.h;
+    let copies=parseInt(q("copies").value,10); if(!isFinite(copies))copies=1; copies=Math.min(200,Math.max(1,copies));
+    let margin=parseFloat(q("margin").value); if(!isFinite(margin)||margin<0)margin=0; margin=Math.min(25,margin);
+    let spacing=parseFloat(q("spacing").value); if(!isFinite(spacing)||spacing<0)spacing=0; spacing=Math.min(20,spacing);
+    return {pw:pw,ph:ph,copies:copies,margin:margin,spacing:spacing,
+      layout:ppLayout(pw,ph,S.photoW,S.photoH,margin,spacing,copies)};
+  }
+  function drawSheetPreview(){
+    const P=sheetParams(), L=P.layout;
+    const scale=560/P.pw, pageH=Math.round(P.ph*scale), gap=18;
+    const pages=Math.max(1,L.pages);
+    sheetCv.width=560; sheetCv.height=pages*pageH+(pages-1)*gap;
+    sctx.clearRect(0,0,sheetCv.width,sheetCv.height);
+    const photoCv=hasPhoto()?renderPhoto300(false):null;
+    for(let pg=0;pg<pages;pg++){
+      const oy=pg*(pageH+gap);
+      sctx.fillStyle="#ffffff";sctx.fillRect(0,oy,560,pageH);
+      sctx.strokeStyle="#bbb";sctx.strokeRect(0.5,oy+0.5,559,pageH-1);
+      if(!L.fits)break;
+      L.positions.filter(p=>p.page===pg).forEach(p=>{
+        const x=p.x*scale,y=oy+p.y*scale,w=S.photoW*scale,h=S.photoH*scale;
+        if(photoCv)sctx.drawImage(photoCv,x,y,w,h);
+        else{sctx.fillStyle="#eee";sctx.fillRect(x,y,w,h)}
+        if(q("guides").checked){sctx.save();sctx.strokeStyle="rgba(120,120,120,0.8)";sctx.setLineDash([4,3]);sctx.strokeRect(x,y,w,h);sctx.restore()}
+      });
+    }
+    if(photoCv)releaseCanvas(photoCv);
+    const info=q("sheetinfo");
+    if(!L.fits){
+      info.textContent="This photo size does not fit on the chosen paper with these margins. Reduce the margin or pick a bigger paper.";
+    }else{
+      info.textContent=L.perPage+" per page · "+L.pages+" page"+(L.pages===1?"":"s")+" · "+P.copies+" copies · each photo exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI.";
+    }
+    return P;
+  }
+  function refresh(){drawEditor();drawSheetPreview()}
+
+  /* ----- file loading ----- */
+  async function setFile(f){
+    if(!f)return;
+    try{
+      const buf=await readBuf(f);
+      const kind=sniffKind(buf);
+      if(kind==="pdf"||kind==="zip"||kind==="ole")throw new Error("That file is not a photo.");
+      const im=await decodeBlob(f);
+      if(S.origImg&&S.origImg.close)S.origImg.close();
+      if(S.cutImg&&S.cutImg.close)S.cutImg.close();
+      if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
+      S.file=f;S.origImg=im;S.cutImg=null;S.cutUrl=null;S.useCut=false;S.quarter=0;
+      resetAlign();
+      q("fileinfo").textContent=f.name+" · "+fmtBytes(f.size)+(kind?" · "+kind.toUpperCase():"");
+      q("remove-bg").disabled=false; q("change-photo").disabled=false;
+      q("cutseg").classList.add("hidden");
+      root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","true");
+      root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","false");
+      statusBox(s1,"ok","Photo loaded. Adjust the background and alignment below — or tap Remove background for the AI cutout.");
+      rebuildWork();refresh();
+    }catch(e){statusBox(s1,"err","Could not open that photo. "+(e.message||e))}
+  }
+  const setPick=wirePick(root,setFile);
+  q("camera-input").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";setFile(f)});
+  q("camera").addEventListener("click",()=>q("camera-input").click());
+  q("change-photo").addEventListener("click",()=>{const inp=root.querySelector("[data-pick-input]");if(inp)inp.click()});
+  ["dragover","dragleave","drop"].forEach(ev=>editor.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"&&e.dataTransfer&&e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}));
+
+  /* ----- background removal (the one cloud step) ----- */
+  async function prepareUpload(){
+    const f=S.file;
+    const buf=new Uint8Array(await f.arrayBuffer());
+    const kind=ppSniffImage(buf);
+    if(kind&&f.size<=PP_MAX_UPLOAD)return {blob:f,type:ppContentType(kind),note:null};
+    /* Too big, or a format the API does not take (e.g. HEIC): make a
+       smaller JPEG copy on-device, max dimension 2048. */
+    const im=S.origImg, {w,h}=imgDims(im);
+    const maxDim=2048, sc=Math.min(1,maxDim/Math.max(w,h));
+    const cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    let blob=null;
+    for(const qual of [0.92,0.85,0.75,0.6]){
+      blob=await canvasBlob(cv,"image/jpeg",qual);
+      if(blob&&blob.size<=PP_MAX_UPLOAD)break;
+    }
+    releaseCanvas(cv);
+    if(!blob||blob.size>PP_MAX_UPLOAD)throw new Error("This photo is too large to shrink under the 5 MB upload limit on this device. Keeping the original instead.");
+    return {blob:blob,type:"image/jpeg",note:"Your photo was "+fmtBytes(f.size)+", so a smaller copy ("+fmtBytes(blob.size)+") was made on this device to fit the 5 MB upload limit. Only that copy is sent."};
+  }
+  q("remove-bg").addEventListener("click",async()=>{
+    if(!S.file||S.busy)return;
+    S.busy=true;S.cancelFlag=false;S.timeoutFlag=false;
+    q("remove-bg").disabled=true;q("cancel-bg").classList.remove("hidden");
+    statusBox(s1,"info","Preparing your photo…");
+    try{
+      const prep=await prepareUpload();
+      if(prep.note)statusBox(s1,"info",esc(prep.note)+" Removing background — this can take up to a minute…");
+      else statusBox(s1,"info","Removing background — this can take up to a minute…");
+      const ctrl=new AbortController();S.aborter=ctrl;
+      const timer=setTimeout(()=>{S.timeoutFlag=true;ctrl.abort()},60000);
+      let res;
+      try{
+        res=await fetch(PP_API,{method:"POST",headers:{"Content-Type":prep.type},body:prep.blob,signal:ctrl.signal});
+      }finally{clearTimeout(timer)}
+      if(!res.ok)throw new Error("The background service replied with an error (HTTP "+res.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
+      const outBuf=new Uint8Array(await res.arrayBuffer());
+      if(ppSniffImage(outBuf)!=="png")throw new Error("The background service did not return a PNG image. Your original photo is unchanged.");
+      const blob=new Blob([outBuf],{type:"image/png"});
+      if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
+      if(S.cutImg&&S.cutImg.close)S.cutImg.close();
+      S.cutUrl=URL.createObjectURL(blob);
+      S.cutImg=await decodeBlob(blob);
+      S.useCut=true;
+      q("cutseg").classList.remove("hidden");
+      root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","false");
+      root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","true");
+      rebuildWork();refresh();
+      statusBox(s1,"ok","Background removed. The cutout is being used — switch back to the Original any time with the toggle above. Pick a background colour next.");
+    }catch(e){
+      if(S.cancelFlag)statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
+      else if(S.timeoutFlag)statusBox(s1,"err","Background removal timed out after 60 seconds. Check your connection and try again — your original photo is unchanged.");
+      else if(e&&e.name==="AbortError")statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
+      else statusBox(s1,"err",(e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection.");
+    }finally{
+      S.busy=false;S.aborter=null;
+      q("remove-bg").disabled=!S.file;q("cancel-bg").classList.add("hidden");
+    }
+  });
+  q("cancel-bg").addEventListener("click",()=>{S.cancelFlag=true;if(S.aborter)S.aborter.abort()});
+  root.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{
+    S.useCut=b.dataset.src==="cut";
+    root.querySelectorAll("[data-src]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    rebuildWork();refresh();
+  }));
+
+  /* ----- background choice ----- */
+  root.querySelectorAll("[data-bg]").forEach(b=>b.addEventListener("click",()=>{
+    S.bg=b.dataset.bg;
+    root.querySelectorAll("[data-bg]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    q("customrow").classList.toggle("hidden",S.bg!=="custom");
+    q("transnote").classList.toggle("hidden",S.bg!=="transparent");
+    refresh();
+  }));
+  q("bgcustom").addEventListener("input",e=>{S.bgCustom=e.target.value;if(S.bg==="custom")refresh()});
+
+  /* ----- editor interaction: drag, pinch, keys ----- */
+  function clampPan(){S.ox=Math.max(-0.6,Math.min(0.6,S.ox));S.oy=Math.max(-0.6,Math.min(0.6,S.oy))}
+  const pointers=new Map();let pinchD=0;
+  editor.addEventListener("pointerdown",e=>{editor.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});pinchD=0});
+  editor.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const rect=editor.getBoundingClientRect();
+    if(pointers.size===1){
+      S.ox+=(e.clientX-prev.x)/rect.width;S.oy+=(e.clientY-prev.y)/rect.height;clampPan();drawEditor();
+    }else if(pointers.size===2){
+      const pts=[...pointers.values()];
+      const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      if(pinchD>0&&d>0){setZoom(S.zoom*d/pinchD)}
+      pinchD=d;
+    }
+  });
+  const endPointer=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0};
+  editor.addEventListener("pointerup",endPointer);
+  editor.addEventListener("pointercancel",endPointer);
+  editor.addEventListener("keydown",e=>{
+    const step=0.02;let used=true;
+    if(e.key==="ArrowLeft")S.ox-=step;else if(e.key==="ArrowRight")S.ox+=step;
+    else if(e.key==="ArrowUp")S.oy-=step;else if(e.key==="ArrowDown")S.oy+=step;
+    else if(e.key==="+"||e.key==="=")setZoom(S.zoom*1.05);
+    else if(e.key==="-")setZoom(S.zoom/1.05);
+    else used=false;
+    if(used){e.preventDefault();clampPan();drawEditor()}
+  });
+  function setZoom(z){
+    S.zoom=Math.max(1,Math.min(4,z));
+    q("zoom").value=Math.round(S.zoom*100);
+    q("zoomv").textContent=Math.round(S.zoom*100)+"%";
+    drawEditor();
+  }
+  q("zoom").addEventListener("input",e=>setZoom(Number(e.target.value)/100));
+  q("rot").addEventListener("input",e=>{S.rot=Number(e.target.value);q("rotv").textContent=S.rot+"°";drawEditor()});
+  q("rotl").addEventListener("click",()=>{S.quarter=(S.quarter+3)%4;rebuildWork();drawEditor()});
+  q("rotr").addEventListener("click",()=>{S.quarter=(S.quarter+1)%4;rebuildWork();drawEditor()});
+  function resetAlign(){
+    S.zoom=1;S.ox=0;S.oy=0;S.rot=0;S.bright=0;S.contrast=0;
+    q("zoom").value=100;q("zoomv").textContent="100%";
+    q("rot").value=0;q("rotv").textContent="0°";
+    q("bright").value=0;q("brightv").textContent="0";
+    q("contrast").value=0;q("contrastv").textContent="0";
+  }
+  q("reset").addEventListener("click",()=>{S.quarter=0;resetAlign();rebuildWork();refresh()});
+  q("bright").addEventListener("input",e=>{S.bright=Number(e.target.value);q("brightv").textContent=S.bright;drawEditor()});
+  q("contrast").addEventListener("input",e=>{S.contrast=Number(e.target.value);q("contrastv").textContent=S.contrast;drawEditor()});
+  q("guide").addEventListener("change",drawEditor);
+
+  /* ----- photo size ----- */
+  q("preset").addEventListener("change",e=>{
+    const v=e.target.value;
+    q("customsize").classList.toggle("hidden",v!=="custom");
+    if(v==="custom"){applyCustomSize();return}
+    const p=PP_PHOTO_PRESETS.find(x=>x.id===v);if(!p)return;
+    S.photoW=p.w;S.photoH=p.h;refresh();
+  });
+  function applyCustomSize(){
+    const w=parseFloat(q("cw").value),h=parseFloat(q("ch").value);
+    if(!ppValidDim(w)||!ppValidDim(h)){statusBox(s3,"err","Custom size must be between 10 mm and 100 mm on each side.");return}
+    statusBox(s3,"ok","Custom size set: "+w+" × "+h+" mm.");
+    S.photoW=w;S.photoH=h;refresh();
+  }
+  q("cw").addEventListener("change",applyCustomSize);
+  q("ch").addEventListener("change",applyCustomSize);
+
+  /* ----- sheet controls ----- */
+  ["paper","copies","margin","spacing"].forEach(k=>{q(k).addEventListener("input",drawSheetPreview);q(k).addEventListener("change",drawSheetPreview)});
+  q("guides").addEventListener("change",drawSheetPreview);
+  root.querySelectorAll("[data-orient]").forEach(b=>b.addEventListener("click",()=>{
+    root.querySelectorAll("[data-orient]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    drawSheetPreview();
+  }));
+
+  /* ----- downloads ----- */
+  function needPhoto(){if(!hasPhoto()){statusBox(s4,"err","Choose a photo first.");return false}return true}
+  function targetKB(){
+    const v=parseFloat(q("targetkb").value);
+    return isFinite(v)&&v>0?Math.round(v*1024):null;
+  }
+  async function encodePhotoJpg(photoCv,target){
+    if(!target)return {blob:await canvasBlob(photoCv,"image/jpeg",0.92),over:false,scale:1};
+    const r=await ppEncodeToTarget((scale,q)=>{
+      if(scale===1)return canvasBlob(photoCv,"image/jpeg",q);
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(photoCv.width*scale));cv.height=Math.max(1,Math.round(photoCv.height*scale));
+      cv.getContext("2d").drawImage(photoCv,0,0,cv.width,cv.height);
+      return canvasBlob(cv,"image/jpeg",q).then(b=>{releaseCanvas(cv);return b});
+    },target);
+    return r;
+  }
+  function kbNote(r,target){
+    if(!target)return "";
+    return r.over
+      ? " Target "+Math.round(target/1024)+" KB could not be reached — smallest possible is "+fmtBytes(r.blob.size)+"."
+      : " Compressed to "+fmtBytes(r.blob.size)+" (target ≤ "+Math.round(target/1024)+" KB).";
+  }
+  q("dl-photojpg").addEventListener("click",async()=>{
+    if(!needPhoto())return;
+    const target=targetKB();
+    const cv=renderPhoto300(true);
+    try{
+      const r=await encodePhotoJpg(cv,target);
+      download(r.blob,smartName("Passport_Photo","jpg"));
+      statusBox(s4,"ok","Photo JPG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)."+kbNote(r,target));
+    }finally{releaseCanvas(cv)}
+  });
+  q("dl-photopng").addEventListener("click",async()=>{
+    if(!needPhoto())return;
+    const cv=renderPhoto300(false);
+    try{
+      const b=await canvasBlob(cv,"image/png");
+      download(b,smartName("Passport_Photo","png"));
+      statusBox(s4,"ok","Photo PNG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)"+(S.bg==="transparent"?", transparency kept":"")+".");
+    }finally{releaseCanvas(cv)}
+  });
+  q("share-photo").addEventListener("click",async()=>{
+    if(!needPhoto())return;
+    const cv=renderPhoto300(S.bg!=="transparent");
+    try{
+      const b=S.bg==="transparent"?await canvasBlob(cv,"image/png"):await canvasBlob(cv,"image/jpeg",0.92);
+      await shareOrDownload(b,smartName("Passport_Photo",S.bg==="transparent"?"png":"jpg"));
+    }finally{releaseCanvas(cv)}
+  });
+  async function renderSheetPage(P,pageIdx,photoCv){
+    const W=ppMmToPx300(P.pw), H=ppMmToPx300(P.ph);
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H); /* the paper is white; a transparent photo keeps its own alpha only in the single-photo PNG */
+    const sx=W/P.pw;
+    P.layout.positions.filter(p=>p.page===pageIdx).forEach(p=>{
+      ctx.drawImage(photoCv,p.x*sx,p.y*sx,S.photoW*sx,S.photoH*sx);
+      if(q("guides").checked){
+        ctx.save();ctx.strokeStyle="#999";ctx.lineWidth=1.5;ctx.setLineDash([10,7]);
+        ctx.strokeRect(p.x*sx,p.y*sx,S.photoW*sx,S.photoH*sx);ctx.restore();
+      }
+    });
+    return cv;
+  }
+  async function downloadSheet(kind){
+    if(!needPhoto())return;
+    const P=sheetParams();
+    if(!P.layout.fits){statusBox(s4,"err","This photo size does not fit on the chosen paper with these margins — reduce the margin or pick a bigger paper.");return}
+    const target=kind==="jpg"?targetKB():null;
+    const photoCv=renderPhoto300(kind==="jpg"?true:false);
+    try{
+      for(let pg=0;pg<P.layout.pages;pg++){
+        const pageCv=await renderSheetPage(P,pg,photoCv);
+        try{
+          let blob, note="";
+          if(kind==="jpg"){
+            const r=await encodePhotoJpg(pageCv,target);
+            blob=r.blob;note=kbNote(r,target);
+          }else{
+            blob=await canvasBlob(pageCv,"image/png");
+          }
+          const suffix=P.layout.pages>1?"_page"+(pg+1):"";
+          download(blob,"Passport_Sheet_"+dateStamp()+suffix+"."+kind);
+          statusBox(s4,"ok","Sheet "+kind.toUpperCase()+" downloaded — page "+(pg+1)+" of "+P.layout.pages+", "+P.copies+" copies total, each photo exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI."+note);
+          if(P.layout.pages>1)await new Promise(r=>setTimeout(r,350));
+        }finally{releaseCanvas(pageCv)}
+      }
+    }finally{releaseCanvas(photoCv)}
+  }
+  q("dl-sheetjpg").addEventListener("click",()=>downloadSheet("jpg"));
+  q("dl-sheetpng").addEventListener("click",()=>downloadSheet("png"));
+  q("dl-pdf").addEventListener("click",async()=>{
+    if(!needPhoto())return;
+    const P=sheetParams();
+    if(!P.layout.fits){statusBox(s4,"err","This photo size does not fit on the chosen paper with these margins — reduce the margin or pick a bigger paper.");return}
+    const flatten=S.bg==="transparent";
+    const photoCv=renderPhoto300(flatten);
+    try{
+      statusBox(s4,"info","Building the print-ready PDF…");
+      await libPdfLib();
+      /* The photo is embedded once as a high-quality JPG (a transparent
+         background has already been flattened to white above) and then
+         drawn at exact millimetre size in every tile. */
+      const blob=await canvasBlob(photoCv,"image/jpeg",0.92);
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      const doc=await PDFDocument.create();
+      const embedded=await doc.embedJpg(bytes);
+      const pageWpt=ppMmToPt(P.pw), pageHpt=ppMmToPt(P.ph);
+      const wpt=ppMmToPt(S.photoW), hpt=ppMmToPt(S.photoH);
+      for(let pg=0;pg<P.layout.pages;pg++){
+        const page=doc.addPage([pageWpt,pageHpt]);
+        P.layout.positions.filter(p=>p.page===pg).forEach(p=>{
+          const x=ppMmToPt(p.x), y=pageHpt-ppMmToPt(p.y)-hpt; /* pdf-lib origin is bottom-left */
+          page.drawImage(embedded,{x:x,y:y,width:wpt,height:hpt});
+          if(q("guides").checked)page.drawRectangle({x:x,y:y,width:wpt,height:hpt,borderColor:rgb(0.6,0.6,0.6),borderWidth:0.5});
+        });
+      }
+      const out=await doc.save();
+      download(new Blob([out],{type:"application/pdf"}),smartName("Passport_Sheet","pdf"));
+      statusBox(s4,"ok","Print-ready PDF downloaded — "+P.layout.pages+" page"+(P.layout.pages===1?"":"s")+", "+P.copies+" copies, each photo exactly "+S.photoW+" × "+S.photoH+" mm."+(flatten?" Transparent background was flattened to white, as PDF print requires.":""));
+    }catch(e){statusBox(s4,"err","Could not build the PDF. "+(e.message||e))}
+    finally{releaseCanvas(photoCv)}
+  });
+
+  onToolCleanup(()=>{
+    if(S.aborter)try{S.aborter.abort()}catch(e){}
+    if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
+    if(S.origImg&&S.origImg.close)try{S.origImg.close()}catch(e){}
+    if(S.cutImg&&S.cutImg.close)try{S.cutImg.close()}catch(e){}
+    if(S.work)releaseCanvas(S.work);
+    releaseCanvas(editor);releaseCanvas(sheetCv);
+  });
+
+  refresh();
+};
