@@ -43,6 +43,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 input[type="checkbox"],input[type="radio"]{width:20px;height:20px;accent-color:var(--brand)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .hidden{display:none!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* ============ app shell ============ */
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px)}
@@ -192,6 +193,9 @@ textarea{resize:vertical}
 .status.err{background:var(--danger-soft);color:var(--danger)}
 .status.info{background:var(--warn-soft);color:var(--ink)}
 progress{width:100%;height:10px;accent-color:var(--brand)}
+.progwrap{margin-top:12px}
+.progwrap .progstage{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.progwrap .progmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:6px}
 .tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:11px;margin-top:10px}
 table.data{border-collapse:collapse;width:100%;font-size:13.5px}
 table.data th,table.data td{padding:7px 9px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
@@ -390,16 +394,16 @@ footer{font-size:12.5px;margin-top:28px}
     <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
   </nav>
   <div class="sidefoot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Files stay on this device — nothing is uploaded.</span></div>
-  <div class="sidecredit">Made by Chirag (baba_churan)</div>
+  <div class="sidecredit">Made with ❤️ Chirag (baba_churan)</div>
 </aside>
 
 <header class="topbar">
   <div class="topbar-in">
-    <button class="iconbtn hidden" id="backBtn" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="iconbtn hidden" id="backBtn" aria-label="Go back" title="Go back"><span class="sr-only">Go back</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname" id="brandText">toolbox.</span></div>
     <div class="spacer"></div>
-    <button class="iconbtn" data-theme-toggle aria-label="Switch light / dark theme"><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
-    <button class="iconbtn" id="headerSettingsBtn" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></button>
+    <button class="iconbtn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode"><span class="sr-only">Toggle dark mode</span><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+    <button class="iconbtn" id="headerSettingsBtn" aria-label="Open settings" title="Open settings"><span class="sr-only">Open settings</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></button>
   </div>
 </header>
 
@@ -408,8 +412,8 @@ footer{font-size:12.5px;margin-top:28px}
   <div id="homeView">
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Search tools..." aria-label="Search tools" />
-      <button type="button" class="sfilter" id="homeFilterBtn" aria-label="Filter by category"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+      <input type="text" id="searchInput" name="searchInput" placeholder="Search tools..." aria-label="Search tools" />
+      <button type="button" class="sfilter" id="homeFilterBtn" aria-label="Filter by category" title="Filter by category"><span class="sr-only">Filter by category</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </div>
 
     <div class="catchips" id="homeCatChips" role="group" aria-label="Filter by category"></div>
@@ -418,7 +422,7 @@ footer{font-size:12.5px;margin-top:28px}
       <span class="dzic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M8.5 16.5 12 13l3.5 3.5"/><path d="M20.9 15.6A5 5 0 0 0 18 6.9h-1.5A7 7 0 1 0 4.6 17.3"/></svg></span>
       <span style="flex:1;min-width:0"><strong>Quick upload</strong><p>Select a file to get started</p></span>
       <span class="btn ink" style="margin-top:14px">Choose file</span>
-      <input type="file" id="dropInput" class="hidden" />
+      <input type="file" id="dropInput" name="dropInput" class="hidden" aria-label="Choose a file to see matching tools" />
       <div class="suggest" id="suggestBox">
         <div style="font-size:14px;color:var(--ink2)" id="suggestLabel"></div>
         <div class="chips" id="suggestChips"></div>
@@ -429,8 +433,7 @@ footer{font-size:12.5px;margin-top:28px}
 
     <footer>
       <p><strong>Private by design.</strong> Every tool runs inside your browser. Files, passwords and data you enter are never uploaded, and file contents are never stored — only your favourite tools and recent tool names are remembered on this device.</p>
-      <p>Known limits: Excel→PDF reproduces values and basic layout, not charts or macros. PDF compression to an exact target size re-renders pages as images, which can reduce text sharpness. Password protection uses standard 256-bit AES (qpdf engine, runs locally).</p>
-      <p style="margin-top:10px;font-weight:600;color:var(--ink)">Made by Chirag (baba_churan)</p>
+      <p style="margin-top:10px;font-weight:600;color:var(--ink);text-align:center">Made with ❤️ Chirag (baba_churan)</p>
     </footer>
   </div>
 
@@ -439,7 +442,7 @@ footer{font-size:12.5px;margin-top:28px}
     <div class="viewhead"><h2>All tools</h2><p id="toolsCount"></p></div>
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" id="toolsSearch" placeholder="Search tools…" aria-label="Search all tools" />
+      <input type="text" id="toolsSearch" name="toolsSearch" placeholder="Search tools…" aria-label="Search all tools" />
     </div>
     <div class="catchips" id="catChips" role="group" aria-label="Filter by category"></div>
     <div id="toolsLists"></div>
@@ -473,8 +476,9 @@ footer{font-size:12.5px;margin-top:28px}
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="18" value="0"></progress>
+        <progress id="offlineProgress" max="18" value="0" aria-label="Offline pack download progress"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
+        <button class="btn small hidden" id="offlineCancelBtn" type="button">Cancel download</button>
       </div>
       <div class="status" id="offlineMsg" role="status" aria-live="polite"></div>
       <div class="offline-actions">
@@ -503,16 +507,20 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>About</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Made by Chirag (baba_churan)</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
       <p style="margin:6px 0 0;color:var(--ink2);font-size:13.5px">The first screen loads no tool libraries: PDF, Excel and QR engines — and the calculator, QR and receipt tool modules — are fetched only when a tool is opened, and heavy work runs one job at a time.</p>
+    </div>
+    <div class="panel">
+      <h2>Help &amp; limits</h2>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> reproduces values and basic layout — charts, images and macros in a workbook cannot be carried over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can reduce text sharpness. <b>Password protection</b> uses standard 256-bit AES via the qpdf engine, running locally on this device; an open password is never guessed or brute-forced. Each tool page also notes its own limits where they apply.</p>
     </div>
   </div>
 
   <!-- ============ TOOL VIEW ============ -->
   <div id="toolView" class="hidden">
     <div class="toolhead">
-      <button class="iconbtn" id="toolStar" aria-label="Star this tool"></button>
+      <button class="iconbtn" id="toolStar" aria-label="Add to favourites" title="Add to favourites"><span class="sr-only">Add to favourites</span></button>
     </div>
     <p class="tool-desc" id="toolDesc"></p>
     <div id="toolBody"></div>
@@ -697,6 +705,91 @@ async function qpdfRunMain(args,inputBytes){
   return out;
 }
 function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=msg}
+/* ================= shared progress + accessibility =================
+   createProgress(statusEl): one lightweight progress block reused by every
+   heavy tool. Percentages come ONLY from real completed/total counts —
+   never estimated; a step with no countable units switches the bar to
+   indeterminate. DOM writes are throttled to ~100 ms (stage changes and
+   completion always paint), the elapsed clock is a single 500 ms interval
+   cleared on finish, and Cancel is offered only where stopping between
+   pages/files is safe — a cancelled job never downloads a partial result
+   as if it were complete. Completion and errors are announced through the
+   tool's status box, which is given role="status" + aria-live="polite". */
+function fmtElapsed(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function uiYield(){return new Promise(r=>setTimeout(r,0))}
+function createProgress(statusEl){
+  if(statusEl.parentElement){const old=statusEl.parentElement.querySelector(":scope > .progwrap");if(old)old.remove()}
+  const wrap=document.createElement("div");wrap.className="progwrap hidden";
+  wrap.innerHTML='<div class="progstage" data-pstage></div><progress data-pbar max="100" aria-label="Processing progress"></progress>'
+    +'<div class="progmeta"><span data-pcount></span><span data-pelapsed></span></div>'
+    +'<div style="margin-top:8px"><button type="button" class="btn small hidden" data-pcancel>Cancel</button></div>';
+  statusEl.insertAdjacentElement("afterend",wrap);
+  const bar=wrap.querySelector("[data-pbar]"),stageEl=wrap.querySelector("[data-pstage]"),countEl=wrap.querySelector("[data-pcount]"),elEl=wrap.querySelector("[data-pelapsed]"),cancelBtn=wrap.querySelector("[data-pcancel]");
+  statusEl.setAttribute("role","status");statusEl.setAttribute("aria-live","polite");
+  let t0=0,timer=null,lastWrite=0,total=0,doneCount=0,unit="items",cancelled=false,active=false;
+  function paint(force){
+    const now=Date.now();if(!force&&now-lastWrite<100)return;lastWrite=now;
+    if(total>0){bar.max=total;bar.value=doneCount;bar.setAttribute("aria-valuenow",String(Math.round(doneCount/total*100)));countEl.textContent=doneCount+" of "+total+" "+unit+" done · "+(total-doneCount)+" left · "+Math.round(doneCount/total*100)+"%";}
+    else{bar.removeAttribute("value");bar.removeAttribute("aria-valuenow");countEl.textContent="";}
+    elEl.textContent=t0?("Elapsed "+fmtElapsed(now-t0)):"";
+  }
+  cancelBtn.addEventListener("click",()=>{cancelled=true;cancelBtn.disabled=true;stageEl.textContent="Cancelling — finishing the current step safely…";paint(true)});
+  return {
+    start(o){o=o||{};total=o.total||0;doneCount=0;unit=o.unit||"items";cancelled=false;active=true;t0=Date.now();
+      wrap.classList.remove("hidden");stageEl.textContent=o.stage||"Working…";
+      cancelBtn.classList.toggle("hidden",!o.cancellable);cancelBtn.disabled=false;
+      clearInterval(timer);timer=setInterval(()=>{if(active)paint(true)},500);paint(true)},
+    setTotal(n){if(n&&n!==total){total=n;paint(true)}},
+    update(n,stageText){doneCount=n;if(stageText)stageEl.textContent=stageText;paint(false)},
+    stage(t){stageEl.textContent=t;paint(true)},
+    indeterminate(stageText){total=0;if(stageText)stageEl.textContent=stageText;paint(true)},
+    cancelled(){return cancelled},
+    done(){active=false;clearInterval(timer);if(total>0){doneCount=total;paint(true)}wrap.classList.add("hidden")},
+    fail(){active=false;clearInterval(timer);wrap.classList.add("hidden")}
+  };
+}
+/* ---- accessibility fix-up: tools build their controls as HTML strings,
+   so after every render this pass gives each form control a unique id and
+   a meaningful name, associates the visible <label class="f"> sitting next
+   to it via for/id (controls already wrapped in a <label>, or carrying an
+   aria-label, are left untouched), falls back to a descriptive aria-label
+   derived from the placeholder / data-key where no visible label exists,
+   and names any icon-only button or role="button" picker that lacks one.
+   It only ever ADDS missing attributes, so re-running it is a no-op. ---- */
+let _fldSeq=0;
+function a11yFix(rootEl){
+  if(!rootEl||!rootEl.querySelectorAll)return;
+  rootEl.querySelectorAll("input,select,textarea").forEach(el=>{
+    if(el.type==="hidden")return;
+    if(!el.id){const dk=Object.keys(el.dataset||{})[0];el.id="fld-"+(dk||"field")+"-"+(++_fldSeq)}
+    if(!el.name)el.name=el.id;
+    if(el.getAttribute("aria-label")||el.getAttribute("aria-labelledby")||(el.labels&&el.labels.length))return;
+    let lab=null,n=el;
+    for(let d=0;d<3&&n&&!lab;d++){
+      let sib=n.previousElementSibling;
+      while(sib){if(sib.tagName==="LABEL"){lab=sib;break}sib=sib.previousElementSibling}
+      n=n.parentElement;
+    }
+    if(lab){if(!lab.htmlFor)lab.htmlFor=el.id;return}
+    const ph=(el.getAttribute("placeholder")||"").replace(/^e\.g\.\s*/i,"").trim();
+    const dk2=Object.keys(el.dataset||{})[0];
+    el.setAttribute("aria-label",ph||(dk2?dk2.replace(/([a-z])([A-Z])/g,"$1 $2"):(el.type==="file"?"Choose a file":"Field")));
+  });
+  rootEl.querySelectorAll("button").forEach(b=>{
+    if(b.getAttribute("aria-label")||b.getAttribute("aria-labelledby")||b.title)return;
+    if((b.textContent||"").trim())return;
+    if("star" in b.dataset)b.setAttribute("aria-label","Toggle favourite");
+    else if("handle" in b.dataset)b.setAttribute("aria-label","Crop handle "+b.dataset.handle);
+  });
+  rootEl.querySelectorAll('[role="button"]').forEach(el=>{
+    if(el.getAttribute("aria-label"))return;
+    const fn=el.querySelector(".fname,[data-pick-name],[data-mpick-label]");
+    el.setAttribute("aria-label",(fn&&fn.textContent.trim())||"Choose a file");
+  });
+}
+a11yFix(document.body);
+const _toolBodyEl=$("#toolBody");
+if(_toolBodyEl&&"MutationObserver" in window){let _a11yT=null;new MutationObserver(()=>{clearTimeout(_a11yT);_a11yT=setTimeout(()=>a11yFix(_toolBodyEl),60)}).observe(_toolBodyEl,{childList:true,subtree:true})}
 /* Low-end device detection (2 GB RAM class phones): used to shrink preview
    work and to warn early about very large files instead of freezing or
    running out of memory mid-task. Falls back gracefully when the APIs are
@@ -873,7 +966,7 @@ function getFavs(){try{return JSON.parse(localStorage.getItem("ptb-favs")||"[]")
 function setFavs(a){try{localStorage.setItem("ptb-favs",JSON.stringify(a))}catch(e){}}
 function getRecent(){try{return JSON.parse(localStorage.getItem("ptb-recent")||"[]")}catch(e){return[]}}
 function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,4);try{localStorage.setItem("ptb-recent",JSON.stringify(r))}catch(e){}}
-function starBtn(id){const f=getFavs().includes(id);return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+(f?"Remove from favourites":"Add to favourites")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
+function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",tuition:"receipt",calc:"calc"};
 const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta"};
@@ -993,6 +1086,7 @@ async function openTool(id,file){
   if(currentTool!==id)return;
   if(!RENDER[id]){$("#toolBody").innerHTML='<div class="panel"><p class="empty-note">This tool could not be loaded. Check your connection, then go back and open it again.</p></div>';return}
   RENDER[id]($("#toolBody"));
+  a11yFix($("#toolBody"));
 }
 document.addEventListener("click",e=>{
   const star=e.target.closest("[data-star]");
@@ -1136,29 +1230,33 @@ async function refreshOfflineStatus(){
     line.textContent="Couldn't check the offline cache on this device.";
   }
 }
-let offlineBusy=false;
+let offlineBusy=false, offlineCancel=false;
 async function downloadOfflinePack(){
   if(offlineBusy)return;
   if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");refreshOfflineStatus();return}
-  offlineBusy=true;
-  const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn");
+  offlineBusy=true; offlineCancel=false;
+  const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn"), cancelBtn=$("#offlineCancelBtn");
   const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText");
-  const total=OFFLINE_FILES.length;
+  const total=OFFLINE_FILES.length, t0=Date.now();
   if(btn)btn.disabled=true; if(clearBtn)clearBtn.disabled=true;
+  if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false}
   setOfflineMsg("");
   if(wrap)wrap.classList.remove("hidden");
-  if(bar){bar.max=total;bar.value=0}
+  if(bar){bar.max=total;bar.value=0;bar.setAttribute("aria-valuenow","0")}
   if(txt)txt.textContent="Starting download…";
   let cache=null, ok=0; const failed=[];
   try{cache=await offlineTargetCache()}catch(e){cache=null}
   if(!cache){
     if(txt)txt.textContent="";
     if(wrap)wrap.classList.add("hidden");
+    if(cancelBtn)cancelBtn.classList.add("hidden");
     setOfflineMsg("Couldn't open the offline cache on this device, so nothing was saved. Try again from the published site in Chrome.","err");
     if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
     offlineBusy=false; return;
   }
+  let cancelled=false;
   for(let i=0;i<OFFLINE_FILES.length;i++){
+    if(offlineCancel){cancelled=true;break} /* safe between files: everything saved so far stays saved */
     const f=OFFLINE_FILES[i];
     try{
       const res=await fetch(f,{credentials:"same-origin"});
@@ -1166,10 +1264,18 @@ async function downloadOfflinePack(){
       await cache.put(f,res);
       ok++;
     }catch(e){failed.push(f)}
-    if(bar)bar.value=i+1;
-    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files…";
+    if(bar){bar.value=i+1;bar.setAttribute("aria-valuenow",String(Math.round((i+1)/total*100)))}
+    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
   }
-  if(txt)txt.textContent="Finished: "+ok+" of "+total+" files saved.";
+  if(cancelBtn)cancelBtn.classList.add("hidden");
+  if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files saved in "+fmtElapsed(Date.now()-t0)+".";
+  if(cancelled){
+    setOfflineMsg("Download cancelled — "+ok+" of "+total+" files saved so far are kept on this device. Tap Download again to save the rest.","info");
+    if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+    offlineBusy=false;
+    refreshOfflineStatus();
+    return;
+  }
   if(!failed.length){
     setOfflineMsg("Offline pack ready — all "+total+" files saved. Open your home-screen shortcut or the installed app without internet and every tool will work.","ok");
   }else if(ok){
@@ -1200,6 +1306,7 @@ async function clearOfflinePack(){
   refreshOfflineStatus();
 }
 $("#offlineDownloadBtn").addEventListener("click",downloadOfflinePack);
+const _ocb=$("#offlineCancelBtn");if(_ocb)_ocb.addEventListener("click",()=>{offlineCancel=true;_ocb.disabled=true;const t=$("#offlineProgressText");if(t)t.textContent="Cancelling — the file being saved will finish, then the download stops. Files saved so far are kept."});
 $("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline pack",clearOfflinePack));
 
 /* universal drop zone */
@@ -1439,28 +1546,38 @@ RENDER["excel-pdf"]=function(root){
       +outNameRow("Spreadsheet","pdf")
       +'<div style="margin-top:14px"><button class="btn primary block" data-go>Create PDF</button></div><div class="status" data-st2></div>';
     body.innerHTML=h;
+    const xlProg=createProgress(body.querySelector("[data-st2]"));
     body.querySelector("[data-go]").addEventListener("click",async()=>{
       const s2=body.querySelector("[data-st2]");
       const sheets=[...body.querySelectorAll("[data-sh]:checked")].map(x=>x.value);
       if(!sheets.length){statusBox(s2,"err","Select at least one sheet.");return}
+      xlProg.start({total:sheets.length,unit:"sheets",stage:"Building PDF…",cancellable:true});
       try{
-        statusBox(s2,"info","Building PDF…");
         await libJsPDF();
         const {jsPDF}=window.jspdf;
         const doc=new jsPDF({orientation:body.querySelector("[data-orient]").value,unit:"mm",format:body.querySelector("[data-paper]").value});
-        sheets.forEach((name,idx)=>{
+        let builtPages=0;
+        for(let idx=0;idx<sheets.length;idx++){
+          if(xlProg.cancelled())throw new Error("__cancelled__");
+          const name=sheets[idx];
           const rows=sheetAOA(st.wb,name).filter(r=>r.some(c=>!isBlank(c)));
-          if(!rows.length)return;
-          if(idx>0)doc.addPage(body.querySelector("[data-paper]").value,body.querySelector("[data-orient]").value);
-          doc.setFontSize(13);doc.text(name,14,14);
-          doc.autoTable({head:[rows[0].map(cellStr)],body:rows.slice(1).map(r=>r.map(cellStr)),startY:19,
-            styles:{fontSize:7.5,cellPadding:1.6,overflow:"linebreak"},headStyles:{fillColor:[12,107,88]},
-            margin:{left:10,right:10},tableWidth:body.querySelector("[data-fit]").checked?"auto":undefined});
-        });
+          if(rows.length){
+            if(idx>0)doc.addPage(body.querySelector("[data-paper]").value,body.querySelector("[data-orient]").value);
+            builtPages++;
+            doc.setFontSize(13);doc.text(name,14,14);
+            doc.autoTable({head:[rows[0].map(cellStr)],body:rows.slice(1).map(r=>r.map(cellStr)),startY:19,
+              styles:{fontSize:7.5,cellPadding:1.6,overflow:"linebreak"},headStyles:{fillColor:[12,107,88]},
+              margin:{left:10,right:10},tableWidth:body.querySelector("[data-fit]").checked?"auto":undefined});
+          }
+          xlProg.update(idx+1,"Building PDF — sheet “"+esc(name)+"” done");
+          await uiYield();
+        }
         if(body.querySelector("[data-pgnum]").checked){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text("Page "+i+" of "+n,doc.internal.pageSize.getWidth()/2,doc.internal.pageSize.getHeight()-6,{align:"center"})}}
+        xlProg.indeterminate("Saving the PDF…");
         const blob=doc.output("blob");download(blob,outName(body,"pdf"));
+        xlProg.done();
         statusBox(s2,"ok","PDF ready — "+fmtBytes(blob.size)+".");
-      }catch(e){statusBox(s2,"err","Could not create the PDF: "+esc(e.message||e))}
+      }catch(e){xlProg.fail();if(e&&e.message==="__cancelled__")statusBox(s2,"info","PDF creation cancelled — no file was downloaded.");else statusBox(s2,"err","Could not create the PDF: "+esc(e.message||e))}
     });
   };
   const hf=takeHandoff("excel-pdf");if(hf)loadHandoff(root,hf);
@@ -1606,10 +1723,13 @@ RENDER["tagbag"]=function(root){
     if(typeof v==="string"){statusBox(s3,"err",v);return}
     if(v&&v.warn&&!warnedOnce){warnedOnce=true;statusBox(s3,"info",esc(v.warn)+" Tap the same button again to continue.");return}
     warnedOnce=false;
-    try{statusBox(s3,"info","Building workbook…");const blob=await buildWorkbook();
+    const tbProg=createProgress(s3);
+    tbProg.start({stage:"Building workbook — "+tags.length+" tags…"});tbProg.indeterminate("Building workbook — "+tags.length+" tags, exact TAG_BAG format…");
+    try{const blob=await buildWorkbook();
+      tbProg.done();
       if(share){await shareOrDownload(blob,outName(root,"xlsx"));statusBox(s3,"ok","Ready to share.")}
       else{download(blob,outName(root,"xlsx"));statusBox(s3,"ok","TAG_BAG.xlsx downloaded — exact sample format, "+tags.length+" tags.")}
-    }catch(e){statusBox(s3,"err","Export failed: "+esc(e.message||e))}
+    }catch(e){tbProg.fail();statusBox(s3,"err","Export failed: "+esc(e.message||e))}
   }
   root.querySelector("[data-export]").addEventListener("click",()=>exportFlow(false));
   root.querySelector("[data-share]").addEventListener("click",()=>exportFlow(true));
@@ -1647,15 +1767,25 @@ RENDER["merge"]=function(root){
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Merge PDFs</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");const mp=multiPdfPanel(root);
   wireMultiPick(root,async f=>{try{const buf=await readBuf(f);const pages=await pdfPageCount(buf);mp.files.push({file:f,buf,pages})}catch(e){mp.files.push({file:f,buf:await readBuf(f),pages:null})}mp.render()});
+  const mergeProg=createProgress(s);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(mp.files.length<2){statusBox(s,"err","Add at least two PDFs to merge.");return}
-    try{statusBox(s,"info","Merging…");
+    mergeProg.start({total:mp.files.length,unit:"files",stage:"Merging PDFs…",cancellable:true});
+    try{
       const out=await PDFDocument.create();
-      for(const f of mp.files){const src=await PDFDocument.load(f.buf,{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}
+      let fi=0;
+      for(const f of mp.files){
+        if(mergeProg.cancelled())throw new Error("__cancelled__");
+        const src=await PDFDocument.load(f.buf,{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));
+        fi++;mergeProg.update(fi,"Merging PDFs — added "+esc(f.file.name));
+        await uiYield();
+      }
+      mergeProg.indeterminate("Saving the merged PDF…");
       const bytes=await out.save({useObjectStreams:true});
+      mergeProg.done();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Merged "+mp.files.length+" PDFs into "+out.getPageCount()+" pages ("+fmtBytes(bytes.length)+").");
-    }catch(e){statusBox(s,"err","Merge failed: "+esc(e.message||e))}
+    }catch(e){mergeProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Merge cancelled — no file was downloaded.");else statusBox(s,"err","Merge failed: "+esc(e.message||e))}
   });
   const hf=takeHandoff("merge");if(hf){(async()=>{const buf=await readBuf(hf);mp.files.push({file:hf,buf,pages:await pdfPageCount(buf).catch(()=>null)});mp.render()})()}
 };
@@ -1680,26 +1810,46 @@ RENDER["split"]=function(root){
   const setF=async f=>{file=f;try{buf=await readBuf(f);total=await pdfPageCount(buf);root.querySelector("[data-pages]").textContent=total;root.querySelector("[data-size]").textContent=fmtBytes(f.size);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   root.querySelector("[data-mode]").addEventListener("change",e=>{root.querySelector("[data-rangewrap]").classList.toggle("hidden",e.target.value==="each")});
+  const splitProg=createProgress(s);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const mode=root.querySelector("[data-mode]").value;const rangeStr=root.querySelector("[data-range]").value;
-    try{statusBox(s,"info","Splitting…");
+    splitProg.start({stage:"Splitting…"});
+    try{
       const src=await PDFDocument.load(buf,{ignoreEncryption:true});
       async function makePdf(pageNums){const d=await PDFDocument.create();const ps=await d.copyPages(src,pageNums.map(n=>n-1));ps.forEach(p=>d.addPage(p));return new Blob([await d.save()],{type:"application/pdf"})}
       if(mode==="extract"){
-        const pages=parseRanges(rangeStr,total);if(!pages.length){statusBox(s,"err","Enter at least one valid page, e.g. 1-3, 5.");return}
-        download(await makePdf(pages),outName(root,"pdf"));statusBox(s,"ok","Extracted "+pages.length+" pages into one PDF.");
+        const pages=parseRanges(rangeStr,total);if(!pages.length){splitProg.fail();statusBox(s,"err","Enter at least one valid page, e.g. 1-3, 5.");return}
+        splitProg.indeterminate("Extracting "+pages.length+" pages into one PDF…");
+        download(await makePdf(pages),outName(root,"pdf"));splitProg.done();statusBox(s,"ok","Extracted "+pages.length+" pages into one PDF.");
       }else if(mode==="ranges"){
-        const parts=rangeStr.split(",").map(x=>x.trim()).filter(Boolean);if(!parts.length){statusBox(s,"err","Enter ranges, e.g. 1-3, 4-6.");return}
-        const zip=new MiniZip();let n=0;
-        for(const part of parts){const pages=parseRanges(part,total);if(!pages.length)continue;n++;zip.file("Part_"+n+"_pages_"+part.replace(/[^\d-]/g,"")+".pdf",await (await makePdf(pages)).arrayBuffer())}
-        if(!n){statusBox(s,"err","No valid pages in those ranges.");return}
-        download(await zip.generateAsync(),smartName("Split_PDF_Parts","zip"));statusBox(s,"ok","Created "+n+" PDFs in a ZIP.");
+        const parts=rangeStr.split(",").map(x=>x.trim()).filter(Boolean);if(!parts.length){splitProg.fail();statusBox(s,"err","Enter ranges, e.g. 1-3, 4-6.");return}
+        splitProg.start({total:parts.length,unit:"ranges",stage:"Splitting by ranges…",cancellable:true});
+        const zip=new MiniZip();let n=0,doneParts=0;
+        for(const part of parts){
+          if(splitProg.cancelled())throw new Error("__cancelled__");
+          const pages=parseRanges(part,total);doneParts++;
+          if(!pages.length){splitProg.update(doneParts);continue}
+          n++;zip.file("Part_"+n+"_pages_"+part.replace(/[^\d-]/g,"")+".pdf",await (await makePdf(pages)).arrayBuffer());
+          splitProg.update(doneParts,"Splitting by ranges — part "+n+" done");
+          await uiYield();
+        }
+        if(!n){splitProg.fail();statusBox(s,"err","No valid pages in those ranges.");return}
+        splitProg.indeterminate("Packing the ZIP…");
+        download(await zip.generateAsync(),smartName("Split_PDF_Parts","zip"));splitProg.done();statusBox(s,"ok","Created "+n+" PDFs in a ZIP.");
       }else{
-        const zip=new MiniZip();for(let i=1;i<=total;i++)zip.file("Page_"+String(i).padStart(3,"0")+".pdf",await (await makePdf([i])).arrayBuffer());
-        download(await zip.generateAsync(),smartName("Split_PDF_Pages","zip"));statusBox(s,"ok","Split into "+total+" single-page PDFs (ZIP).");
+        splitProg.start({total:total,unit:"pages",stage:"Splitting into single pages…",cancellable:true});
+        const zip=new MiniZip();
+        for(let i=1;i<=total;i++){
+          if(splitProg.cancelled())throw new Error("__cancelled__");
+          zip.file("Page_"+String(i).padStart(3,"0")+".pdf",await (await makePdf([i])).arrayBuffer());
+          splitProg.update(i,"Splitting into single pages — page "+i+" done");
+          await uiYield();
+        }
+        splitProg.indeterminate("Packing the ZIP…");
+        download(await zip.generateAsync(),smartName("Split_PDF_Pages","zip"));splitProg.done();statusBox(s,"ok","Split into "+total+" single-page PDFs (ZIP).");
       }
-    }catch(e){statusBox(s,"err","Split failed: "+esc(e.message||e))}
+    }catch(e){splitProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Split cancelled — no file was downloaded.");else statusBox(s,"err","Split failed: "+esc(e.message||e))}
   });
   const hf=takeHandoff("split");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -1738,8 +1888,7 @@ RENDER["compress"]=function(root){
     +'<div data-targetwrap class="hidden"><label class="f">Target size</label><div class="row"><select data-preset><option value="204800">200 KB</option><option value="512000">500 KB</option><option value="1048576">1 MB</option><option value="2097152">2 MB</option><option value="custom">Custom…</option></select><span data-customwrap class="hidden" style="display:flex;gap:6px;align-items:center"><input type="number" data-customkb min="30" placeholder="KB" style="flex:1"><span>KB</span></span></div>'
     +'<p class="kbd-note">Target-size mode re-renders pages as images until the file fits, trying higher quality first. Very small targets will look softer — the result tells you the settings used.</p></div>'
     +outNameRow("Compressed_PDF","pdf")
-    +'<div style="margin-top:14px"><button class="btn primary block" data-go>Compress PDF</button></div>'
-    +'<progress data-prog class="hidden" max="100" value="0"></progress></div>'
+    +'<div style="margin-top:14px"><button class="btn primary block" data-go>Compress PDF</button></div></div>'
     +'<div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null,file=null;
   const setF=async f=>{file=f;buf=await readBuf(f);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" ("+fmtBytes(f.size)+").")};
@@ -1752,34 +1901,34 @@ RENDER["compress"]=function(root){
     const hv=beginHeavy("pdf-compress");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const tok=opToken();
-    const prog=root.querySelector("[data-prog]");prog.classList.remove("hidden");prog.value=5;
+    const prog=createProgress(s);prog.start({stage:"Compressing…",cancellable:true});
+    const onProg=(i,n)=>{prog.setTotal(n);prog.update(i,"Rendering page "+i+" of "+n+"…");if(prog.cancelled())throw new Error("__cancelled__")};
     try{
       let bytes=null,note="";
-      if(modeSel.value==="light"){
+      if(modeSel.value==="light"){prog.indeterminate("Applying lossless tidy-up…");
         const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="lossless tidy-up";
       }else if(modeSel.value==="balanced"||modeSel.value==="small"){
         const dpi=modeSel.value==="balanced"?150:110,q=modeSel.value==="balanced"?0.75:0.6;
-        bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
+        bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
       }else{
         let target=Number(presetSel.value);if(presetSel.value==="custom")target=(Number(root.querySelector("[data-customkb]").value)||200)*1024;
         if(buf.length<=target){const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="already under target — applied lossless tidy-up"}
         else{
           const ladder=[[200,0.82],[170,0.76],[150,0.7],[130,0.64],[110,0.58],[96,0.52],[80,0.47],[72,0.42],[60,0.36]];
-          for(const [dpi,q] of ladder){bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
+          for(const [dpi,q] of ladder){prog.stage("Trying "+dpi+" DPI, quality "+Math.round(q*100)+"%…");bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
         }
-        prog.value=100;
+        prog.done();
         const pct=Math.round((1-bytes.length/buf.length)*100);
         download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
         statusBox(s,bytes.length<=target?"ok":"info","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% smaller, "+note+")."+(bytes.length<=target?" Target met.":" Even the lowest setting could not reach the target — this is the smallest version produced."));
         endHeavy(hv);
-        prog.classList.add("hidden");return;
+        return;
       }
-      prog.value=100;const pct=Math.round((1-bytes.length/buf.length)*100);
+      prog.done();const pct=Math.round((1-bytes.length/buf.length)*100);
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% change, "+note+").");
-    }catch(e){statusBox(s,"err","Compression failed: "+esc(e.message||e))}
+    }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Compression cancelled — no file was downloaded.");else statusBox(s,"err","Compression failed: "+esc(e.message||e))}
     endHeavy(hv);
-    prog.classList.add("hidden");
   });
   const hf=takeHandoff("compress");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -1792,7 +1941,7 @@ RENDER["pdf-images"]=function(root){
     +'<div><label class="f">JPG quality</label><input type="number" data-q min="10" max="100" value="88"></div></div>'
     +'<label class="f">Pages (blank = all)</label><input type="text" data-range placeholder="e.g. 1-3, 5">'
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Convert pages</button></div>'
-    +'<progress data-prog class="hidden" max="100" value="0"></progress><div data-results></div></div>'
+    +'<div data-results></div></div>'
     +'<div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;const resultUrls=[];
   onToolCleanup(()=>{resultUrls.forEach(u=>URL.revokeObjectURL(u))});
@@ -1802,19 +1951,21 @@ RENDER["pdf-images"]=function(root){
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const hv=beginHeavy("pdf-images");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
-    const prog=root.querySelector("[data-prog]"),res=root.querySelector("[data-results]");
-    prog.classList.remove("hidden");res.innerHTML="";
+    const prog=createProgress(s),res=root.querySelector("[data-results]");
+    prog.start({stage:"Converting pages…",unit:"pages",cancellable:true});res.innerHTML="";
     try{
       await libPdfJs();
       const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
       const total=pdf.numPages;
       const rangeStr=root.querySelector("[data-range]").value.trim();
       const pages=rangeStr?parseRanges(rangeStr,total):Array.from({length:total},(_,i)=>i+1);
-      if(!pages.length){statusBox(s,"err","No valid pages selected.");prog.classList.add("hidden");return}
+      if(!pages.length){statusBox(s,"err","No valid pages selected.");prog.fail();endHeavy(hv);return}
+      prog.setTotal(pages.length);
       const fmt=root.querySelector("[data-fmt]").value,dpi=Number(root.querySelector("[data-dpi]").value),q=Math.min(100,Math.max(10,Number(root.querySelector("[data-q]").value)||88))/100;
       const zip=new MiniZip();const ext=fmt==="jpeg"?"jpg":"png";let done=0;
       let grid='<div class="thumbs">';
       for(const pno of pages){
+        if(prog.cancelled()){try{await pdf.destroy()}catch(e){}throw new Error("__cancelled__")}
         const page=await pdf.getPage(pno);const vp=page.getViewport({scale:dpi/72});
         const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
         const ctx=cv.getContext("2d");if(fmt==="jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
@@ -1825,16 +1976,16 @@ RENDER["pdf-images"]=function(root){
         zip.file(name,blob);
         const url=URL.createObjectURL(blob);resultUrls.push(url);
         grid+='<div class="thumb"><img src="'+url+'" alt="Page '+pno+'"><div class="tbar"><span class="n">Page '+pno+'</span><a class="btn small" href="'+url+'" download="'+name+'">Save</a></div></div>';
-        done++;prog.value=Math.round(done/pages.length*100);
+        done++;prog.update(done,"Converting page "+pno+" of "+total+"…");
       }
       try{await pdf.destroy()}catch(e){}
       grid+='</div>';
       res.innerHTML=grid+(pages.length>1?'<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>':"");
       const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>{download(await zip.generateAsync(),smartName("PDF_Pages","zip"))});
+      prog.done();
       statusBox(s,"ok","Converted "+pages.length+" page(s) at "+dpi+" DPI.");
-    }catch(e){statusBox(s,"err","Conversion failed: "+esc(e.message||e))}
+    }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Conversion cancelled — nothing was downloaded.");else statusBox(s,"err","Conversion failed: "+esc(e.message||e))}
     endHeavy(hv);
-    prog.classList.add("hidden");
   });
   const hf=takeHandoff("pdf-images");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -1888,14 +2039,16 @@ RENDER["protect"]=function(root){
     if(!pw){statusBox(s,"err","Enter a password.");return}
     if(pw!==pw2){statusBox(s,"err","The two passwords do not match.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
-    try{statusBox(s,"info","Encrypting on this device…");
+    const protProg=createProgress(s);protProg.start({stage:"Encrypting on this device…"});protProg.indeterminate("Encrypting on this device (256-bit AES, qpdf engine)…");
+    try{
       const out=await qpdfRun(["--encrypt",pw,pw,"256","--","/in.pdf","/out.pdf"],buf);
       /* Never claim success on an unencrypted file: the output must carry
          an /Encrypt dictionary before it is offered as a download. */
       if(!new TextDecoder("latin1").decode(out).includes("/Encrypt"))throw new Error("qpdf finished but the output is not encrypted, so no file was saved. Try again, or re-save the PDF with another tool first.");
+      protProg.done();
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Protected PDF ready ("+fmtBytes(out.length)+") — verified encrypted (256-bit AES). Test it opens with your password before sharing.");
-    }catch(e){statusBox(s,"err","Encryption failed: "+esc(e.message||e))}
+    }catch(e){protProg.fail();statusBox(s,"err","Encryption failed: "+esc(e.message||e))}
     goBtn.disabled=false;
   });
   const hf=takeHandoff("protect");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
@@ -1924,11 +2077,13 @@ RENDER["unlock"]=function(root){
     }catch(e){/* encrypted: fall through to qpdf with password */}
     const pw=root.querySelector("[data-pw]").value;
     if(!pw){root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}
-    try{statusBox(s,"info","Unlocking on this device…");
+    const unlProg=createProgress(s);unlProg.start({stage:"Unlocking on this device…"});unlProg.indeterminate("Unlocking on this device (qpdf engine)…");
+    try{
       const out=await qpdfRun(["--password="+pw,"--decrypt","/in.pdf","/out.pdf"],buf);
+      unlProg.done();
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Unlocked copy saved ("+fmtBytes(out.length)+").");
-    }catch(e){statusBox(s,"err","Unlock failed: "+esc(e.message||e))}
+    }catch(e){unlProg.fail();statusBox(s,"err","Unlock failed: "+esc(e.message||e))}
     goBtn.disabled=false;
   });
   const hf=takeHandoff("unlock");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
@@ -2931,7 +3086,9 @@ function scanEditor(root,withCamera){
     const QMAP={high:{jpeg:0.95,dpi:300,maxDim:0},balanced:{jpeg:0.88,dpi:200,maxDim:0},small:{jpeg:0.75,dpi:150,maxDim:2000}};
     const Q=QMAP[qSel]||QMAP.high;
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
-    try{statusBox(s,"info","Building PDF at full resolution ("+qSel+") — large photos can take a few seconds per page…");
+    const scanProg=createProgress(s);
+    scanProg.start({total:pages.length,unit:"pages",stage:"Building PDF at full resolution ("+qSel+") — large photos can take a few seconds per page…",cancellable:true});
+    try{
       await libPdfLib();
       const doc=await PDFDocument.create();
       const dims=[];
@@ -2957,12 +3114,15 @@ function scanEditor(root,withCamera){
         dims.push(cv.width+"×"+cv.height);
         cv.width=1;cv.height=1;cv=null; /* release the large canvas before the next page */
         if(fullImg&&fullImg.close)fullImg.close();fullImg=null;
-        statusBox(s,"info","Building PDF… page "+(i+1)+" of "+pages.length+" done ("+dims[i]+" px).");
+        scanProg.update(i+1,"Building PDF — page "+(i+1)+" of "+pages.length+" done ("+dims[i]+" px)");
+        if(scanProg.cancelled())throw new Error("__cancelled__");
         await new Promise(r=>setTimeout(r,0)); /* yield so progress paints and the UI stays responsive between full-res pages */
       }
+      scanProg.indeterminate("Saving the PDF…");
       const bytes=await doc.save();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
+      scanProg.done();
       statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+".");
-    }catch(e){statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
+    }catch(e){scanProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","PDF export cancelled — no file was downloaded. Your pages are still here; tap Create PDF to try again.");else statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
     endHeavy(hv);
     goBtn.disabled=false;
   });
@@ -3256,19 +3416,26 @@ RENDER["img-tools"]=function(root){
     const hv=beginHeavy("img-process");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true; /* one memory-heavy job at a time, with a clear busy state */
-    const res=root.querySelector("[data-results]");res.innerHTML="";statusBox(s,"info","Processing…");
+    const res=root.querySelector("[data-results]");res.innerHTML="";
+    const imgProg=createProgress(s);
+    const imgTotal=entries.filter(e=>e.img).length;
+    imgProg.start({total:imgTotal,unit:"images",stage:"Processing images…",cancellable:true});
     try{
-      const zip=new MiniZip();let html='<div class="thumbs">';let unmetCount=0;
+      const zip=new MiniZip();let html='<div class="thumbs">';let unmetCount=0,doneImgs=0,cancelled=false;
       for(const e of entries){
         if(!e.img)continue;
+        if(imgProg.cancelled()){cancelled=true;break} /* safe between images: nothing partial is offered as a finished batch */
         const r=await processOne(e);zip.file(r.name,r.blob);const u=URL.createObjectURL(r.blob);resultUrls.push(u);
         if(r.unmet)unmetCount++;
+        doneImgs++;imgProg.update(doneImgs,"Processing images — "+esc(r.name)+" done");
         html+='<div class="thumb"><img src="'+u+'" alt=""><div class="tbar"><span class="n">'+esc(r.name)+'<br>'+r.ow+' × '+r.oh+' px · '+fmtBytes(r.blob.size)+(r.unmet?'<br><span style="color:var(--danger);font-weight:700">Could not fit under '+r.targetKB+' KB — smallest possible at this size &amp; dimensions.</span>':"")+'</span><a class="btn small" href="'+u+'" download="'+esc(r.name)+'">Save</a></div></div>';
       }
+      if(cancelled){imgProg.fail();statusBox(s,"info","Processing cancelled after "+doneImgs+" of "+imgTotal+" image(s) — no batch was downloaded. Run Process again when ready.");endHeavy(hv);goBtn.disabled=false;return}
       html+='</div>';if(entries.length>1)html+='<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>';
       res.innerHTML=html;const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>download(await zip.generateAsync(),smartName("Images","zip")));
+      imgProg.done();
       statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warning on those results; the dimensions are exact, only the file size is over.":""));
-    }catch(e){statusBox(s,"err","Processing failed: "+esc(e.message||e))}
+    }catch(e){imgProg.fail();statusBox(s,"err","Processing failed: "+esc(e.message||e))}
     endHeavy(hv);
     goBtn.disabled=false;
   });
