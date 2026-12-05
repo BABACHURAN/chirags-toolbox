@@ -274,7 +274,8 @@ test('settings: seven categories collapsed, original preferences work',async({pa
   const settings=page.locator('#settingsView');
   await expect(settings.locator(':scope > details')).toHaveCount(7);
   await expect(settings.locator(':scope > details[open]')).toHaveCount(0);
-  await settings.getByText('Appearance',{exact:true}).click();
+  // Summary text includes a nested subtitle span, so exact-text match never resolves; match the summary by substring instead.
+  await settings.locator('details > summary',{hasText:'Appearance'}).click();
   await settings.locator('[data-theme-set="dark"]').click();
   await expect(settings.locator('[data-theme-set="dark"]')).toHaveAttribute('aria-pressed','true');
   await settings.locator('[data-theme-set="light"]').click();
