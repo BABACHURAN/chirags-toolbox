@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.2.0 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.2.1 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.2.0.
-// - Versioned assets (?v=1.2.0) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.2.1.
+// - Versioned assets (?v=1.2.1) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -13,8 +13,8 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.2.0';
-const CACHE = 'chirags-toolbox-v1.2.0';
+const VERSION = '1.2.1';
+const CACHE = 'chirags-toolbox-v1.2.1';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const ASSET_HASHES = {
   "assets/qpdf.wasm": "69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
@@ -34,10 +34,10 @@ const ASSET_HASHES = {
   "assets/tool-pdf-sign.js": "7fea46c8980e1be4cb91bbab0d8b3ed28795364e323a813569a005a69915361b",
   "assets/tool-pdf-organizer.js": "7710ab3f8f483a4786ae3a495e154f8919df4597a5626278c97d8612608d9ead",
   "assets/tool-pdf-nup.js": "e8a6478c4fb6ef126c969f3596dc38357b112e8a7327b467a6cf8cb8e0eb21af",
-  "assets/tool-frontpage.js": "ea215bc720e6a908b44f21d58458e461eae1ab5efb2f39a44550aaa1156f3f07",
+  "assets/tool-frontpage.js": "7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js": "c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js": "f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737",
-  "assets/tool-passport.js": "4f5814f70cae185fa0252a4d87eac48b22e29caafa3c922a16ce8bba95360e0f",
+  "assets/tool-passport.js": "033449b56f45dd2fd8c2f7cc68240ad2d563a9d59f734fdc7662087ca4f995f1",
   "manifest.webmanifest": "2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg": "1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png": "557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",

@@ -5,7 +5,7 @@ and student tools. Files are processed privately on your device — no account,
 no mandatory server upload.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Version:** 1.2.0
+**Version:** 1.2.1
 
 Made with ❤️ Chirag (baba_churan)
 
@@ -57,7 +57,7 @@ Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
 several tools are lazy-loaded modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.2.0`) and the previous offline pack is preserved until a
+(`chirags-toolbox-v1.2.1`) and the previous offline pack is preserved until a
 new pack is downloaded and validated.
 
 Dependencies and licenses: see [DEPENDENCIES.md](DEPENDENCIES.md).
@@ -102,6 +102,10 @@ documents.
 
 ## Release history
 
+- **v1.2.1** — Android File Handling Hotfix: picked photos are snapshotted
+  into memory at selection (Passport Studio, Scanner/Photo to PDF, Remove
+  Metadata, Drop Zone, Front Page logo), so Android picker permission loss
+  can no longer break background removal or later reads.
 - **v1.2.0** — Passport Photo Studio: optional Cloudflare AI background
   removal (only on explicit tap; photo uploaded to the Worker), background
   colours, crop/align editor, preset/custom sizes, printable multi-page

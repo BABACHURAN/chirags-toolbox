@@ -1,5 +1,7 @@
 "use strict";
-/* Lazy tool module — Passport Photo Studio (v1.2.0).
+/* Lazy tool module — Passport Photo Studio (v1.2.1: Android file
+   handling hotfix — the picked photo is snapshotted into memory at
+   selection time and the original picker File is never re-read).
    Loaded on demand by openTool() via TOOL_MODULES. Everything runs
    on-device EXCEPT the one optional, clearly-labelled cloud step:
    tapping "Remove background" sends that single photo to the toolbox's
@@ -59,6 +61,53 @@ function ppSniffImage(b){
   return null;
 }
 function ppContentType(kind){return kind==="png"?"image/png":kind==="webp"?"image/webp":"image/jpeg"}
+/* Non-image signatures that must be rejected as "not a photo" (the
+   same three kinds the app-wide sniffKind blocks). Kept inside the
+   core so the snapshot logic below stays testable on its own. */
+function ppBlockedKind(b){
+  if(!b||b.length<4)return null;
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)return "pdf"; /* %PDF */
+  if(b[0]===0x50&&b[1]===0x4B&&(b[2]===0x03||b[2]===0x05||b[2]===0x07))return "zip"; /* xlsx/docx/zip */
+  if(b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0)return "ole"; /* legacy .xls/.doc */
+  return null;
+}
+/* v1.2.1 Android file-handling hotfix. Read the picked file's bytes
+   EXACTLY ONCE, immediately at selection time, and build an
+   independent memory-backed File/Blob from them. Android Chrome can
+   revoke access to the original gallery/camera File once the picker
+   input is reset or some time passes — every later read then throws
+   NotReadableError ("The requested file could not be read, typically
+   due to permission problems…"), which is why the preview (decoded
+   from the first read) worked in v1.2.0 but Remove Background (a
+   second read of the retained File in prepareUpload) failed. The
+   snapshot's bytes live in page memory, so decoding, re-reading and
+   uploading can happen any number of times afterwards. The single
+   read's bytes also carry the signature validation (kind + blocked),
+   so nothing ever needs to touch the original file again. Returns
+   {blob, kind, blocked, name, size} — kind is the ppSniffImage
+   result (null for e.g. HEIC), blocked is "pdf"|"zip"|"ole"|null.
+   The Blob constructor copies the bytes into its own storage, so the
+   caller's raw buffer is not retained alongside it. */
+async function ppSnapshotFile(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const kind=ppSniffImage(buf);
+  const blocked=ppBlockedKind(buf);
+  const mime=kind?ppContentType(kind):(file.type||"");
+  let blob=null;
+  if(typeof File==="function"){try{blob=new File([buf],file.name||"photo",{type:mime})}catch(e){blob=null}}
+  if(!blob)blob=new Blob([buf],{type:mime});
+  return {blob:blob,kind:kind,blocked:blocked,name:file.name||"",size:blob.size};
+}
+/* Upload decision, made ONLY from the snapshot (never the original
+   file): the stored memory blob goes to the API unchanged when its
+   sniffed kind is one the API takes and it fits the 5 MB cap.
+   Anything else (too big, or a format like HEIC that the API does
+   not take) returns direct:false and the caller re-encodes from the
+   already-decoded image via canvas instead. */
+function ppUploadPlan(snap){
+  if(snap&&snap.blob&&snap.kind&&snap.blob.size<=PP_MAX_UPLOAD)return {direct:true,blob:snap.blob,type:ppContentType(snap.kind)};
+  return {direct:false};
+}
 /* Exact-KB JPEG search. encode(scale, quality) must return (a promise
    of) an object with a numeric .size (a Blob in the browser). Binary-
    searches quality at full size first; only if even the lowest
@@ -87,7 +136,7 @@ async function ppEncodeToTarget(encode,targetBytes){
 
 RENDER["passport-photo"]=function(root){
   const S={
-    file:null,          /* original File chosen by the user */
+    snap:null,          /* memory-backed snapshot of the chosen photo (ppSnapshotFile); the original picker File is never retained */
     origImg:null,       /* decoded original (ImageBitmap|HTMLImageElement) */
     cutImg:null,        /* decoded background-removed PNG, or null */
     cutUrl:null,        /* object URL of the cutout blob (revoked on cleanup) */
@@ -300,42 +349,67 @@ RENDER["passport-photo"]=function(root){
   }
   function refresh(){drawEditor();drawSheetPreview()}
 
-  /* ----- file loading ----- */
+  /* ----- file loading -----
+     The picked File is read exactly once, immediately, into a
+     memory-backed snapshot (ppSnapshotFile), and the image is decoded
+     from that snapshot. Everything afterwards — background removal,
+     any re-read — works from the snapshot, so an Android permission
+     revocation on the original file can no longer break the tool
+     mid-session. A failed first read, a non-photo file or an
+     undecodable image leaves the previous photo (if any) untouched. */
   async function setFile(f){
     if(!f)return;
+    let snap;
     try{
-      const buf=await readBuf(f);
-      const kind=sniffKind(buf);
-      if(kind==="pdf"||kind==="zip"||kind==="ole")throw new Error("That file is not a photo.");
-      const im=await decodeBlob(f);
-      if(S.origImg&&S.origImg.close)S.origImg.close();
-      if(S.cutImg&&S.cutImg.close)S.cutImg.close();
-      if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
-      S.file=f;S.origImg=im;S.cutImg=null;S.cutUrl=null;S.useCut=false;S.quarter=0;
-      resetAlign();
-      q("fileinfo").textContent=f.name+" · "+fmtBytes(f.size)+(kind?" · "+kind.toUpperCase():"");
-      q("remove-bg").disabled=false; q("change-photo").disabled=false;
-      q("cutseg").classList.add("hidden");
-      root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","true");
-      root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","false");
-      statusBox(s1,"ok","Photo loaded. Adjust the background and alignment below — or tap Remove background for the AI cutout.");
-      rebuildWork();refresh();
-    }catch(e){statusBox(s1,"err","Could not open that photo. "+(e.message||e))}
+      snap=await ppSnapshotFile(f);
+    }catch(e){
+      if(e&&e.name==="NotReadableError")statusBox(s1,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked gallery or camera file. Nothing was changed. Please pick the photo again; if it keeps happening, choose it through the Files app instead of the gallery.");
+      else statusBox(s1,"err","Could not open that photo. "+((e&&e.message)||e));
+      return;
+    }
+    if(snap.blocked){statusBox(s1,"err","Could not open that photo. That file is not a photo.");return}
+    let im;
+    try{
+      im=await decodeBlob(snap.blob);
+    }catch(e){statusBox(s1,"err","Could not open that photo. "+((e&&e.message)||e));return}
+    if(S.origImg&&S.origImg.close)S.origImg.close();
+    if(S.cutImg&&S.cutImg.close)S.cutImg.close();
+    if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
+    S.snap=snap;S.origImg=im;S.cutImg=null;S.cutUrl=null;S.useCut=false;S.quarter=0;
+    resetAlign();
+    q("fileinfo").textContent=snap.name+" · "+fmtBytes(snap.size)+(snap.kind?" · "+snap.kind.toUpperCase():"");
+    q("remove-bg").disabled=false; q("change-photo").disabled=false;
+    q("cutseg").classList.add("hidden");
+    root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","true");
+    root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","false");
+    statusBox(s1,"ok","Photo loaded. Adjust the background and alignment below — or tap Remove background for the AI cutout.");
+    rebuildWork();refresh();
   }
   const setPick=wirePick(root,setFile);
-  q("camera-input").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";setFile(f)});
+  q("camera-input").addEventListener("change",async e=>{
+    const inp=e.target,f=inp.files&&inp.files[0];
+    /* Reset only AFTER setFile's first (and only) read of the file has
+       finished: resetting value="" earlier can revoke Android's access
+       to the camera/gallery file while that read is still in flight.
+       Resetting afterwards still lets the same photo be picked again. */
+    try{await setFile(f)}finally{inp.value=""}
+  });
   q("camera").addEventListener("click",()=>q("camera-input").click());
   q("change-photo").addEventListener("click",()=>{const inp=root.querySelector("[data-pick-input]");if(inp)inp.click()});
   ["dragover","dragleave","drop"].forEach(ev=>editor.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"&&e.dataTransfer&&e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}));
 
   /* ----- background removal (the one cloud step) ----- */
   async function prepareUpload(){
-    const f=S.file;
-    const buf=new Uint8Array(await f.arrayBuffer());
-    const kind=ppSniffImage(buf);
-    if(kind&&f.size<=PP_MAX_UPLOAD)return {blob:f,type:ppContentType(kind),note:null};
+    /* Works ONLY from the memory snapshot taken at selection time —
+       the original picker File is never re-read (that deferred re-read
+       was the Android NotReadableError), and the signature kind stored
+       with the snapshot is reused instead of being re-derived from
+       another read. */
+    const plan=ppUploadPlan(S.snap);
+    if(plan.direct)return {blob:plan.blob,type:plan.type,note:null};
     /* Too big, or a format the API does not take (e.g. HEIC): make a
-       smaller JPEG copy on-device, max dimension 2048. */
+       smaller JPEG copy on-device from the decoded image, max
+       dimension 2048. */
     const im=S.origImg, {w,h}=imgDims(im);
     const maxDim=2048, sc=Math.min(1,maxDim/Math.max(w,h));
     const cv=document.createElement("canvas");
@@ -348,10 +422,10 @@ RENDER["passport-photo"]=function(root){
     }
     releaseCanvas(cv);
     if(!blob||blob.size>PP_MAX_UPLOAD)throw new Error("This photo is too large to shrink under the 5 MB upload limit on this device. Keeping the original instead.");
-    return {blob:blob,type:"image/jpeg",note:"Your photo was "+fmtBytes(f.size)+", so a smaller copy ("+fmtBytes(blob.size)+") was made on this device to fit the 5 MB upload limit. Only that copy is sent."};
+    return {blob:blob,type:"image/jpeg",note:"Your photo was "+fmtBytes(S.snap.size)+", so a smaller copy ("+fmtBytes(blob.size)+") was made on this device to fit the 5 MB upload limit. Only that copy is sent."};
   }
   q("remove-bg").addEventListener("click",async()=>{
-    if(!S.file||S.busy)return;
+    if(!S.snap||S.busy)return;
     S.busy=true;S.cancelFlag=false;S.timeoutFlag=false;
     q("remove-bg").disabled=true;q("cancel-bg").classList.remove("hidden");
     statusBox(s1,"info","Preparing your photo…");
@@ -386,7 +460,7 @@ RENDER["passport-photo"]=function(root){
       else statusBox(s1,"err",(e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection.");
     }finally{
       S.busy=false;S.aborter=null;
-      q("remove-bg").disabled=!S.file;q("cancel-bg").classList.add("hidden");
+      q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
     }
   });
   q("cancel-bg").addEventListener("click",()=>{S.cancelFlag=true;if(S.aborter)S.aborter.abort()});
@@ -613,6 +687,9 @@ RENDER["passport-photo"]=function(root){
     if(S.origImg&&S.origImg.close)try{S.origImg.close()}catch(e){}
     if(S.cutImg&&S.cutImg.close)try{S.cutImg.close()}catch(e){}
     if(S.work)releaseCanvas(S.work);
+    /* Drop every reference to the photo bytes and decoded images so
+       leaving the tool frees the snapshot as well. */
+    S.snap=null;S.origImg=null;S.cutImg=null;S.cutUrl=null;S.work=null;
     releaseCanvas(editor);releaseCanvas(sheetCv);
   });
 

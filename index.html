@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -541,7 +541,7 @@ footer{font-size:12.5px;margin-top:28px}
         <button data-wakelock-set="on" aria-pressed="true">On</button>
       </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.0</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.1</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
@@ -1062,7 +1062,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.2.1";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1110,6 +1110,23 @@ function onToolCleanup(fn){_toolCleanups.push(fn)}
 function runToolCleanups(){_opSeq++;WakeLock.releaseAll();terminateWorkers();if(window._calcPress)window._calcPress=null;const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
 function fileMeta(f){return fmtBytes(f.size)}
 async function readBuf(f){return new Uint8Array(await f.arrayBuffer())}
+/* v1.2.1 Android file-handling hotfix: read a picked file's bytes ONCE,
+   immediately at selection time, and hand back an independent
+   memory-backed File with the same name and type. Android Chrome can
+   revoke access to the original picker File once the input is reset
+   or some time passes — any later read then throws NotReadableError
+   ("The requested file could not be read, typically due to permission
+   problems…"), which broke Passport Photo Studio's Remove Background
+   in v1.2.0. A File built from bytes already in memory stays readable
+   for the whole session. Callers that process files one at a time
+   (the scanner's sequential import) call this per file inside their
+   loop, so only one extra copy is ever in flight beyond what the tool
+   already retains. */
+async function snapshotFile(f){
+  const buf=await f.arrayBuffer();
+  try{return new File([buf],f.name||"file",{type:f.type||"",lastModified:f.lastModified||Date.now()})}
+  catch(e){return new Blob([buf],{type:f.type||""})}
+}
 /* ---- file-type validation by magic bytes (Stage 2 security) ----
    Extensions and MIME types are user-controlled, so tools that parse a
    file check its leading signature bytes before handing it to a parser.
@@ -1690,7 +1707,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.2.0 files. */
+   file. Hashes below were computed from the bundled v1.2.1 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1709,10 +1726,10 @@ const OFFLINE_HASHES={
   "assets/tool-pdf-sign.js":"7fea46c8980e1be4cb91bbab0d8b3ed28795364e323a813569a005a69915361b",
   "assets/tool-pdf-organizer.js":"7710ab3f8f483a4786ae3a495e154f8919df4597a5626278c97d8612608d9ead",
   "assets/tool-pdf-nup.js":"e8a6478c4fb6ef126c969f3596dc38357b112e8a7327b467a6cf8cb8e0eb21af",
-  "assets/tool-frontpage.js":"ea215bc720e6a908b44f21d58458e461eae1ab5efb2f39a44550aaa1156f3f07",
+  "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js":"f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737",
-  "assets/tool-passport.js":"4f5814f70cae185fa0252a4d87eac48b22e29caafa3c922a16ce8bba95360e0f","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-passport.js":"033449b56f45dd2fd8c2f7cc68240ad2d563a9d59f734fdc7662087ca4f995f1","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -2029,17 +2046,26 @@ function suggestFor(file){
   else if(["txt","text"].includes(ext))ids=["compare"];
   return ids;
 }
-function showSuggest(file){
+async function showSuggest(file){
   const ids=suggestFor(file); const box=$("#suggestBox");
   if(!ids.length){box.classList.remove("show");return}
+  /* v1.2.1: snapshot the file's bytes into memory NOW, at selection
+     time. The handoff below is only read when the user taps a tool
+     chip — a deferred read of the original picker File, which Android
+     can refuse by then (NotReadableError). If the snapshot itself
+     fails, the original file is handed over as before. */
+  let held=file;
+  try{held=await snapshotFile(file)}catch(e){}
   $("#suggestLabel").textContent="For “"+file.name+"” ("+fmtBytes(file.size)+"):";
   $("#suggestChips").innerHTML=ids.map(id=>'<button class="chip" data-suggest="'+id+'">'+esc(TOOLMAP[id].name)+'</button>').join("");
   box.classList.add("show");
-  $$("#suggestChips [data-suggest]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();openTool(b.dataset.suggest,file)}));
+  $$("#suggestChips [data-suggest]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();openTool(b.dataset.suggest,held)}));
 }
 dz.addEventListener("click",()=>dIn.click());
 dz.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();dIn.click()}});
-dIn.addEventListener("change",()=>{if(dIn.files[0])showSuggest(dIn.files[0]);dIn.value=""});
+/* Reset only after showSuggest's snapshot read has finished (v1.2.1,
+   same rule as wirePick); resetting still allows re-picking. */
+dIn.addEventListener("change",async()=>{const f=dIn.files&&dIn.files[0];if(f)await showSuggest(f);dIn.value=""});
 ["dragover","dragenter"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag")}));
 ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag")}));
 dz.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)showSuggest(f)});
@@ -2058,10 +2084,24 @@ function pickPanelHTML(accept,label){
 }
 function wirePick(root,onFile){
   const pick=root.querySelector("[data-pick]"),inp=root.querySelector("[data-pick-input]");
-  const set=f=>{if(!f)return;root.querySelector("[data-pick-name]").textContent=f.name;root.querySelector("[data-pick-meta]").textContent=fmtBytes(f.size)+(f.type?" · "+f.type:"");onFile(f)};
+  const set=f=>{if(!f)return;root.querySelector("[data-pick-name]").textContent=f.name;root.querySelector("[data-pick-meta]").textContent=fmtBytes(f.size)+(f.type?" · "+f.type:"");return onFile(f)};
   pick.addEventListener("click",()=>inp.click());
   pickKeys(pick,()=>inp.click());
-  inp.addEventListener("change",()=>{set(inp.files[0]);inp.value=""});
+  /* v1.2.1: the input is reset only AFTER the tool's handler has
+     finished its initial read of the file (handlers may be async).
+     Resetting value="" while that first read is still in flight can
+     revoke Android's access to the picked file mid-read
+     (NotReadableError) — the same failure the scanner's pickHandler
+     already guards against by snapshotting its FileList first.
+     Resetting afterwards still lets the same file be picked again. */
+  inp.addEventListener("change",()=>{
+    const f=inp.files&&inp.files[0];
+    const reset=()=>{inp.value=""};
+    if(!f){reset();return}
+    let r;
+    try{r=set(f)}catch(e){reset();return}
+    if(r&&typeof r.then==="function")r.then(reset,reset);else reset();
+  });
   return set;
 }
 function outNameRow(defBase,ext){
@@ -3463,10 +3503,21 @@ function scanEditor(root,withCamera){
       for(const f of files){
         if(prog.cancelled()){cancelled=true;break}
         if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
-        const url=URL.createObjectURL(f);const img=new Image();
+        /* v1.2.1: snapshot this file's bytes into a memory-backed File
+           BEFORE decoding. The page keeps the blob for draft saving
+           and, in Low Memory Mode, a full-resolution re-decode at
+           export time — both are LATER reads that Android can refuse
+           on the original picker File (NotReadableError). Snapshotting
+           inside this sequential loop keeps only one extra copy in
+           flight at a time; if the snapshot read itself fails, the
+           original file is used and the decode below reports the file
+           by name exactly as before. */
+        let src=f;
+        try{src=await snapshotFile(f)}catch(e){}
+        const url=URL.createObjectURL(src);const img=new Image();
         try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}
         catch(e){URL.revokeObjectURL(url);failed.push(f.name);done++;prog.update(done,"Importing images…");continue}
-        addImage(img,url,f,total>1);
+        addImage(img,url,src,total>1);
         added++;
         const pg=pages[pages.length-1];
         if(pg&&lowMemEffective()){
@@ -4707,7 +4758,18 @@ RENDER["metadata"]=function(root){
     +'<div data-info></div>'
     +'<div style="margin-top:14px"><button class="btn primary block" data-go disabled>Download clean copy</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let file=null;
-  wirePick(root,f=>{file=f;root.querySelector("[data-go]").disabled=false;
+  /* v1.2.1: the photo is only read when "Download clean copy" is
+     tapped — a deferred read of the picker File that Android can
+     refuse (NotReadableError). Snapshot its bytes into memory at
+     selection time instead, so the later read always works. */
+  wirePick(root,async f=>{
+    let snap;
+    try{snap=await snapshotFile(f)}
+    catch(e){
+      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked gallery file. Please pick the photo again.");return}
+      snap=f;
+    }
+    file=snap;root.querySelector("[data-go]").disabled=false;
     root.querySelector("[data-info]").innerHTML='<div class="statgrid"><div class="stat"><b>'+fmtBytes(f.size)+'</b><span>original size</span></div><div class="stat"><b>'+esc(f.type||"image")+'</b><span>type</span></div></div><p class="kbd-note">The clean copy is re-encoded pixel-by-pixel, which drops EXIF, GPS location, camera model and timestamps embedded in the file.</p>';
     statusBox(s,"ok","Loaded "+esc(f.name)+".")});
   root.querySelector("[data-go]").addEventListener("click",()=>{

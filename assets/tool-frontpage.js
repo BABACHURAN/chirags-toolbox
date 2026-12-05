@@ -203,10 +203,16 @@ RENDER["frontpage"]=function(root){
   g("logo").addEventListener("change",()=>{
     const f=g("logo").files[0];if(!f)return;
     const rd=new FileReader();
+    /* v1.2.1: the input is reset only once the read has finished —
+       resetting value="" while a read of the picked file is still in
+       flight can revoke Android's access to it (NotReadableError).
+       The logo itself is kept as a data URL in memory either way. */
     rd.onload=()=>{state.logo=rd.result;state.logoType=f.type;
       const img=new Image();img.onload=()=>{logoImg=img;renderPreview()};img.src=state.logo;
-      g("logoprev").innerHTML='<p class="kbd-note">Logo added ('+fmtBytes(f.size)+'). It is kept in memory only, unless you save it inside a profile below.</p>';};
-    rd.readAsDataURL(f);g("logo").value="";
+      g("logoprev").innerHTML='<p class="kbd-note">Logo added ('+fmtBytes(f.size)+'). It is kept in memory only, unless you save it inside a profile below.</p>';
+      g("logo").value="";};
+    rd.onerror=()=>{g("logo").value=""};
+    rd.readAsDataURL(f);
   });
   window.addEventListener("resize",renderPreview);
   onToolCleanup(()=>window.removeEventListener("resize",renderPreview));
