@@ -22,7 +22,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
   --line:#d9d9de; --line-soft:#e7e7ea; --brand:#18181b; --brand-deep:#000000; --brand-ink:#ffffff; --brand-soft:#f0f0f1;
   --amber:#b45309; --danger:#b3261e; --danger-soft:#fbeae8; --ok:#177245; --ok-soft:#e3f2e7;
   --warn-soft:#fdf3e0; --tea-bg:#efe9f7; --tea-ink:#5b21b6;
-  --radius:16px; --shadow:0 1px 2px rgba(24,24,27,.05);
+  --radius:12px; --shadow:0 1px 2px rgba(24,24,27,.05);
   --shadow-card:0 1px 2px rgba(24,24,27,.04);
   --nav-h:64px;
 }
@@ -154,11 +154,11 @@ footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;co
 /* ============ bottom sheet ============ */
 .sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheetwrap .scrim{position:absolute;inset:0;background:rgba(10,10,12,.45)}
-.sheet{position:relative;background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.sheet{position:relative;background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:12px 12px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
 .sheet .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 14px}
 .sheet h3{font-size:17px;margin-bottom:8px}
 .sheet p{color:var(--ink2);font-size:14.5px}
-@media (min-width:640px){.sheetwrap{align-items:center;padding:20px}.sheet{border-radius:16px}}
+@media (min-width:640px){.sheetwrap{align-items:center;padding:20px}.sheet{border-radius:12px}}
 
 /* ============ tool pages ============ */
 .toolhead{display:flex;align-items:center;gap:8px;margin:10px 0 0;justify-content:flex-end}
@@ -337,7 +337,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .fav-item:active{background:var(--surface2)}
 .fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
 .fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface);overflow:hidden}
+.cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
 .cat-row,.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:11px 12px;cursor:pointer;font:inherit;color:inherit;min-height:58px}
 .cat-list>.cat-row:last-child,.tool-list>.tool-row:last-child{border-bottom:0}
 .cat-row:active,.tool-row:active{background:var(--surface2)}
@@ -372,6 +372,10 @@ footer{font-size:12.5px;margin-top:28px}
 .sidebar .brandmark{font-size:22px}
 
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.updatebanner{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:55;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.updatebanner p{margin:0;font-size:14px;flex:1}
+.updatebanner .btn{flex:none;background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:40px}
+@media(min-width:900px){.updatebanner{left:auto;max-width:430px;bottom:18px}}
 </style>
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
@@ -465,7 +469,7 @@ footer{font-size:12.5px;margin-top:28px}
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="15" value="0"></progress>
+        <progress id="offlineProgress" max="18" value="0"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
       </div>
       <div class="status" id="offlineMsg" role="status" aria-live="polite"></div>
@@ -480,12 +484,24 @@ footer{font-size:12.5px;margin-top:28px}
       <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
     </div>
     <div class="panel">
+      <h2>Performance &amp; memory</h2>
+      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>Manual switch for 2 GB RAM phones: 1080p camera capture by default, smaller previews, images decoded one at a time and stricter large-file warnings. Independent of the automatic low-end detection. Export quality is never lowered — full-resolution output is still produced, decoded one page at a time.</p></div></div>
+      <div class="seg" role="group" aria-label="Low Memory Mode">
+        <button data-lowmem-set="off" aria-pressed="true">Off</button>
+        <button data-lowmem-set="on" aria-pressed="false">On</button>
+      </div>
+      <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
+      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. A downloaded offline pack is never deleted by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
+    </div>
+    <div class="panel">
       <h2>Privacy</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
     </div>
     <div class="panel">
       <h2>About</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Made by Chirag (baba_churan)</p>
+      <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
+      <p style="margin:6px 0 0;color:var(--ink2);font-size:13.5px">The first screen loads no tool libraries: PDF, Excel and QR engines — and the calculator, QR and receipt tool modules — are fetched only when a tool is opened, and heavy work runs one job at a time.</p>
     </div>
   </div>
 
@@ -502,6 +518,8 @@ footer{font-size:12.5px;margin-top:28px}
 <nav class="bottomnav" aria-label="Main">
   <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
 </nav>
+
+<div class="updatebanner hidden" id="updateBanner" role="status"><p><b>Update ready.</b> A newer version of the toolbox is available.</p><button class="btn small" id="updateReloadBtn">Reload</button></div>
 
 <div class="sheetwrap hidden" id="sheetWrap">
   <div class="scrim" data-sheet-close></div>
@@ -529,7 +547,21 @@ async function shareOrDownload(blob,name){
   download(blob,name);return false;
 }
 const _loaded={};
-function loadScript(src){if(_loaded[src])return _loaded[src];_loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Could not load "+src));document.head.appendChild(s)});return _loaded[src]}
+function loadScript(src){
+  if(_loaded[src])return _loaded[src];
+  const p=new Promise((res,rej)=>{
+    const s=document.createElement("script");s.src=src;
+    s.onload=()=>res();
+    s.onerror=()=>{ /* a failed download must be retryable: drop the cached promise and the dead element, so the next call fetches again */
+      if(_loaded[src]===p)delete _loaded[src];
+      try{s.remove()}catch(e){}
+      rej(new Error("Could not load "+src));
+    };
+    document.head.appendChild(s);
+  });
+  _loaded[src]=p;
+  return p;
+}
 async function libExcelJS(){await loadScript("assets/lib-1.js")}
 async function libXLSX(){await loadScript("assets/lib-2.js")}
 let PDFDocument,StandardFonts,rgb,degrees;
@@ -578,7 +610,71 @@ async function libQpdf(){
   })();
   try{return await _qpdfLoading}catch(e){_qpdfLoading=null;throw e}
 }
+let _qpdfWorkerDead=false;
+function qpdfWorkerSource(){
+  const lines=[
+  "var logs=[];",
+  "console.log=function(){logs.push(Array.prototype.map.call(arguments,String).join(' '));if(logs.length>60)logs.shift()};",
+  "console.error=console.log;",
+  "onmessage=function(e){",
+  " var m=e.data;",
+  " try{importScripts(m.jsUrl)}catch(err){postMessage({ok:false,infra:true,error:'import failed'});return}",
+  " if(typeof Module!=='function'){postMessage({ok:false,infra:true,error:'Module missing'});return}",
+  " Module({locateFile:function(path){if(path.indexOf('.wasm')>=0)return m.wasmUrl;var i=m.jsUrl.lastIndexOf('/');return (i>=0?m.jsUrl.slice(0,i+1):'')+path}}).then(function(q){",
+  "  try{",
+  "   q.FS.writeFile('/in.pdf',new Uint8Array(m.buf));",
+  "   var code=0,ret;try{ret=q.callMain(m.args)}catch(err){code=(err&&typeof err.status==='number')?err.status:1}",
+  "   if(typeof ret==='number')code=ret;",
+  "   var out=null;try{out=q.FS.readFile('/out.pdf')}catch(err){}",
+  "   try{q.FS.unlink('/in.pdf')}catch(err){} try{q.FS.unlink('/out.pdf')}catch(err){}",
+  "   if(!out||!out.length){",
+  "    var raw=logs.filter(function(t){return t&&t.trim()}).join(' ');",
+  "    if(/invalid password/i.test(raw)){postMessage({ok:false,error:'qpdf rejected this PDF: invalid password \\u2014 the password entered does not match this file.'});return}",
+  "    var reason=raw.replace(/\\s+/g,' ').trim().slice(0,220);",
+  "    postMessage({ok:false,error:'qpdf could not process this file (exit code '+code+')'+(reason?': '+reason:'. The PDF may be damaged or in a format qpdf cannot read.')});return}",
+  "   var buf=out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);",
+  "   postMessage({ok:true,out:buf},[buf]);",
+  "  }catch(err){postMessage({ok:false,error:String(err&&err.message||err)})}",
+  " }).catch(function(err){postMessage({ok:false,infra:true,error:'qpdf start failed'})});",
+  "};"
+  ];
+  return lines.join("\n");
+}
+function qpdfRunInWorker(args,inputBytes){
+  return new Promise((resolve,reject)=>{
+    const wasmUrl=new URL("assets/qpdf.wasm",document.baseURI).href;
+    const jsUrl=new URL("assets/qpdf.js",document.baseURI).href;
+    let w=null;
+    const timer=setTimeout(()=>{cleanup();reject(new Error("qpdf worker timed out"))},90000);
+    function cleanup(){clearTimeout(timer);if(w){unregisterWorker(w);try{w.terminate()}catch(e){}w=null}}
+    try{
+      w=new Worker(URL.createObjectURL(new Blob([qpdfWorkerSource()],{type:"text/javascript"})));
+      registerWorker(w);
+    }catch(e){clearTimeout(timer);reject(e);return}
+    w.onmessage=e=>{
+      const m=e.data||{};cleanup();
+      if(m.ok)resolve(new Uint8Array(m.out));
+      else if(m.infra)reject(new Error(m.error||"qpdf worker unavailable"));
+      else{const err=new Error(m.error||"qpdf failed");err._qpdfFail=true;reject(err)}
+    };
+    w.onerror=()=>{cleanup();reject(new Error("qpdf worker error"))};
+    const buf=inputBytes.buffer.slice(inputBytes.byteOffset,inputBytes.byteOffset+inputBytes.byteLength);
+    w.postMessage({args:args,buf:buf,jsUrl:jsUrl,wasmUrl:wasmUrl},[buf]);
+  });
+}
 async function qpdfRun(args,inputBytes){
+  /* QPDF runs in a disposable worker where possible: the whole WASM heap
+     is released when the worker is terminated after the job, and leaving
+     the tool kills it too (worker registry). Any worker/infrastructure
+     failure falls back to the in-page engine below; a genuine qpdf
+     failure (e.g. invalid password) is reported as-is, never retried. */
+  if(!_qpdfWorkerDead&&typeof Worker!=="undefined"){
+    try{return await qpdfRunInWorker(args,inputBytes)}
+    catch(e){if(e&&e._qpdfFail)throw e;_qpdfWorkerDead=true}
+  }
+  return qpdfRunMain(args,inputBytes);
+}
+async function qpdfRunMain(args,inputBytes){
   const q=await libQpdf();
   q.FS.writeFile("/in.pdf",inputBytes);
   _qpdfLog=[];_qpdfCapture=true;
@@ -607,13 +703,48 @@ function lowEndDevice(){
     return (mem>0&&mem<=2)||(cores>0&&cores<=4);
   }catch(e){return false}
 }
+/* ---- Low Memory Mode: a MANUAL Settings toggle (stored as ptb-lowmem),
+   independent of the automatic lowEndDevice() detection above. Effective
+   low-memory behaviour is ON when the user turned the toggle on OR the
+   device was auto-detected as low-end; the toggle itself only ever
+   reflects the manual choice. ---- */
+const APP_VERSION="2026.12.05-opt1";
+function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
+function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
+function lowMemEffective(){return getLowMem()||lowEndDevice()}
+/* ---- one heavy job at a time + stale-task cancellation ----
+   beginHeavy() returns a token, or null when another memory-intensive job
+   is already running (callers then tell the user to wait instead of
+   starting a second job that could run a 2 GB phone out of memory).
+   _opSeq increments every time a tool is left, so long loops can notice
+   their result is stale and stop. */
+let _heavyLabel=null,_opSeq=0;
+function beginHeavy(label){if(_heavyLabel)return null;_heavyLabel=label;return label}
+function endHeavy(tok){if(tok&&_heavyLabel===tok)_heavyLabel=null}
+function heavyBusy(){return !!_heavyLabel}
+function opToken(){return _opSeq}
+function opStale(t){return t!==_opSeq}
+/* ---- disposable worker registry: every worker the app starts is
+   registered, and all of them are terminated when a tool is left ---- */
+const _workers=new Set();
+function registerWorker(w){if(w)_workers.add(w)}
+function unregisterWorker(w){if(w)_workers.delete(w)}
+function terminateWorkers(){_workers.forEach(w=>{try{w.terminate()}catch(e){}});_workers.clear()}
+/* Release a canvas backing store immediately instead of waiting for GC. */
+function releaseCanvas(cv){if(cv){try{cv.width=1;cv.height=1}catch(e){}}}
+/* Decode a stored Blob at FULL resolution, on demand only (e.g. scanner
+   export in low-memory mode). Returns an ImageBitmap where supported. */
+async function decodeFullImage(blob){
+  if(typeof createImageBitmap==="function"){try{return await createImageBitmap(blob)}catch(e){}}
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Could not decode image"))};i.src=u});
+}
 /* Tools register teardown callbacks (revoke object URLs, stop the camera,
    terminate workers) so leaving a tool frees its memory immediately —
    on a 2 GB phone a scanner session can otherwise hold several
    full-resolution photos and processed canvases hostage. */
 let _toolCleanups=[];
 function onToolCleanup(fn){_toolCleanups.push(fn)}
-function runToolCleanups(){const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
+function runToolCleanups(){_opSeq++;terminateWorkers();if(window._calcPress)window._calcPress=null;const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
 function fileMeta(f){return fmtBytes(f.size)}
 async function readBuf(f){return new Uint8Array(await f.arrayBuffer())}
 /* spreadsheet reading via SheetJS */
@@ -747,7 +878,7 @@ function renderHome(filter){
   const q=(filter||"").trim().toLowerCase();
   const box=$("#homeLists"); let html="";
   if(q){
-    const ts=TOOLS.filter(t=>(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
+    const ts=TOOLS.filter(t=>(homeCat==="all"||t.cat===homeCat)&&(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
     html+='<div class="section-label">'+ts.length+' result'+(ts.length===1?"":"s")+'</div>';
     html+= ts.length ? '<div class="tool-list">'+ts.map(toolRowHTML).join("")+'</div>' : '<p class="empty-note">No tools match &ldquo;'+esc(filter)+'&rdquo;. Try a shorter word.</p>';
     box.innerHTML=html; return;
@@ -760,10 +891,14 @@ function renderHome(filter){
   /* Recent strip if any and not already only favs */
   const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean);
   if(rec.length) html+='<div class="section-label">Recent</div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
+  if(homeCat!=="all"){
+    const fc=CATS.find(c=>c.id===homeCat);
+    html+='<div class="section-label">Showing: '+esc(fc?fc.name:homeCat)+'</div><p style="margin:0 2px 10px"><button class="chip" data-clear-home-cat>Show all categories</button></p>';
+  }
   html+='<div class="section-label">All tools</div><div class="cat-list">';
-  CATS.forEach(c=>{
+  (homeCat==="all"?CATS:CATS.filter(c=>c.id===homeCat)).forEach(c=>{
     const ts=TOOLS.filter(x=>x.cat===c.id);
-    const open=expandedCats.has(c.id);
+    const open=expandedCats.has(c.id)||homeCat!=="all";
     html+='<div class="cat-row" data-cat-toggle="'+c.id+'" role="button" tabindex="0" aria-expanded="'+(open?"true":"false")+'"><span class="tile">'+icon(CAT_ICONS[c.id]||"pdf",20)+'</span><span class="rowmeta"><b>'+esc(c.name)+'</b><small>'+esc(c.sub)+'</small></span><span class="catcount">'+ts.length+(ts.length===1?' tool':' tools')+'</span><span class="chev'+(open?" open":"")+'" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
     if(open) html+='<div class="cat-tools">'+ts.map(toolRowHTML).join("")+'</div>';
   });
@@ -835,9 +970,15 @@ async function openTool(id,file){
   $("#toolStar").outerHTML=starBtn(id).replace('class="iconbtn star','id="toolStar" class="iconbtn star');
   setNavActive();
   window.scrollTo(0,0);
-  /* Lazy: pdf-lib (~525 KB) loads only for PDF tools, SheetJS (~880 KB) only when a spreadsheet is actually opened (see parseWorkbook call sites). */
-  if(t.cat==="pdf"){try{await libPdfLib()}catch(e){}}
+  /* Lazy, per-tool loading: pdf-lib only for the tools that use it on open
+     (merge / split / page numbers). Scanner, Photo to PDF, Protect and
+     Unlock load their engines inside their own actions; SheetJS loads only
+     when a spreadsheet is actually opened; split-out tool modules are
+     fetched here, only when their tool is opened. */
+  if(["merge","split","pagenumbers"].includes(id)){try{await libPdfLib()}catch(e){}}
+  if(TOOL_MODULES[id]&&!RENDER[id]){try{await loadScript(TOOL_MODULES[id])}catch(e){}}
   if(currentTool!==id)return;
+  if(!RENDER[id]){$("#toolBody").innerHTML='<div class="panel"><p class="empty-note">This tool could not be loaded. Check your connection, then go back and open it again.</p></div>';return}
   RENDER[id]($("#toolBody"));
 }
 document.addEventListener("click",e=>{
@@ -848,6 +989,7 @@ document.addEventListener("click",e=>{
     else if(currentView==="tools")renderTools();
     else if(currentView==="favs")renderFavs();
     return}
+  const cc=e.target.closest("[data-clear-home-cat]"); if(cc){homeCat="all";renderHome($("#searchInput").value);return}
   const ct=e.target.closest("[data-cat-toggle]"); if(ct){const cid=ct.dataset.catToggle; if(expandedCats.has(cid))expandedCats.delete(cid); else expandedCats.add(cid); renderHome($("#searchInput").value); return}
   const card=e.target.closest("[data-open]"); if(card){openTool(card.dataset.open);return}
 });
@@ -872,6 +1014,13 @@ function applyTheme(t){
 }
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
+$$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.dataset.lowmemSet==="on");renderSettings()}));
+const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{const st=$("#updateStatus");if(!st)return;if(!("serviceWorker" in navigator)){st.textContent="Service workers are not available in this browser, so there is no update channel to check here.";return}try{const reg=await navigator.serviceWorker.getRegistration();if(!reg){st.textContent="No installed-app registration found on this copy — updates apply on the published site, and your offline pack is kept.";return}st.textContent="Checking for updates…";await reg.update();st.textContent="Checked — if a new version was found, an Update ready notice will appear."}catch(e){st.textContent="Could not check for updates on this device."}});
+const _urb=$("#updateReloadBtn");if(_urb)_urb.addEventListener("click",()=>location.reload());
+/* Service-worker update notice: when a new service worker takes control of
+   an already-controlled page, offer a reload instead of silently swapping
+   versions. The offline pack cache is never deleted by an update. */
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let _updShown=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_updShown)return;_updShown=true;const b=$("#updateBanner");if(b)b.classList.remove("hidden")})}
 applyTheme(currentTheme());
 
 /* ============ bottom sheet (install help, confirmations) ============ */
@@ -888,6 +1037,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheetWrap").cl
 /* ============ settings ============ */
 function renderSettings(){
   const f=getFavs().length,r=getRecent().length;
+  $$("[data-lowmem-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lowmemSet===(getLowMem()?"on":"off")?"true":"false"));
+  const pi=$("#perfInfo");if(pi)pi.textContent="This device: "+(navigator.deviceMemory?("about "+navigator.deviceMemory+" GB RAM reported"):"RAM size not reported by this browser")+" · "+(navigator.hardwareConcurrency||"?")+" CPU cores · Automatic low-end protection: "+(lowEndDevice()?"on":"off")+" · Low-memory behaviour currently: "+(lowMemEffective()?"ON":"off")+".";
+  const av=$("#appVersionLine");if(av)av.textContent="Version "+APP_VERSION;
   $("#favCountLine").textContent=f?f+" tool"+(f===1?"":"s")+" starred":"No favourites yet";
   $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
@@ -927,7 +1079,8 @@ $("#installBtn").addEventListener("click",async()=>{
    Storage on this device, and the service worker answers fetches with caches.match(), which
    searches every cache — so files saved here are found whichever cache they landed in. */
 const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
-const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm"].concat(OFFLINE_LIBS);
+const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js"];
+const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline-v1";
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
 function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
@@ -1022,7 +1175,7 @@ async function clearOfflinePack(){
     const keys=await caches.keys();
     for(const k of keys){
       const c=await caches.open(k);
-      for(const f of OFFLINE_LIBS){
+      for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS)){
         try{if(await c.delete(f))removed++}catch(e){}
         try{if(await c.delete(new URL(f,document.baseURI).href))removed++}catch(e){}
       }
@@ -1084,6 +1237,12 @@ function outNameRow(defBase,ext){
 function outName(root,ext){const v=(root.querySelector("[data-outname]").value||"output").trim().replace(/[\\/:*?"<>|]/g,"-");return v+"."+ext}
 function takeHandoff(id){const f=handoff[id];delete handoff[id];return f||null}
 
+/* Tool implementations split into lazy modules: these classic scripts are
+   fetched only when their tool is first opened (no framework, no build
+   step) and register themselves on the shared RENDER table. Every other
+   tool also renders only on open, and each heavy library loads only
+   inside the tool/action that needs it. */
+const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js"};
 const RENDER={};
 
 /* ============ shared spreadsheet loading ============ */
@@ -1425,6 +1584,11 @@ RENDER["tagbag"]=function(root){
   }
   let warnedOnce=false;
   async function exportFlow(share){
+    const hv=beginHeavy("tagbag-export");
+    if(!hv){statusBox(s3,"info","Another heavy task is already running — wait for it to finish first.");return}
+    try{await exportFlowInner(share)}finally{endHeavy(hv)}
+  }
+  async function exportFlowInner(share){
     const v=validate();
     if(typeof v==="string"){statusBox(s3,"err",v);return}
     if(v&&v.warn&&!warnedOnce){warnedOnce=true;statusBox(s3,"info",esc(v.warn)+" Tap the same button again to continue.");return}
@@ -1528,21 +1692,28 @@ RENDER["split"]=function(root){
 };
 
 /* ============ Compress PDF ============ */
-async function rasterizePdf(buf,dpi,quality,onProg){
+async function rasterizePdf(buf,dpi,quality,onProg,tok){
   await libPdfJs();
+  await libPdfLib();
   const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
   const out=await PDFDocument.create();
-  for(let i=1;i<=pdf.numPages;i++){
-    const page=await pdf.getPage(i);const vp1=page.getViewport({scale:1});
-    const scale=dpi/72;const vp=page.getViewport({scale});
-    const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-    await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
-    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
-    const img=await out.embedJpg(await blob.arrayBuffer());
-    const pg=out.addPage([vp1.width,vp1.height]);pg.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height});
-    if(onProg)onProg(i,pdf.numPages);
+  try{
+    for(let i=1;i<=pdf.numPages;i++){
+      if(tok!=null&&opStale(tok))throw new Error("Cancelled — you left the tool, so the unfinished job was stopped and its memory released.");
+      const page=await pdf.getPage(i);const vp1=page.getViewport({scale:1});
+      const scale=dpi/72;const vp=page.getViewport({scale});
+      const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+      await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+      const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
+      releaseCanvas(cv); /* page pixels are embedded now — free the big canvas before the next page */
+      const img=await out.embedJpg(await blob.arrayBuffer());
+      const pg=out.addPage([vp1.width,vp1.height]);pg.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height});
+      if(onProg)onProg(i,pdf.numPages);
+    }
+    return await out.save();
+  }finally{
+    try{await pdf.destroy()}catch(e){} /* destroys the pdf.js document and its worker tasks */
   }
-  return await out.save();
 }
 RENDER["compress"]=function(root){
   root.innerHTML='<div class="panel">'+pickPanelHTML(".pdf,application/pdf","Choose a PDF")
@@ -1565,6 +1736,9 @@ RENDER["compress"]=function(root){
   presetSel.addEventListener("change",()=>root.querySelector("[data-customwrap]").classList.toggle("hidden",presetSel.value!=="custom"));
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
+    const hv=beginHeavy("pdf-compress");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
+    const tok=opToken();
     const prog=root.querySelector("[data-prog]");prog.classList.remove("hidden");prog.value=5;
     try{
       let bytes=null,note="";
@@ -1572,24 +1746,26 @@ RENDER["compress"]=function(root){
         const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="lossless tidy-up";
       }else if(modeSel.value==="balanced"||modeSel.value==="small"){
         const dpi=modeSel.value==="balanced"?150:110,q=modeSel.value==="balanced"?0.75:0.6;
-        bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
+        bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
       }else{
         let target=Number(presetSel.value);if(presetSel.value==="custom")target=(Number(root.querySelector("[data-customkb]").value)||200)*1024;
         if(buf.length<=target){const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="already under target — applied lossless tidy-up"}
         else{
           const ladder=[[200,0.82],[170,0.76],[150,0.7],[130,0.64],[110,0.58],[96,0.52],[80,0.47],[72,0.42],[60,0.36]];
-          for(const [dpi,q] of ladder){bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
+          for(const [dpi,q] of ladder){bytes=await rasterizePdf(buf,dpi,q,(i,n)=>prog.value=10+85*i/n,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
         }
         prog.value=100;
         const pct=Math.round((1-bytes.length/buf.length)*100);
         download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
         statusBox(s,bytes.length<=target?"ok":"info","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% smaller, "+note+")."+(bytes.length<=target?" Target met.":" Even the lowest setting could not reach the target — this is the smallest version produced."));
+        endHeavy(hv);
         prog.classList.add("hidden");return;
       }
       prog.value=100;const pct=Math.round((1-bytes.length/buf.length)*100);
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% change, "+note+").");
     }catch(e){statusBox(s,"err","Compression failed: "+esc(e.message||e))}
+    endHeavy(hv);
     prog.classList.add("hidden");
   });
   const hf=takeHandoff("compress");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
@@ -1605,11 +1781,14 @@ RENDER["pdf-images"]=function(root){
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Convert pages</button></div>'
     +'<progress data-prog class="hidden" max="100" value="0"></progress><div data-results></div></div>'
     +'<div class="status" data-status></div></div>';
-  const s=root.querySelector("[data-status]");let buf=null;
+  const s=root.querySelector("[data-status]");let buf=null;const resultUrls=[];
+  onToolCleanup(()=>{resultUrls.forEach(u=>URL.revokeObjectURL(u))});
   const setF=async f=>{buf=await readBuf(f);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
+    const hv=beginHeavy("pdf-images");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const prog=root.querySelector("[data-prog]"),res=root.querySelector("[data-results]");
     prog.classList.remove("hidden");res.innerHTML="";
     try{
@@ -1628,17 +1807,20 @@ RENDER["pdf-images"]=function(root){
         const ctx=cv.getContext("2d");if(fmt==="jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
         await page.render({canvasContext:ctx,viewport:vp}).promise;
         const blob=await new Promise(r=>cv.toBlob(r,"image/"+fmt,q));
+        releaseCanvas(cv);
         const name="Page_"+String(pno).padStart(3,"0")+"."+ext;
         zip.file(name,blob);
-        const url=URL.createObjectURL(blob);
+        const url=URL.createObjectURL(blob);resultUrls.push(url);
         grid+='<div class="thumb"><img src="'+url+'" alt="Page '+pno+'"><div class="tbar"><span class="n">Page '+pno+'</span><a class="btn small" href="'+url+'" download="'+name+'">Save</a></div></div>';
         done++;prog.value=Math.round(done/pages.length*100);
       }
+      try{await pdf.destroy()}catch(e){}
       grid+='</div>';
       res.innerHTML=grid+(pages.length>1?'<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>':"");
       const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>{download(await zip.generateAsync(),smartName("PDF_Pages","zip"))});
       statusBox(s,"ok","Converted "+pages.length+" page(s) at "+dpi+" DPI.");
     }catch(e){statusBox(s,"err","Conversion failed: "+esc(e.message||e))}
+    endHeavy(hv);
     prog.classList.add("hidden");
   });
   const hf=takeHandoff("pdf-images");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
@@ -1719,6 +1901,7 @@ RENDER["unlock"]=function(root){
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
     try{
+      await libPdfLib();
       const doc=await PDFDocument.load(buf); // throws if user-password protected
       const bytes=await doc.save();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
@@ -2000,7 +2183,7 @@ function scanEditor(root,withCamera){
   root.innerHTML='<div class="panel scanpanel">'
     +'<div class="steps" data-steps><div class="step on" data-step="1"><b>1</b><span>Add</span></div><div class="step" data-step="2"><b>2</b><span>Adjust</span></div><div class="step" data-step="3"><b>3</b><span>Create</span></div></div>'
     +(withCamera?'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
-      +'<div data-camwrap class="hidden" style="margin-top:12px"><video class="cam" data-video playsinline muted></video><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
+      +'<div data-camwrap class="hidden" style="margin-top:12px"><video class="cam" data-video playsinline muted></video><label class="checkline"><input type="checkbox" data-hires> High-resolution capture — sharper, but uses much more memory</label><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
       :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>')
     +'<input type="file" class="hidden" data-file accept="image/*" multiple>'
     +'<div data-pages></div>'
@@ -2040,13 +2223,14 @@ function scanEditor(root,withCamera){
   const camStatus=(type,html)=>statusBox(cs||s,type,html);
   const bar=root.querySelector(".stickybar");
   const pages=[];let sel=0,stream=null,editMode=null;
+  const hiresBox=root.querySelector("[data-hires]");if(hiresBox)hiresBox.checked=!lowMemEffective(); /* 1080p by default on low-end / Low Memory Mode — high-resolution capture is opt-in */
   const frameCorners=()=>[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
   const fileInp=root.querySelector("[data-file]");
   const defaultSettings=()=>({filter:"original",bright:0,contrast:0,sat:0,sharp:0});
   function settingsOf(p){return{filter:p.filter,bright:p.bright,contrast:p.contrast,sat:p.sat,sharp:p.sharp}}
   function copySettings(from,to){to.filter=from.filter;to.bright=from.bright;to.contrast=from.contrast;to.sat=from.sat;to.sharp=from.sharp}
-  function addImage(img,url){
-    const pg={img,url:url||null,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
+  function addImage(img,url,blob){
+    const pg={img,blob:blob||null,url:url||null,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
     pg.srcW=img.naturalWidth;pg.srcH=img.naturalHeight;
     if(root.querySelector("[data-applyall-toggle]").checked&&pages.length)copySettings(settingsOf(pages[sel]),pg);
     const det=detectCorners(pg.img,0);if(det)pg.corners=det;
@@ -2054,17 +2238,34 @@ function scanEditor(root,withCamera){
     const longest=Math.max(pg.srcW||0,pg.srcH||0);
     if(longest&&longest<2000)camStatus("info","Heads-up: this photo is <b>"+pg.srcW+"×"+pg.srcH+"</b> — for sharper scans use the camera or a higher-resolution photo. The PDF will still be created at this full resolution.");
   }
-  function loadFiles(files){[...files].forEach(f=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>addImage(img,url);img.src=url})}
+  async function loadFiles(files){
+    /* Sequential decode: one image is decoded at a time (never all at
+       once), the original File is kept as a Blob, and in low-memory mode
+       the working copy is capped at 2560px — full resolution is
+       re-decoded from the Blob, one page at a time, only during export. */
+    for(const f of files){
+      const url=URL.createObjectURL(f);const img=new Image();
+      try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}catch(e){URL.revokeObjectURL(url);continue}
+      addImage(img,url,f);
+      const pg=pages[pages.length-1];
+      if(pg&&lowMemEffective()){
+        const mx=Math.max(img.naturalWidth||0,img.naturalHeight||0);
+        if(mx>2560){const sc=2560/mx;const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);pg.img=cv}
+      }
+    }
+  }
   fileInp.addEventListener("change",()=>{loadFiles(fileInp.files);fileInp.value=""});
   const addBtn=root.querySelector("[data-addphotos]");if(addBtn)addBtn.addEventListener("click",()=>fileInp.click());
   const pickEl=root.querySelector("[data-addphotos-pick]");if(pickEl)pickEl.addEventListener("click",()=>fileInp.click());
   if(withCamera){
     const video=root.querySelector("[data-video]"),wrap=root.querySelector("[data-camwrap]");
     root.querySelector("[data-cam]").addEventListener("click",async()=>{
-      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}},audio:false});
+      const hiRes=hiresBox?hiresBox.checked:!lowMemEffective();
+      const maxW=hiRes?3840:1920,maxH=hiRes?2160:1080; /* 1080p by default on low-end / Low Memory Mode — 4K only when high-resolution capture is ticked */
+      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:maxW},height:{ideal:maxH}},audio:false});
         try{const track=stream.getVideoTracks()[0];const caps=track&&track.getCapabilities?track.getCapabilities():{};
           const adv={};if(caps.focusMode&&caps.focusMode.includes("continuous"))adv.focusMode="continuous";
-          if(caps.width&&caps.width.max)adv.width=Math.min(3840,caps.width.max);if(caps.height&&caps.height.max)adv.height=Math.min(2160,caps.height.max);
+          if(caps.width&&caps.width.max)adv.width=Math.min(maxW,caps.width.max);if(caps.height&&caps.height.max)adv.height=Math.min(maxH,caps.height.max);
           if(Object.keys(adv).length)await track.applyConstraints({advanced:[adv]})}catch(e){/* best effort — ideal constraints already requested */}
         video.srcObject=stream;await video.play();wrap.classList.remove("hidden");
         if(bar)bar.classList.add("hidden"); /* keep the preview and Capture/Close controls fully visible while framing */
@@ -2086,8 +2287,11 @@ function scanEditor(root,withCamera){
              never a (usually much smaller) video frame when a still is possible. */
           const ic=new ImageCapture(track);let shot=null;
           try{const pc=await ic.getPhotoCapabilities();const ps={};
-            if(pc&&pc.imageWidth&&pc.imageWidth.max)ps.imageWidth=pc.imageWidth.max;
-            if(pc&&pc.imageHeight&&pc.imageHeight.max)ps.imageHeight=pc.imageHeight.max;
+            const hiresCap=hiresBox?hiresBox.checked:!lowMemEffective();
+            if(pc&&pc.imageWidth&&pc.imageWidth.max){const mw=pc.imageWidth.max,mh=(pc.imageHeight&&pc.imageHeight.max)?pc.imageHeight.max:0;
+              if(hiresCap){ps.imageWidth=mw;if(mh)ps.imageHeight=mh}
+              else if(mw>1920){const rr=1920/mw;ps.imageWidth=1920;if(mh)ps.imageHeight=Math.max(1,Math.round(mh*rr))}
+              else{ps.imageWidth=mw;if(mh)ps.imageHeight=mh}}
             shot=await ic.takePhoto(Object.keys(ps).length?ps:undefined);
           }catch(e2){shot=await ic.takePhoto()}
           if(shot&&shot.size>0){blob=shot;captureNote="full-resolution photo"}
@@ -2102,7 +2306,7 @@ function scanEditor(root,withCamera){
       }
       if(!blob){camStatus("err","Capture failed — please try again.");return}
       const url=URL.createObjectURL(blob);
-      const img=new Image();img.onload=()=>{addImage(img,url);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>camStatus("err","That capture could not be read — please try again.");img.src=url;
+      const img=new Image();img.onload=()=>{addImage(img,url,blob);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>camStatus("err","That capture could not be read — please try again.");img.src=url;
     });
   }
   /* ---- performance: per-page processing caches ----
@@ -2111,7 +2315,7 @@ function scanEditor(root,withCamera){
      A page's processed preview/thumbnail is cached under a key built from
      everything that affects its pixels (rotation, filter, sliders, crop,
      corners), so unchanged pages are never re-processed. */
-  const PREVIEW_MAX=lowEndDevice()?640:900, THUMB_MAX=168;
+  const PREVIEW_MAX=lowMemEffective()?512:(lowEndDevice()?640:900), THUMB_MAX=168;
   function pageKey(p){return [p.rot,p.filter,p.bright,p.contrast,p.sat,p.sharp,p.crop.t,p.crop.b,p.crop.l,p.crop.r,p.corners?JSON.stringify(p.corners):""].join("|")}
   /* Downscaled base bitmaps are cached per page+rotation+size, so slider drags
      never re-decode/re-scale the source photo. Only preview-sized bases
@@ -2226,13 +2430,18 @@ function scanEditor(root,withCamera){
     list.querySelectorAll("[data-prow]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("button"))return;sel=+r.dataset.prow;renderPages();syncEditor()}));
     list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
     list.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>rotatePage(+b.dataset.rot,1)));
-    list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{pages.splice(+b.dataset.del,1);sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
+    list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{const removed=pages.splice(+b.dataset.del,1)[0];if(removed){if(removed.url)URL.revokeObjectURL(removed.url);releasePageCaches(removed)}sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
   }
   /* Rotate page i by one quarter turn (dir +1 = right/clockwise, -1 = left).
      Crop margins are fractions of the rotated frame, so they are remapped to
      keep the same region cropped; corners are reset and re-detected, matching
      the long-standing Pages-tab rotate behaviour. Preview, thumbnail, filter
      chips and the exported PDF all key off p.rot, so they follow at once. */
+  function releasePageCaches(p){
+    if(p._bases)Object.values(p._bases).forEach(releaseCanvas);
+    if(p._cache)Object.values(p._cache).forEach(h=>releaseCanvas(h&&h.cv));
+    p._bases=null;p._cache=null;p._thumb=null;
+  }
   function rotatePage(i,dir){
     const p=pages[i];if(!p)return;
     p.rot=((p.rot+dir*90)%360+360)%360;
@@ -2256,10 +2465,11 @@ function scanEditor(root,withCamera){
     if(wkIdleTimer)clearTimeout(wkIdleTimer);
     wkIdleTimer=setTimeout(()=>{
       wkIdleTimer=null;
-      if(wk&&wkState==="on"&&!Object.keys(wkPending).length){try{wk.terminate()}catch(e){}wk=null;wkState="idle";root.dataset.worker="idle"}
+      if(wk&&wkState==="on"&&!Object.keys(wkPending).length){unregisterWorker(wk);try{wk.terminate()}catch(e){}wk=null;wkState="idle";root.dataset.worker="idle"}
     },25000);
   }
   function wkKill(){
+    if(wk)unregisterWorker(wk);
     try{wk&&wk.terminate()}catch(e){}
     wk=null;wkState="dead";root.dataset.worker="off";
     Object.keys(wkPending).forEach(k=>delete wkPending[k]);
@@ -2269,6 +2479,7 @@ function scanEditor(root,withCamera){
     try{
       if(typeof Worker==="undefined")throw new Error("Worker unavailable");
       wk=new Worker(URL.createObjectURL(new Blob([scanWorkerSource()],{type:"text/javascript"})));
+      registerWorker(wk);
       wkState="starting";root.dataset.worker="starting";
       wk.onmessage=e=>{
         const m=e.data,pend=wkPending[m.id];if(!pend)return;delete wkPending[m.id];
@@ -2293,8 +2504,9 @@ function scanEditor(root,withCamera){
     let cv=null;
     if(typeof createImageBitmap==="function"){
       try{
-        const sc=Math.min(1,PREVIEW_MAX/Math.max(p.img.naturalWidth,p.img.naturalHeight));
-        const bmp=await createImageBitmap(p.img,{resizeWidth:Math.max(1,Math.round(p.img.naturalWidth*sc)),resizeHeight:Math.max(1,Math.round(p.img.naturalHeight*sc)),resizeQuality:"high"});
+        const iw=p.img.naturalWidth||p.img.width,ih=p.img.naturalHeight||p.img.height;
+        const sc=Math.min(1,PREVIEW_MAX/Math.max(iw,ih));
+        const bmp=await createImageBitmap(p.img,{resizeWidth:Math.max(1,Math.round(iw*sc)),resizeHeight:Math.max(1,Math.round(ih*sc)),resizeQuality:"high"});
         cv=scanBaseCanvas(bmp,p.rot,PREVIEW_MAX);
         if(bmp.close)bmp.close();
       }catch(e){cv=null}
@@ -2545,6 +2757,8 @@ function scanEditor(root,withCamera){
   function renderFinal(p,maxDim){return processPage(p,maxDim||0)}
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!pages.length){statusBox(s,"err","Add at least one page first.");return}
+    const hv=beginHeavy("scanner-export");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish before exporting.");return}
     const qSel=(root.querySelector("[data-quality]")||{}).value||"high";
     const QMAP={high:{jpeg:0.95,dpi:300,maxDim:0},balanced:{jpeg:0.88,dpi:200,maxDim:0},small:{jpeg:0.75,dpi:150,maxDim:2000}};
     const Q=QMAP[qSel]||QMAP.high;
@@ -2555,7 +2769,10 @@ function scanEditor(root,withCamera){
       const dims=[];
       for(let i=0;i<pages.length;i++){
         const p=pages[i];
-        let cv=renderFinal(p,Q.maxDim); /* full-resolution source — never the preview canvas */
+        let fullImg=null;
+        if(lowMemEffective()&&p.blob){try{fullImg=await decodeFullImage(p.blob)}catch(e){fullImg=null}}
+        const useP=fullImg?Object.assign({},p,{img:fullImg}):p;
+        let cv=renderFinal(useP,Q.maxDim); /* full-resolution source — never the preview canvas */
         const isBW=p.filter==="bw";
         let img;
         if(isBW&&qSel!=="small"){
@@ -2571,12 +2788,14 @@ function scanEditor(root,withCamera){
         pg.drawImage(img,{x:0,y:0,width:wPt,height:hPt});
         dims.push(cv.width+"×"+cv.height);
         cv.width=1;cv.height=1;cv=null; /* release the large canvas before the next page */
+        if(fullImg&&fullImg.close)fullImg.close();fullImg=null;
         statusBox(s,"info","Building PDF… page "+(i+1)+" of "+pages.length+" done ("+dims[i]+" px).");
         await new Promise(r=>setTimeout(r,0)); /* yield so progress paints and the UI stays responsive between full-res pages */
       }
       const bytes=await doc.save();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+".");
     }catch(e){statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
+    endHeavy(hv);
     goBtn.disabled=false;
   });
   root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
@@ -2592,7 +2811,7 @@ function scanEditor(root,withCamera){
     if(stream){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
     if(wkIdleTimer){clearTimeout(wkIdleTimer);wkIdleTimer=null}
     wkKill();
-    pages.forEach(p=>{if(p.url)URL.revokeObjectURL(p.url)});
+    pages.forEach(p=>{if(p.url)URL.revokeObjectURL(p.url);releasePageCaches(p)});
   });
   return{loadFiles};
 }
@@ -2783,7 +3002,7 @@ RENDER["img-tools"]=function(root){
     listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
     listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm]"))return;select(+r.dataset.row)}));
     listEl.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{
-      const rmE=entries[+b.dataset.rm];if(rmE&&rmE.pvurl)URL.revokeObjectURL(rmE.pvurl);
+      const rmE=entries[+b.dataset.rm];if(rmE){if(rmE.pvurl)URL.revokeObjectURL(rmE.pvurl);if(rmE.url)URL.revokeObjectURL(rmE.url);if(rmE.img&&rmE.img.tagName==="CANVAS")releaseCanvas(rmE.img)}
       entries.splice(+b.dataset.rm,1);
       if(sel>=entries.length)sel=Math.max(0,entries.length-1);
       if(!entries.length){editorEl.classList.add("hidden");renderList();return}
@@ -2819,16 +3038,24 @@ RENDER["img-tools"]=function(root){
   }
   root.querySelector("[data-rotl]").addEventListener("click",()=>rotateSelected(-1));
   root.querySelector("[data-rotr]").addEventListener("click",()=>rotateSelected(1));
-  function addFiles(files){
-    [...files].forEach(f=>{
+  async function addFiles(files){
+    /* Sequential decode: originals stay as Blobs (the File itself) and only
+       one image is decoded at a time; previews stay small and full
+       resolution is touched at process time. */
+    const startIdx=entries.length;
+    for(const f of files){
       const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
       entries.push(e);
       const img=new Image();
-      img.onload=()=>{e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;if(entries[sel]===e){updateRzOverlay();updateInfo()}renderList();
-        if(lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");};
-      img.src=e.url;
-    });
-    if(entries.length)select(entries.length-[...files].length);
+      try{
+        await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
+        e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;
+        if(lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+", "+fmtBytes(f.size)+") in Low Memory Mode — processing still works at full quality, but work on one photo at a time.");
+        else if(lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");
+      }catch(err){statusBox(s,"err","Could not read "+esc(f.name)+".")}
+      renderList();
+    }
+    if(entries.length)select(Math.min(startIdx,entries.length-1));
     renderList();
   }
   pick.addEventListener("click",()=>inp.click());
@@ -2852,11 +3079,14 @@ RENDER["img-tools"]=function(root){
     }else{
       blob=await new Promise(r=>cv.toBlob(r,mime,Math.min(100,Math.max(5,parseFloat(qInp.value)||82))/100));
     }
+    releaseCanvas(cv);
     return{blob:blob,name:e.name.replace(/\.[^.]+$/,"")+"."+ext,ow:ow,oh:oh,unmet:unmet,targetKB:targetKB};
   }
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!entries.length){statusBox(s,"err","Add at least one image.");return}
     if(exactChk.checked&&!(outPx.w>0&&outPx.h>0)){statusBox(s,"err","Enter a valid output width and height first (or untick exact size).");return}
+    const hv=beginHeavy("img-process");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true; /* one memory-heavy job at a time, with a clear busy state */
     const res=root.querySelector("[data-results]");res.innerHTML="";statusBox(s,"info","Processing…");
     try{
@@ -2871,6 +3101,7 @@ RENDER["img-tools"]=function(root){
       res.innerHTML=html;const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>download(await zip.generateAsync(),smartName("Images","zip")));
       statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warning on those results; the dimensions are exact, only the file size is over.":""));
     }catch(e){statusBox(s,"err","Processing failed: "+esc(e.message||e))}
+    endHeavy(hv);
     goBtn.disabled=false;
   });
   /* Leaving the tool releases every source/preview/result object URL. */
@@ -2902,7 +3133,9 @@ RENDER["redact"]=function(root){
       if(st==="blur"){const sm=document.createElement("canvas");sm.width=Math.max(2,Math.round(b.w/14));sm.height=Math.max(2,Math.round(b.h/14));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=true;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h)}
       else{const sm=document.createElement("canvas");sm.width=Math.max(2,Math.round(b.w/10));sm.height=Math.max(2,Math.round(b.h/10));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=false;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h);cx.imageSmoothingEnabled=true}}
   }
-  wirePick(root,f=>{const url=URL.createObjectURL(f);const i=new Image();i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+". Drag on the image to cover sensitive parts.")};i.src=url});
+  let curUrl=null;
+  onToolCleanup(()=>{if(curUrl)URL.revokeObjectURL(curUrl);curUrl=null;releaseCanvas(cv)});
+  wirePick(root,f=>{if(curUrl)URL.revokeObjectURL(curUrl);const url=URL.createObjectURL(f);curUrl=url;const i=new Image();i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+". Drag on the image to cover sensitive parts.");URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};i.onerror=()=>{URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};i.src=url});
   let drag=null;
   function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
   cv.addEventListener("pointerdown",e=>{if(!img)return;drag=pos(e);cv.setPointerCapture(e.pointerId)});
@@ -2931,117 +3164,16 @@ RENDER["metadata"]=function(root){
     statusBox(s,"ok","Loaded "+esc(f.name)+".")});
   root.querySelector("[data-go]").addEventListener("click",()=>{
     if(!file)return;const url=URL.createObjectURL(file);const img=new Image();
-    img.onload=()=>{const cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;const cx=cv.getContext("2d");
+    img.onload=()=>{URL.revokeObjectURL(url);const cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;const cx=cv.getContext("2d");
       const fmt=file.type.includes("png")?"png":file.type.includes("webp")?"webp":"jpeg";
       if(fmt==="jpeg"){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height)}
       cx.drawImage(img,0,0);
-      cv.toBlob(b=>{download(b,smartName("Clean_Photo",fmt==="jpeg"?"jpg":fmt));statusBox(s,"ok","Clean copy downloaded ("+fmtBytes(b.size)+") — metadata stripped.")},"image/"+fmt,0.95)};
+      cv.toBlob(b=>{download(b,smartName("Clean_Photo",fmt==="jpeg"?"jpg":fmt));statusBox(s,"ok","Clean copy downloaded ("+fmtBytes(b.size)+") — metadata stripped.");releaseCanvas(cv)},"image/"+fmt,0.95)};
+    img.onerror=()=>URL.revokeObjectURL(url);
     img.src=url;
   });
   const hf=takeHandoff("metadata");if(hf){const inp=root.querySelector("[data-pick-input]");const dt=new DataTransfer();dt.items.add(hf);inp.files=dt.files;inp.dispatchEvent(new Event("change"))}
 };
-/* ============ Receipt generator ============ */
-function amountWords(n){
-  const ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
-  const tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
-  function two(x){return x<20?ones[x]:tens[Math.floor(x/10)]+(x%10?" "+ones[x%10]:"")}
-  function three(x){return (x>=100?ones[Math.floor(x/100)]+" Hundred"+(x%100?" ":""):"")+(x%100?two(x%100):"")}
-  n=Math.floor(Math.abs(n));if(n===0)return"Zero";
-  let out="";const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
-  if(cr)out+=three(cr)+" Crore ";if(lk)out+=two(lk)+" Lakh ";if(th)out+=two(th)+" Thousand ";if(n)out+=three(n);
-  return out.trim();
-}
-RENDER["receipt"]=function(root){
-  const today=new Date();const iso=today.toISOString().slice(0,10);
-  root.innerHTML='<div class="panel">'
-    +'<div class="row"><div><label class="f">Centre name</label><input type="text" data-centre value="Lalit Tuition Centre"></div>'
-    +'<div><label class="f">Receipt no.</label><input type="text" data-no value="LTC-'+dateStamp()+'-01"></div></div>'
-    +'<div class="row"><div><label class="f">Student name</label><input type="text" data-student placeholder="e.g. Himanshu"></div>'
-    +'<div><label class="f">Class</label><input type="text" data-class placeholder="e.g. Class 12"></div></div>'
-    +'<div class="row"><div><label class="f">Fee for (month / period)</label><input type="text" data-month placeholder="e.g. December 2026"></div>'
-    +'<div><label class="f">Date</label><input type="date" data-date value="'+iso+'"></div></div>'
-    +'<div class="row"><div><label class="f">Amount (₹)</label><input type="number" data-amt min="0" step="any" placeholder="0"></div>'
-    +'<div><label class="f">Payment mode</label><select data-mode><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></div>'
-    +'<div><label class="f">Received by</label><input type="text" data-by value="Chirag Jaiswal"></div></div>'
-    +'<label class="f">Amount in words</label><input type="text" data-words placeholder="Auto-filled from the amount — you can edit it">'
-    +'<label class="f">Note (optional)</label><input type="text" data-note placeholder="">'
-    +outNameRow("Fee_Receipt","pdf")
-    +'<div style="margin-top:14px"><button class="btn primary block" data-go>Create receipt PDF</button></div><div class="status" data-status></div></div>';
-  const s=root.querySelector("[data-status]");
-  root.querySelector("[data-amt]").addEventListener("input",e=>{const n=Number(e.target.value);root.querySelector("[data-words]").value=isFinite(n)&&n>0?("Rupees "+amountWords(n)+" Only"):""});
-  root.querySelector("[data-go]").addEventListener("click",async()=>{
-    const g=a=>root.querySelector("[data-"+a+"]").value.trim();
-    if(!g("student")){statusBox(s,"err","Enter the student name.");return}
-    const amt=Number(g("amt"));if(!isFinite(amt)||amt<=0){statusBox(s,"err","Enter a valid amount.");return}
-    try{
-      await libJsPDF();const {jsPDF}=window.jspdf;
-      const doc=new jsPDF({unit:"mm",format:"a5",orientation:"landscape"});
-      const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
-      doc.setDrawColor(12,107,88);doc.setLineWidth(0.9);doc.rect(8,8,W-16,H-16);
-      doc.setFont("times","bold");doc.setFontSize(19);doc.setTextColor(20,20,20);
-      doc.text(g("centre")||"Tuition Centre",W/2,22,{align:"center"});
-      doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);
-      doc.text("FEE RECEIPT",W/2,29,{align:"center"});
-      doc.setFontSize(10.5);doc.setTextColor(30);
-      doc.text("Receipt No.: "+g("no"),14,42);doc.text("Date: "+g("date"),W-14,42,{align:"right"});
-      doc.setDrawColor(200);doc.line(14,46,W-14,46);
-      const rows=[["Received from",g("student")],["Class",g("class")||"—"],["Fee for",g("month")||"—"],["Payment mode",g("mode")],["Amount in words",g("words")||("Rupees "+amountWords(amt)+" Only")]];
-      let y=55;doc.setFontSize(11);
-      rows.forEach(r=>{doc.setFont("helvetica","bold");doc.text(r[0],14,y);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(r[1],W-70),52,y);y+=8});
-      if(g("note")){doc.setFontSize(9.5);doc.setTextColor(110);doc.text(doc.splitTextToSize("Note: "+g("note"),W-28),14,y+2);doc.setTextColor(30)}
-      doc.setFillColor(226,240,235);doc.rect(14,H-34,62,14,"F");
-      doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Rs. "+amt.toLocaleString("en-IN"),20,H-24.5);
-      doc.setFontSize(10.5);doc.text("Received by: "+(g("by")||""),W-14,H-26,{align:"right"});
-      doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(120);doc.text("This is a computer-generated receipt.",W-14,H-20,{align:"right"});
-      const blob=doc.output("blob");download(blob,outName(root,"pdf"));
-      statusBox(s,"ok","Receipt PDF ready.");
-    }catch(e){statusBox(s,"err","Could not create the receipt: "+esc(e.message||e))}
-  });
-};
-
-/* ============ QR generator ============ */
-RENDER["qr"]=function(root){
-  root.innerHTML='<div class="panel"><label class="f">Type</label><select data-kind><option value="text">Link / text</option><option value="vcard">Contact card</option><option value="upi">UPI payment</option></select>'
-    +'<div data-textwrap><label class="f">Text or link</label><textarea data-text rows="3" placeholder="https://… or any text"></textarea></div>'
-    +'<div data-vcard class="hidden"><div class="row"><div><label class="f">Name</label><input type="text" data-vname></div><div><label class="f">Phone</label><input type="text" data-vphone></div></div><label class="f">Email</label><input type="text" data-vemail></div>'
-    +'<div data-upi class="hidden"><div class="row"><div><label class="f">UPI ID</label><input type="text" data-upiid placeholder="name@upi"></div><div><label class="f">Payee name</label><input type="text" data-upiname></div><div><label class="f">Amount ₹ (optional)</label><input type="number" data-upiamt min="0"></div></div></div>'
-    +'<div class="row"><div><label class="f">Size</label><select data-size><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select></div>'
-    +'<div><label class="f">Error correction</label><select data-ecc><option value="M" selected>Medium</option><option value="L">Low</option><option value="Q">Quartile</option><option value="H">High</option></select></div></div>'
-    +'<div style="margin-top:14px"><button class="btn primary block" data-go>Generate QR code</button></div>'
-    +'<div data-out style="text-align:center;margin-top:16px"></div><div class="status" data-status></div></div>';
-  const s=root.querySelector("[data-status]");
-  root.querySelector("[data-kind]").addEventListener("change",e=>{const k=e.target.value;
-    root.querySelector("[data-textwrap]").classList.toggle("hidden",k!=="text");
-    root.querySelector("[data-vcard]").classList.toggle("hidden",k!=="vcard");
-    root.querySelector("[data-upi]").classList.toggle("hidden",k!=="upi")});
-  function payload(){
-    const k=root.querySelector("[data-kind]").value;const g=a=>root.querySelector("[data-"+a+"]").value.trim();
-    if(k==="text")return g("text");
-    if(k==="vcard"){if(!g("vname")&&!g("vphone"))return"";return"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:"+g("vname")+"\r\nTEL:"+g("vphone")+(g("vemail")?"\r\nEMAIL:"+g("vemail"):"")+"\r\nEND:VCARD"}
-    if(!g("upiid"))return"";let u="upi://pay?pa="+encodeURIComponent(g("upiid"))+"&pn="+encodeURIComponent(g("upiname")||"Payee")+"&cu=INR";if(g("upiamt"))u+="&am="+encodeURIComponent(g("upiamt"));return u;
-  }
-  root.querySelector("[data-go]").addEventListener("click",async()=>{
-    const data=payload();if(!data){statusBox(s,"err","Enter something to encode first.");return}
-    try{
-      await libQR();
-      const qr=qrcode(0,root.querySelector("[data-ecc]").value);qr.addData(data);qr.make();
-      const n=qr.getModuleCount(),size=Number(root.querySelector("[data-size]").value),cell=size/n,pad=cell*2;
-      const cv=document.createElement("canvas");cv.width=cv.height=Math.round(size+pad*2);const cx=cv.getContext("2d");
-      cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle="#000";
-      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))cx.fillRect(pad+c*cell,pad+r*cell,Math.ceil(cell),Math.ceil(cell));
-      const out=root.querySelector("[data-out]");
-      const url=cv.toDataURL("image/png");
-      out.innerHTML='<img src="'+url+'" alt="Generated QR code" style="width:min(280px,80%);border:1px solid var(--line);border-radius:12px;background:#fff">'
-        +'<div class="row" style="margin-top:12px"><a class="btn primary" href="'+url+'" download="'+smartName("QR_Code","png")+'">Download PNG</a><button class="btn" data-svg>Download SVG</button></div>';
-      out.querySelector("[data-svg]").addEventListener("click",()=>{
-        const svg=qr.createSvgTag({cellSize:8,margin:16,scalable:true});
-        download(new Blob([svg],{type:"image/svg+xml"}),smartName("QR_Code","svg"));
-      });
-      statusBox(s,"ok","QR code ready — scan it with a phone to test before printing.");
-    }catch(e){statusBox(s,"err","QR generation failed (the content may be too long): "+esc(e.message||e))}
-  });
-};
-
 /* ============ CSV Charts ============ */
 RENDER["charts"]=function(root){
   const {st}=loadTableUI(root,".csv,.xlsx,.xls");
@@ -3099,207 +3231,6 @@ RENDER["charts"]=function(root){
   const hf=takeHandoff("charts");if(hf)loadHandoff(root,hf);
 };
 
-/* ============ Scientific calculator ============ */
-/* Safe expression engine: tokenizer + recursive-descent parser. No eval(),
-   no Function() — typed and tapped input can only ever do arithmetic. */
-/*CALC-CORE-START*/
-function calcFactorial(n){
-  if(n<0||Math.round(n)!==n)throw new Error("! needs a whole number, 0 or more");
-  if(n>170)throw new Error("! is too large above 170");
-  let r=1;for(let i=2;i<=n;i++)r*=i;return r;
-}
-function calcTokenize(s){
-  const toks=[];let i=0;
-  while(i<s.length){
-    const ch=s[i];
-    if(ch===" "||ch==="\t"){i++;continue}
-    if(ch==="π"){toks.push({t:"const",v:Math.PI});i++;continue}
-    if(/[0-9.]/.test(ch)){
-      let j=i,num="",dot=false;
-      while(j<s.length&&/[0-9.]/.test(s[j])){if(s[j]==="."){if(dot)throw new Error("Bad number");dot=true}num+=s[j];j++}
-      if(num===".")throw new Error("Bad number");
-      toks.push({t:"num",v:parseFloat(num)});i=j;continue;
-    }
-    if(/[a-zA-Z]/.test(ch)){
-      let j=i,id="";
-      while(j<s.length&&/[a-zA-Z]/.test(s[j])){id+=s[j];j++}
-      id=id.toLowerCase();
-      if(id==="pi")toks.push({t:"const",v:Math.PI});
-      else if(id==="e")toks.push({t:"const",v:Math.E});
-      else if(id==="ans")toks.push({t:"ans"});
-      else if(["sin","cos","tan","asin","acos","atan","ln","log","sqrt"].indexOf(id)>=0)toks.push({t:"fn",v:id});
-      else throw new Error("Unknown name: "+id);
-      i=j;continue;
-    }
-    if("+-*/^%()!".indexOf(ch)>=0){toks.push({t:ch});i++;continue}
-    throw new Error("Unexpected character: "+ch);
-  }
-  return toks;
-}
-function calcEval(expr,deg,ans){
-  const toks=calcTokenize(expr);let pos=0;
-  const peek=()=>toks[pos];
-  function applyFn(name,x){
-    const toRad=deg?Math.PI/180:1, fromRad=deg?180/Math.PI:1;
-    switch(name){
-      case "sin":return Math.sin(x*toRad);
-      case "cos":return Math.cos(x*toRad);
-      case "tan":{const c=Math.cos(x*toRad);if(Math.abs(c)<1e-12)throw new Error("tan is undefined here");return Math.sin(x*toRad)/c}
-      case "asin":if(x<-1||x>1)throw new Error("asin needs a value from -1 to 1");return Math.asin(x)*fromRad;
-      case "acos":if(x<-1||x>1)throw new Error("acos needs a value from -1 to 1");return Math.acos(x)*fromRad;
-      case "atan":return Math.atan(x)*fromRad;
-      case "ln":if(x<=0)throw new Error("ln needs a positive number");return Math.log(x);
-      case "log":if(x<=0)throw new Error("log needs a positive number");return Math.log10(x);
-      case "sqrt":if(x<0)throw new Error("√ of a negative number");return Math.sqrt(x);
-    }
-    throw new Error("Unknown function");
-  }
-  function parseExpr(){
-    let v=parseTerm();
-    while(peek()&&(peek().t==="+"||peek().t==="-")){const op=toks[pos++].t;const r=parseTerm();v=op==="+"?v+r:v-r}
-    return v;
-  }
-  function startsPrimary(tk){return !!tk&&(tk.t==="num"||tk.t==="const"||tk.t==="ans"||tk.t==="fn"||tk.t==="(")}
-  function parseTerm(){
-    let v=parseFactor();
-    for(;;){
-      const tk=peek();
-      if(tk&&(tk.t==="*"||tk.t==="/")){pos++;const r=parseFactor();if(tk.t==="/"&&r===0)throw new Error("Division by zero");v=tk.t==="*"?v*r:v/r}
-      else if(startsPrimary(tk)){v=v*parseFactor()} /* implicit multiplication: 2π, 3(4+1), (2)(3), 2sin(30) */
-      else break;
-    }
-    return v;
-  }
-  function parseFactor(){
-    const base=parseUnary();
-    if(peek()&&peek().t==="^"){pos++;return Math.pow(base,parseFactor())} /* right-associative */
-    return base;
-  }
-  function parseUnary(){
-    if(peek()&&peek().t==="-"){pos++;return -parseUnary()}
-    if(peek()&&peek().t==="+"){pos++;return parseUnary()}
-    return parsePostfix();
-  }
-  function parsePostfix(){
-    let v=parsePrimary();
-    for(;;){
-      const tk=peek();
-      if(tk&&tk.t==="!"){pos++;v=calcFactorial(v)}
-      else if(tk&&tk.t==="%"){pos++;v=v/100}
-      else break;
-    }
-    return v;
-  }
-  function parsePrimary(){
-    const tk=toks[pos++];
-    if(!tk)throw new Error("Incomplete expression");
-    if(tk.t==="num"||tk.t==="const")return tk.v;
-    if(tk.t==="ans")return ans;
-    if(tk.t==="("){const v=parseExpr();const c=toks[pos++];if(!c||c.t!==")")throw new Error("Missing closing bracket");return v}
-    if(tk.t==="fn"){const o=toks[pos++];if(!o||o.t!=="(")throw new Error(tk.v+" needs brackets");const v=parseExpr();const c=toks[pos++];if(!c||c.t!==")")throw new Error("Missing closing bracket");return applyFn(tk.v,v)}
-    throw new Error("Unexpected: "+tk.t);
-  }
-  if(!toks.length)throw new Error("Nothing to calculate");
-  const v=parseExpr();
-  if(pos<toks.length)throw new Error("Could not read the end of the expression");
-  return v;
-}
-function calcFormat(v){
-  if(typeof v!=="number"||!isFinite(v)||isNaN(v))return null;
-  if(v===0)return "0";
-  const r=Number(v.toPrecision(12)); /* 12 significant digits: hides binary float noise (0.1+0.2 → 0.3) */
-  if(Math.abs(r)>=1e15||Math.abs(r)<1e-9)return r.toExponential(9).replace(/(\.\d*?)0+e/,"$1e").replace(/\.e/,"e");
-  return String(r);
-}
-/*CALC-CORE-END*/
-RENDER["scicalc"]=function(root){
-  root.innerHTML='<div class="panel">'
-    +'<div class="calc-display"><div class="calc-expr" data-expr aria-label="Expression"></div><div class="calc-result" data-result aria-label="Result">0</div></div>'
-    +'<div class="calc-hist" data-hist></div>'
-    +'<div class="calc-keys" data-keys></div>'
-    +'<p class="kbd-note" style="margin-top:12px">A physical keyboard works too: digits, + − * / ^ % ( ) and !, Enter for =, Backspace to delete, Esc to clear. History is kept only while this page stays open.</p>'
-    +'</div>';
-  const exprEl=root.querySelector("[data-expr]"),resEl=root.querySelector("[data-result]"),histEl=root.querySelector("[data-hist]"),keysEl=root.querySelector("[data-keys]");
-  let expr="",ans=0,deg=true,inv=false,justEvaled=false;
-  const hist=[]; /* session only: {expr, shown, result} */
-  const disp=s=>s.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−");
-  function keyDefs(){
-    const F=(label,ins)=>({label:label,k:"fn",v:ins,cls:"fn"});
-    const N=(label,ins,cls)=>({label:label,k:"ins",v:ins,cls:cls||""});
-    return [
-      {label:deg?"DEG":"RAD",k:"deg",cls:"fn"+(deg?"":" on")},
-      {label:"INV",k:"inv",cls:"fn"+(inv?" on":"")},
-      N("(","(","fn"),N(")",")","fn"),{label:"⌫",k:"back",cls:"fn"},
-      inv?F("sin⁻¹","asin("):F("sin","sin("), inv?F("cos⁻¹","acos("):F("cos","cos("), inv?F("tan⁻¹","atan("):F("tan","tan("),
-      {label:"C",k:"clear",cls:"op"}, N("÷","/","op"),
-      inv?F("eˣ","e^("):F("ln","ln("), N("7","7"),N("8","8"),N("9","9"), N("×","*","op"),
-      inv?F("10ˣ","10^("):F("log","log("), N("4","4"),N("5","5"),N("6","6"), N("−","-","op"),
-      inv?F("x²","^2"):F("√","sqrt("), N("1","1"),N("2","2"),N("3","3"), N("+","+","op"),
-      N("xʸ","^","fn"), N("0","0"), N(".","."), N("π","π","fn"), {label:"=",k:"eq",cls:"eq"},
-      N("x!","!","fn"), N("e","e","fn"), N("Ans","Ans","fn"), N("%","%","fn"), {label:"1/x",k:"recip",cls:"fn"},
-    ];
-  }
-  function renderKeys(){
-    keysEl.innerHTML=keyDefs().map((d,i)=>'<button type="button" class="ckey '+d.cls+'" data-key="'+i+'">'+esc(d.label)+"</button>").join("");
-  }
-  function renderHist(){
-    histEl.innerHTML=hist.map((h,i)=>'<button type="button" class="histrow" data-hist-i="'+i+'"><span class="he">'+esc(disp(h.expr))+'</span><span class="hr">= '+esc(h.result)+"</span></button>").join("");
-    histEl.querySelectorAll("[data-hist-i]").forEach(b=>b.addEventListener("click",()=>{expr=hist[+b.dataset.histI].expr;justEvaled=false;paint()}));
-  }
-  function preview(){
-    if(!expr){resEl.textContent="0";resEl.style.color="";return}
-    try{const f=calcFormat(calcEval(expr,deg,ans));resEl.textContent=f===null?"Error":f;resEl.style.color=""}
-    catch(e){resEl.textContent="…";resEl.style.color="var(--ink2)"}
-  }
-  function paint(){exprEl.textContent=disp(expr);preview()}
-  function backspace(){
-    if(!expr)return;
-    const m=expr.match(/(sin|cos|tan|asin|acos|atan|sqrt|log|ln)\($/);
-    if(m)expr=expr.slice(0,-m[0].length);
-    else if(expr.endsWith("Ans"))expr=expr.slice(0,-3);
-    else expr=expr.slice(0,-1);
-  }
-  function equals(){
-    if(!expr)return;
-    try{
-      const v=calcEval(expr,deg,ans);const f=calcFormat(v);
-      if(f===null)throw new Error("Result is not a finite number");
-      hist.unshift({expr:expr,result:f});if(hist.length>30)hist.pop();
-      ans=v;expr=f;justEvaled=true;renderHist();paint();
-      resEl.textContent=f;resEl.style.color="";
-    }catch(e){resEl.textContent=e.message||"Error";resEl.style.color="var(--danger)"}
-  }
-  function press(d){
-    resEl.style.color="";
-    if(d.k==="deg"){deg=!deg;renderKeys();preview();return}
-    if(d.k==="inv"){inv=!inv;renderKeys();return}
-    if(d.k==="clear"){expr="";justEvaled=false;paint();return}
-    if(d.k==="back"){justEvaled=false;backspace();paint();return}
-    if(d.k==="eq"){equals();return}
-    if(d.k==="recip"){if(expr)expr="1/("+expr+")";else expr="1/(";justEvaled=false;paint();return}
-    /* insert */
-    const ins=d.v;
-    if(justEvaled){
-      if(/^[0-9.]$/.test(ins)||ins==="π"||ins==="e"||ins==="Ans"||(d.k==="fn"&&ins!=="^2"))expr=""; /* fresh entry after =; operators, ^, !, % and x² continue from the answer */
-      justEvaled=false;
-    }
-    expr+=ins;paint();
-  }
-  keysEl.addEventListener("click",e=>{
-    const b=e.target.closest("[data-key]");if(!b)return;
-    press(keyDefs()[+b.dataset.key]);
-  });
-  window._calcPress=function(key){
-    if(key==="Enter"||key==="="){press({k:"eq"});return true}
-    if(key==="Backspace"){press({k:"back"});return true}
-    if(key==="Escape"){press({k:"clear"});return true}
-    if(/^[0-9.]$/.test(key)){press({k:"ins",v:key});return true}
-    if("+-*/^%()!".indexOf(key)>=0){press({k:"ins",v:key});return true}
-    if(key==="p"){press({k:"ins",v:"π"});return true}
-    return false;
-  };
-  renderKeys();paint();
-};
 /* Physical keyboard support for the calculator — one global listener, active
    only while the calculator is the open tool and the user is not typing in a field. */
 if(!window._calcKeyWired){
