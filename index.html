@@ -260,6 +260,9 @@ details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px
 .stickybar .sbcount{font-weight:600;font-size:14px;color:var(--ink2);white-space:nowrap;flex:none}
 .stickybar .btn{flex:1}
 .scanpanel{margin-bottom:104px}
+.draftbox{border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:12px;padding:12px;margin-bottom:12px}
+.draftbox p{margin:0 0 10px;font-size:14.5px}
+.draftbox .row{margin:0}
 .scanpanel .btn{white-space:nowrap}
 .previewbox{margin-top:10px}
 .previewbox .pvlabel{font-size:13px;color:var(--ink2);margin-bottom:7px;font-weight:600}
@@ -522,8 +525,19 @@ footer{font-size:12.5px;margin-top:28px}
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
-      <h2>Privacy</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, Low Memory Mode, scan quality and keep-screen-awake choices, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
+      <h2>Privacy &amp; data</h2>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first.</p>
+      <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
+      <div class="seg" role="group" aria-label="Scanner draft recovery">
+        <button data-drafts-set="off" aria-pressed="true">Off</button>
+        <button data-drafts-set="on" aria-pressed="false">On</button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Saved drafts</b><p id="draftInfoLine">Checking saved drafts&hellip;</p></div><button class="btn danger" id="clearDraftsBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page student profiles and a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries) stored in the browser cache.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
+      <div class="status" id="dataMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="panel">
       <h2>About</h2>
@@ -1320,6 +1334,7 @@ $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(c
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
 $$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.dataset.lowmemSet==="on");renderSettings()}));
 $$("[data-wakelock-set]").forEach(b=>b.addEventListener("click",()=>{setWakeLockPref(b.dataset.wakelockSet==="on");renderSettings()}));
+$$("[data-drafts-set]").forEach(b=>b.addEventListener("click",()=>{setDraftPref(b.dataset.draftsSet==="on");renderSettings()}));
 /* Check for Updates: (1) ask the service worker to re-check its script, then
    (2) fetch the published page fresh (cache:"reload") and read its embedded
    APP_VERSION marker — the page and its version travel together, so this is
@@ -1388,6 +1403,8 @@ function renderSettings(){
   const f=getFavs().length,r=getRecent().length;
   $$("[data-lowmem-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lowmemSet===(getLowMem()?"on":"off")?"true":"false"));
   $$("[data-wakelock-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wakelockSet===(getWakeLockPref()?"on":"off")?"true":"false"));
+  $$("[data-drafts-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.draftsSet===(getDraftPref()?"on":"off")?"true":"false"));
+  refreshDraftInfo();
   const pi=$("#perfInfo");if(pi)pi.textContent="This device: "+(navigator.deviceMemory?("about "+navigator.deviceMemory+" GB RAM reported"):"RAM size not reported by this browser")+" · "+(navigator.hardwareConcurrency||"?")+" CPU cores · Automatic low-end protection: "+(lowEndDevice()?"on":"off")+" · Low-memory behaviour currently: "+(lowMemEffective()?"ON":"off")+".";
   const av=$("#appVersionLine");if(av)av.textContent="Version "+APP_VERSION;
   const iv=$("#installedVersionLine");if(iv)iv.textContent="Installed version: "+APP_VERSION;
@@ -1404,6 +1421,47 @@ function confirmSheet(title,text,btnLabel,onYes){
 }
 $("#clearFavsBtn").addEventListener("click",()=>confirmSheet("Clear favourites?","All starred tools will be unstarred. This only affects this device.","Clear favourites",()=>{setFavs([]);renderSettings()}));
 $("#clearRecentBtn").addEventListener("click",()=>confirmSheet("Clear recent tools?","The Recent tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderSettings()}));
+
+/* ============ Privacy & data controls (Stage 5) ============
+   Every destructive action goes through confirmSheet first, performs
+   exactly the deletion its label promises, and reports what was cleared
+   in the #dataMsg status line. Scopes:
+   - Saved profiles: front-page profiles (ptb-fp-profiles) + saved
+     signature (ptb-sig).
+   - Saved drafts: both IndexedDB draft records (scanner + photo-pdf).
+   - Offline resources: the existing offline-pack clear (libraries only;
+     the app shell stays cached, exactly as its own button describes).
+   - Reset preferences: theme, Low Memory Mode, scan quality,
+     keep-screen-awake, draft recovery + auto-delete return to defaults.
+     Favourites, recents, profiles and drafts are KEPT.
+   - Clear all: every ptb-* localStorage key + drafts + offline pack. */
+function dataReport(msg){const el=$("#dataMsg");if(el)statusBox(el,"ok",esc(msg))}
+function clearSavedProfiles(){
+  let had=false;
+  try{had=!!(localStorage.getItem("ptb-fp-profiles")||localStorage.getItem("ptb-sig"));localStorage.removeItem("ptb-fp-profiles");localStorage.removeItem("ptb-sig")}catch(e){}
+  return had;
+}
+function resetPreferences(){
+  applyTheme("light"); /* also repaints the theme controls */
+  try{
+    ["ptb-theme","ptb-lowmem","ptb-wakelock","ptb-scanq","ptb-drafts","ptb-drafts-autoclear"].forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
+const _dpb=$("#clearProfilesBtn");if(_dpb)_dpb.addEventListener("click",()=>confirmSheet("Clear saved profiles?","Front-page student profiles and your saved signature will be deleted from this device. Tools and other data are not affected.","Clear profiles",()=>{const had=clearSavedProfiles();renderSettings();dataReport(had?"Cleared: saved profiles and saved signature were deleted from this device.":"No saved profiles or signature were stored, so nothing was cleared.")}));
+const _ddb=$("#clearDraftsBtn");if(_ddb)_ddb.addEventListener("click",()=>confirmSheet("Clear saved drafts?","Unfinished Document Scanner and Photo to PDF drafts kept on this device will be deleted. Pages currently open in a tool are not affected.","Clear drafts",async()=>{const info=await draftInfoAll();await draftDeleteAll();renderSettings();dataReport(info.count?("Cleared: "+info.count+" saved draft page"+(info.count===1?"":"s")+" (about "+fmtBytes(info.bytes)+") deleted."):"No saved drafts were stored, so nothing was cleared.")}));
+const _dob=$("#clearOfflineResBtn");if(_dob)_dob.addEventListener("click",()=>confirmSheet("Clear offline resources?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline resources",async()=>{await clearOfflinePack();dataReport("Offline resources cleared — the saved tool libraries were removed. Download the offline pack again before using tools offline.")}));
+const _rpb=$("#resetPrefsBtn");if(_rpb)_rpb.addEventListener("click",()=>confirmSheet("Reset preferences?","Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and saved drafts are kept.","Reset preferences",()=>{resetPreferences();renderSettings();dataReport("Preferences reset to defaults. Favourites, recent tools, saved profiles and drafts were kept.")}));
+const _cab=$("#clearAllBtn");if(_cab)_cab.addEventListener("click",()=>confirmSheet("Clear all app data?","Favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences will be removed from this device. This cannot be undone.","Clear all data",async()=>{
+  setFavs([]);
+  try{localStorage.removeItem("ptb-recent")}catch(e){}
+  clearSavedProfiles();
+  await draftDeleteAll();
+  resetPreferences();
+  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("ptb-")===0)keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}catch(e){}
+  await clearOfflinePack();
+  renderSettings();
+  dataReport("Cleared everything: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences were removed from this device.");
+}));
 
 /* ============ install (PWA): native prompt when the browser offers one, instructions otherwise ============ */
 let deferredInstall=null;
@@ -2788,9 +2846,89 @@ function scanWorkerSource(){
     +"onmessage=function(e){var m=e.data;if(m.kind==='corners'){var r=null;try{r=detectCornersFromPixels(m.data.data,m.data.width,m.data.height)}catch(err){}postMessage({id:m.id,kind:'corners',ok:true,corners:r});return;}try{var d=m.data;if(m.corners)d=warpImageData(d,m.corners);if(!d)throw new Error('warp failed');d=applyFilterImageData(d,m.settings);postMessage({id:m.id,ok:true,data:d},[d.data.buffer]);}catch(err){postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};";
   return _scanWorkerSrc;
 }
+/* ============ scanner drafts (v1.1.1 Stage 5): OPTIONAL local recovery ============
+   Draft recovery is OFF by default (preference ptb-drafts) and only ever
+   runs after the user opts in — in Settings or with the toggle inside the
+   scanner itself. When on, an unfinished Document Scanner / Photo to PDF
+   session is kept in IndexedDB (database "chirags-toolbox-drafts", store
+   "drafts", one record per tool) so it survives a refresh or the browser
+   closing. Page images are stored as the Blobs the editor already holds —
+   never as Base64 in localStorage, and no extra full-resolution copy is
+   made: the record references the existing page Blob plus small metadata
+   (order, crop, corners, rotation, filter + sliders, source size, scan
+   quality, timestamp). Saves are debounced and serialised inside the
+   editor, so they never block scanning. A quota failure disables draft
+   saving for the rest of the session and is reported in the scanner; the
+   scanner itself keeps working. Auto-delete after a successful PDF export
+   is a separate opt-in (ptb-drafts-autoclear). */
+function getDraftPref(){try{return localStorage.getItem("ptb-drafts")==="1"}catch(e){return false}}
+function setDraftPref(on){try{localStorage.setItem("ptb-drafts",on?"1":"0")}catch(e){}}
+function getDraftAutoClear(){try{return localStorage.getItem("ptb-drafts-autoclear")==="1"}catch(e){return false}}
+function setDraftAutoClear(on){try{localStorage.setItem("ptb-drafts-autoclear",on?"1":"0")}catch(e){}}
+const DRAFT_DB_NAME="chirags-toolbox-drafts", DRAFT_STORE="drafts", DRAFT_TOOL_IDS=["scanner","photo-pdf"];
+let _draftDbP=null;
+function draftDbOpen(){
+  if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB is not available in this browser"));
+  if(_draftDbP)return _draftDbP;
+  _draftDbP=new Promise((res,rej)=>{
+    let rq; try{rq=indexedDB.open(DRAFT_DB_NAME,1)}catch(e){_draftDbP=null;rej(e);return}
+    rq.onupgradeneeded=()=>{const db=rq.result;if(!db.objectStoreNames.contains(DRAFT_STORE))db.createObjectStore(DRAFT_STORE,{keyPath:"id"})};
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>{_draftDbP=null;rej(rq.error||new Error("Could not open draft storage"))};
+    rq.onblocked=()=>{_draftDbP=null;rej(new Error("Draft storage is blocked by another open tab"))};
+  });
+  return _draftDbP;
+}
+function draftTx(mode,run){
+  return draftDbOpen().then(db=>new Promise((res,rej)=>{
+    let out; const tx=db.transaction(DRAFT_STORE,mode); const st=tx.objectStore(DRAFT_STORE);
+    try{out=run(st)}catch(e){try{tx.abort()}catch(_){} rej(e);return}
+    tx.oncomplete=()=>res(out);
+    tx.onerror=()=>rej(tx.error||new Error("Draft storage failed"));
+    tx.onabort=()=>rej(tx.error||new Error("Draft storage was aborted"));
+  }));
+}
+function draftPut(rec){return draftTx("readwrite",st=>{st.put(rec)})}
+function draftRead(id){
+  return draftDbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction(DRAFT_STORE,"readonly"); const rq=tx.objectStore(DRAFT_STORE).get(id);
+    rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error||new Error("Could not read draft"));
+  })).catch(()=>null);
+}
+function draftMetaOf(rec){
+  if(!rec)return null;
+  let bytes=0,count=0;
+  (rec.pages||[]).forEach(p=>{count++;if(p.blob&&p.blob.size)bytes+=p.blob.size});
+  return {count:count,bytes:(rec.bytes!=null?rec.bytes:bytes),updatedAt:rec.updatedAt||0,quality:rec.quality||null};
+}
+async function draftGetMeta(id){const rec=await draftRead(id);return draftMetaOf(rec)}
+function draftDelete(id){return draftTx("readwrite",st=>{st.delete(id)}).catch(()=>{})}
+async function draftDeleteAll(){for(const id of DRAFT_TOOL_IDS){await draftDelete(id)}}
+async function draftInfoAll(){
+  let count=0,bytes=0,tools=0;
+  for(const id of DRAFT_TOOL_IDS){const m=await draftGetMeta(id);if(m&&m.count){tools++;count+=m.count;bytes+=m.bytes}}
+  return {count:count,bytes:bytes,tools:tools};
+}
+function fmtDraftWhen(ts){
+  if(!ts)return "";
+  try{return new Date(ts).toLocaleString([],{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
+}
+async function refreshDraftInfo(){
+  const el=document.querySelector("#draftInfoLine"); if(!el)return;
+  if(!("indexedDB" in window)){el.textContent="Draft storage (IndexedDB) isn't available in this browser, so drafts can't be kept.";return}
+  const info=await draftInfoAll();
+  el.textContent=info.count
+    ? info.count+" draft page"+(info.count===1?"":"s")+" saved on this device (about "+fmtBytes(info.bytes)+") across "+info.tools+" tool"+(info.tools===1?"":"s")+". Draft recovery is "+(getDraftPref()?"on.":"off — turn it on to keep new drafts.")
+    : "No drafts saved on this device."+(getDraftPref()?" Draft recovery is on: unfinished scans will be kept here.":" Draft recovery is off.");
+}
+
 function scanEditor(root,withCamera){
   root.innerHTML='<div class="panel scanpanel">'
     +'<div class="steps" data-steps><div class="step on" data-step="1"><b>1</b><span>Add</span></div><div class="step" data-step="2"><b>2</b><span>Adjust</span></div><div class="step" data-step="3"><b>3</b><span>Create</span></div></div>'
+    +'<div class="draftbox hidden" data-draftbox><p data-draftinfo></p><div class="row"><button type="button" class="btn primary" data-draftrestore>Restore unfinished scan</button><button type="button" class="btn danger" data-draftdiscard>Discard draft</button></div></div>'
+    +'<label class="checkline"><input type="checkbox" data-draft-toggle> Keep a draft of this scan on this device — restore it here after a refresh or if the browser closes. Off by default; pages stay only on this device and are never uploaded.</label>'
+    +'<label class="checkline"><input type="checkbox" data-draft-autoclear> Delete the saved draft automatically after a successful PDF export</label>'
+    +'<p class="kbd-note" data-draftstatus style="margin:0 0 10px"></p>'
     +(withCamera?'<label class="f">Scan quality</label><div class="seg quality" role="group" aria-label="Scan quality" data-scanq style="margin-bottom:6px"><button type="button" data-scanq-set="fast" aria-pressed="false">Fast<small>720p</small></button><button type="button" data-scanq-set="balanced" aria-pressed="false">Balanced<small>1080p</small></button><button type="button" data-scanq-set="ultra" aria-pressed="false">Ultra<small>4K</small></button></div>'
       +'<p class="kbd-note" data-scanq-note style="margin:0 0 10px"></p>'
       +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
@@ -2846,6 +2984,120 @@ function scanEditor(root,withCamera){
   function paintScanQ(){qBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.scanqSet===scanQ?"true":"false"));if(qNote)qNote.textContent=QNOTES[scanQ]||""}
   qBtns.forEach(b=>b.addEventListener("click",()=>{scanQ=b.dataset.scanqSet;setScanQuality(scanQ);paintScanQ()}));
   paintScanQ();
+  /* ---- Optional draft recovery (Stage 5) ----
+     Saving is debounced (900 ms after the last change) and serialised:
+     one write at a time, and a change made mid-write simply marks the
+     draft dirty so it is written once more afterwards. The record holds
+     references to the pages' existing Blobs — no pixel copies, no
+     Base64 — so saving never duplicates full-resolution images in RAM
+     and does not touch the capture/preview path at all. */
+  const draftToolId=withCamera?"scanner":"photo-pdf";
+  let draftTimer=null,draftSaving=false,draftDirty=false,draftQuotaOff=false,restoringDraft=false;
+  const draftToggle=root.querySelector("[data-draft-toggle]");
+  const draftAutoToggle=root.querySelector("[data-draft-autoclear]");
+  const draftStatusEl=root.querySelector("[data-draftstatus]");
+  const draftBox=root.querySelector("[data-draftbox]");
+  const draftInfoEl=root.querySelector("[data-draftinfo]");
+  function draftEnabled(){return getDraftPref()&&!draftQuotaOff&&("indexedDB" in window)}
+  async function refreshDraftIndicator(){
+    if(!draftStatusEl)return;
+    if(!("indexedDB" in window)){draftStatusEl.textContent="Draft recovery isn't available in this browser (no IndexedDB).";return}
+    const m=await draftGetMeta(draftToolId);
+    if(m&&m.count)draftStatusEl.textContent="Draft on this device: "+m.count+" page"+(m.count===1?"":"s")+" · about "+fmtBytes(m.bytes)+(m.updatedAt?" · saved "+fmtDraftWhen(m.updatedAt):"")+". Stored only in this browser — clear it any time in Settings → Privacy & data.";
+    else draftStatusEl.textContent=getDraftPref()?"Draft recovery is on — pages you add are kept on this device as you work.":"Draft recovery is off — nothing from this scan is kept after you leave.";
+  }
+  function scheduleDraftSave(){
+    if(!draftEnabled())return;
+    draftDirty=true;
+    if(draftTimer)clearTimeout(draftTimer);
+    draftTimer=setTimeout(()=>{draftTimer=null;saveDraftNow()},900);
+  }
+  async function saveDraftNow(){
+    if(draftTimer){clearTimeout(draftTimer);draftTimer=null}
+    if(!draftEnabled())return;
+    if(draftSaving){draftDirty=true;return}
+    if(!pages.length){draftDirty=false;await draftDelete(draftToolId);refreshDraftIndicator();return}
+    draftSaving=true;draftDirty=false;
+    try{
+      const rec={id:draftToolId,updatedAt:Date.now(),quality:withCamera?scanQ:null,pages:[]};
+      let bytes=0;
+      for(const p of pages){
+        let blob=p.blob||null;
+        if(!blob&&p.url){try{blob=await (await fetch(p.url)).blob()}catch(e){blob=null}}
+        if(!blob&&p.img&&p.img.toBlob){try{blob=await new Promise(r=>p.img.toBlob(r,"image/jpeg",0.92))}catch(e){blob=null}}
+        if(blob)bytes+=blob.size||0;
+        rec.pages.push({blob:blob,rot:p.rot,crop:{t:p.crop.t,b:p.crop.b,l:p.crop.l,r:p.crop.r},corners:p.corners?p.corners.map(c=>({x:c.x,y:c.y})):null,filter:p.filter,bright:p.bright,contrast:p.contrast,sat:p.sat,sharp:p.sharp,srcW:p.srcW||0,srcH:p.srcH||0});
+      }
+      rec.bytes=bytes;
+      await draftPut(rec);
+    }catch(e){
+      if(e&&(e.name==="QuotaExceededError"||/quota/i.test(String(e.message||e.name||"")))){
+        draftQuotaOff=true;
+        statusBox(s,"err","Draft could not be saved — this device's storage is full. Draft saving is paused for this session, but your pages here are unaffected and you can still create the PDF.");
+      }
+    }
+    draftSaving=false;
+    refreshDraftIndicator();
+    if(draftDirty)scheduleDraftSave();
+  }
+  async function checkDraftBanner(){
+    if(!("indexedDB" in window))return;
+    const m=await draftGetMeta(draftToolId);
+    if(m&&m.count&&draftBox&&draftInfoEl){
+      draftInfoEl.innerHTML="<b>Unfinished scan found</b> — "+m.count+" page"+(m.count===1?"":"s")+" (about "+fmtBytes(m.bytes)+")"+(m.updatedAt?" saved "+esc(fmtDraftWhen(m.updatedAt)):"")+". Restore it to keep working on those pages, or discard it.";
+      draftBox.classList.remove("hidden");
+    }
+    refreshDraftIndicator();
+  }
+  async function restoreDraft(){
+    const rec=await draftRead(draftToolId);
+    if(!rec||!rec.pages||!rec.pages.length){statusBox(s,"info","That draft could not be read — it may have been cleared. Your current pages are unchanged.");return}
+    restoringDraft=true;
+    let added=0,skipped=0;
+    try{
+      for(const dp of rec.pages){
+        if(!dp.blob){skipped++;continue}
+        const url=URL.createObjectURL(dp.blob);const img=new Image();
+        try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}
+        catch(e){URL.revokeObjectURL(url);skipped++;continue}
+        addImage(img,url,dp.blob,true);
+        const pg=pages[pages.length-1];
+        if(pg){
+          pg.rot=dp.rot||0;
+          pg.crop=dp.crop?{t:dp.crop.t||0,b:dp.crop.b||0,l:dp.crop.l||0,r:dp.crop.r||0}:{t:0,b:0,l:0,r:0};
+          pg.corners=dp.corners?dp.corners.map(c=>({x:c.x,y:c.y})):null;
+          pg.filter=dp.filter||"original";pg.bright=dp.bright||0;pg.contrast=dp.contrast||0;pg.sat=dp.sat||0;pg.sharp=dp.sharp||0;
+          if(lowMemEffective()){
+            const mx=Math.max(img.naturalWidth||0,img.naturalHeight||0);
+            if(mx>2560){const sc=2560/mx;const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);pg.img=cv}
+          }
+        }
+        added++;
+        await uiYield(); /* one page at a time: restore stays sequential and light */
+      }
+    }finally{restoringDraft=false}
+    if(draftBox)draftBox.classList.add("hidden");
+    if(added){sel=pages.length-1;renderPages();syncEditor();if(rec.quality&&withCamera&&SCAN_QUALITY[rec.quality]){scanQ=rec.quality;setScanQuality(scanQ);paintScanQ()}}
+    statusBox(s,added?"ok":"err",added?("Restored <b>"+added+" page"+(added===1?"":"s")+"</b> from your saved draft"+(skipped?" — "+skipped+" page(s) could not be read and were skipped":"")+". Check the pages, then create the PDF."):"None of the draft's pages could be read — your current pages are unchanged.");
+    if(added)scheduleDraftSave();
+    refreshDraftIndicator();
+  }
+  if(draftToggle){
+    draftToggle.checked=getDraftPref();
+    draftToggle.addEventListener("change",()=>{
+      setDraftPref(draftToggle.checked);
+      if(draftToggle.checked){draftQuotaOff=false;scheduleDraftSave();statusBox(s,"ok","Draft recovery on — this scan's pages will be kept on this device as you work, so you can restore them after a refresh or if the browser closes.")}
+      else statusBox(s,"info","Draft recovery off — no new draft will be saved. A draft already saved stays until you discard it here or clear it in Settings.");
+      refreshDraftIndicator();
+    });
+  }
+  if(draftAutoToggle){
+    draftAutoToggle.checked=getDraftAutoClear();
+    draftAutoToggle.addEventListener("change",()=>{setDraftAutoClear(draftAutoToggle.checked);statusBox(s,"info",draftAutoToggle.checked?"Saved drafts will now be deleted automatically after a successful PDF export.":"Saved drafts will be kept after PDF export until you discard them.")});
+  }
+  const _drb=root.querySelector("[data-draftrestore]");if(_drb)_drb.addEventListener("click",restoreDraft);
+  const _ddb2=root.querySelector("[data-draftdiscard]");if(_ddb2)_ddb2.addEventListener("click",async()=>{await draftDelete(draftToolId);if(draftBox)draftBox.classList.add("hidden");statusBox(s,"info","Saved draft discarded — it was deleted from this device. Pages currently open here are not affected.");refreshDraftIndicator()});
+  checkDraftBanner();
   const frameCorners=()=>[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
   const fileInp=root.querySelector("[data-file]");
   const defaultSettings=()=>({filter:"original",bright:0,contrast:0,sat:0,sharp:0});
@@ -2856,6 +3108,7 @@ function scanEditor(root,withCamera){
     pg.srcW=img.naturalWidth;pg.srcH=img.naturalHeight;
     if(root.querySelector("[data-applyall-toggle]").checked&&pages.length)copySettings(settingsOf(pages[sel]),pg);
     pages.push(pg);sel=pages.length-1;if(!quiet){renderPages();syncEditor()}
+    if(!restoringDraft)scheduleDraftSave();
     /* Detection runs in the worker; the page is editable immediately and
        the corners + straightened preview land when detection returns.
        A stale result (page deleted, rotated, or corners set by hand in the
@@ -2914,6 +3167,7 @@ function scanEditor(root,withCamera){
     }finally{
       importing=false;
       renderPages();syncEditor();
+      if(pages.length)scheduleDraftSave();
       if(cancelled){prog.fail();statusBox(s,"info","Import cancelled — <b>"+added+" of "+total+"</b> image(s) were added before you stopped. The rest were not imported.")}
       else{
         prog.done();
@@ -3250,9 +3504,9 @@ function scanEditor(root,withCamera){
         +'<button class="iconbtn" data-del="'+i+'" aria-label="Delete page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'}).join("");
     listOrder=pages.slice();
     list.querySelectorAll("[data-prow]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("button"))return;sel=+r.dataset.prow;renderPages();syncEditor()}));
-    list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
+    list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor();scheduleDraftSave()}));
     list.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>rotatePage(+b.dataset.rot,1)));
-    list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{const removed=pages.splice(+b.dataset.del,1)[0];if(removed){if(removed.url)URL.revokeObjectURL(removed.url);releasePageCaches(removed)}sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
+    list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{const removed=pages.splice(+b.dataset.del,1)[0];if(removed){if(removed.url)URL.revokeObjectURL(removed.url);releasePageCaches(removed)}sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor();scheduleDraftSave()}));
   }
   /* Rotate page i by one quarter turn (dir +1 = right/clockwise, -1 = left).
      Crop margins are fractions of the rotated frame, so they are remapped to
@@ -3272,6 +3526,7 @@ function scanEditor(root,withCamera){
     p.corners=null;
     refreshThumb(i);renderPages();
     if(i===sel)syncEditor();
+    scheduleDraftSave();
     statusBox(root.querySelector("[data-applystatus]"),"info","Page "+(i+1)+" rotated "+(dir>0?"right":"left")+" — now at "+p.rot+"°. Corners reset to the full page and are being re-detected.");
     const reqRot=p.rot;
     detectCornersAsync(p.img,reqRot).then(det=>{
@@ -3498,7 +3753,7 @@ function scanEditor(root,withCamera){
       if(h.includes("s"))c.b=Math.min(45,Math.max(0,Math.min((1-f.y)*100,100-c.t-MIN)));
       updateCropOverlay();syncCropInputs();
     };
-    const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up);refreshThumb(sel);renderPreview()};
+    const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up);refreshThumb(sel);renderPreview();scheduleDraftSave()};
     handle.addEventListener("pointermove",move);handle.addEventListener("pointerup",up);handle.addEventListener("pointercancel",up);
   }
   function startCornerDrag(ev,idx){
@@ -3509,7 +3764,7 @@ function scanEditor(root,withCamera){
       p.corners[idx]={x:Math.round(f.x*1000)/1000,y:Math.round(f.y*1000)/1000};
       updateQuadOverlay();
     };
-    const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up);refreshThumb(sel);renderPreview()};
+    const up=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up);refreshThumb(sel);renderPreview();scheduleDraftSave()};
     handle.addEventListener("pointermove",move);handle.addEventListener("pointerup",up);handle.addEventListener("pointercancel",up);
   }
   function buildHandles(){
@@ -3545,7 +3800,7 @@ function scanEditor(root,withCamera){
         else if(ev.key==="ArrowUp")c.y=Math.max(0,c.y-st);
         else if(ev.key==="ArrowDown")c.y=Math.min(1,c.y+st);
         else used=false;
-        if(used){ev.preventDefault();c.x=Math.round(c.x*1000)/1000;c.y=Math.round(c.y*1000)/1000;updateQuadOverlay();refreshThumb(sel);renderPreview()}
+        if(used){ev.preventDefault();c.x=Math.round(c.x*1000)/1000;c.y=Math.round(c.y*1000)/1000;updateQuadOverlay();refreshThumb(sel);renderPreview();scheduleDraftSave()}
       });
       cornerLayer.appendChild(b);
     });
@@ -3578,6 +3833,7 @@ function scanEditor(root,withCamera){
   }
   let rafPending=false,thumbDebounce=null;
   function refreshAfterChange(){
+    scheduleDraftSave(); /* debounced: slider drags collapse into one draft write */
     /* Slider/drag path: preview only, throttled to one frame. Thumbnails are
        refreshed later, debounced, and only for pages whose pixels changed. */
     if(!rafPending){rafPending=true;
@@ -3617,13 +3873,13 @@ function scanEditor(root,withCamera){
   root.querySelector("[data-cropmode]").addEventListener("click",()=>setEditMode(editMode==="crop"?null:"crop"));
   root.querySelector("[data-cornermode]").addEventListener("click",()=>setEditMode(editMode==="corners"?null:"corners"));
   root.querySelector("[data-cropreset]").addEventListener("click",()=>{
-    const p=pages[sel];if(!p)return;p.crop={t:0,b:0,l:0,r:0};syncCropInputs();renderPreview();refreshThumb(sel);
+    const p=pages[sel];if(!p)return;p.crop={t:0,b:0,l:0,r:0};syncCropInputs();renderPreview();refreshThumb(sel);scheduleDraftSave();
     statusBox(root.querySelector("[data-applystatus]"),"ok","Crop reset on page "+(sel+1)+".");
   });
   root.querySelector("[data-applycrop]").addEventListener("click",()=>{
     const src=pages[sel];if(!src)return;
     pages.forEach(pg=>{pg.crop={...src.crop};pg.corners=src.corners?src.corners.map(c=>({...c})):null});
-    renderPreview();queueThumbRefresh();
+    renderPreview();queueThumbRefresh();scheduleDraftSave();
     statusBox(root.querySelector("[data-applystatus]"),"ok",(src.corners?"Crop and corners":"Crop")+" applied to "+pages.length+" page"+(pages.length===1?"":"s")+".");
   });
   root.querySelector("[data-detect]").addEventListener("click",async()=>{
@@ -3633,12 +3889,12 @@ function scanEditor(root,withCamera){
     btn.disabled=false;
     if(det){p.corners=det;setEditMode("corners");statusBox(root.querySelector("[data-applystatus]"),"ok","Corners detected on page "+(sel+1)+" — drag any corner to fine-tune.")}
     else{p.corners=frameCorners();setEditMode("corners");statusBox(root.querySelector("[data-applystatus]"),"info","Corners not detected clearly — drag the corners manually.")}
-    refreshThumb(sel);
+    refreshThumb(sel);scheduleDraftSave();
   });
   root.querySelector("[data-fullpage]").addEventListener("click",()=>{
     const p=pages[sel];if(!p)return;p.corners=null;
     if(editMode==="corners")setEditMode(null);else renderPreview();
-    refreshThumb(sel);
+    refreshThumb(sel);scheduleDraftSave();
     statusBox(root.querySelector("[data-applystatus]"),"ok","Page "+(sel+1)+" uses the full photo — no corner straightening.");
   });
   root.querySelector("[data-applyall]").addEventListener("click",()=>{
@@ -3694,7 +3950,9 @@ function scanEditor(root,withCamera){
       scanProg.indeterminate("Saving the PDF…");
       const bytes=await doc.save();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       scanProg.done();
-      statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+".");
+      let draftNote="";
+      if(getDraftPref()&&getDraftAutoClear()){try{await draftDelete(draftToolId);draftNote=" Your saved draft was deleted (auto-delete after export is on)."}catch(e){} refreshDraftIndicator()}
+      statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+"."+draftNote);
     }catch(e){scanProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","PDF export cancelled — no file was downloaded. Your pages are still here; tap Create PDF to try again.");else statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
     endHeavy(hv);
     goBtn.disabled=false;
@@ -3720,6 +3978,10 @@ function scanEditor(root,withCamera){
   /* Leaving the tool: stop the camera, kill the preview worker and release
      every page's object URL so the photos' memory is freed at once. */
   onToolCleanup(()=>{
+    /* Flush a pending draft save before the page URLs are revoked below:
+       the record stores the pages' Blobs directly, so this is safe. */
+    if(draftTimer){clearTimeout(draftTimer);draftTimer=null}
+    if(draftEnabled()&&draftDirty)saveDraftNow();
     if(stream){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
     if(wkIdleTimer){clearTimeout(wkIdleTimer);wkIdleTimer=null}
     wkKill();
