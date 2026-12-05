@@ -3,80 +3,164 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="themeColorMeta" content="#fafafa" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Toolbox" />
 <meta name="description" content="Chirag's Toolbox — audit, PDF, scanning, image and tuition tools that process files locally on your device." />
 <link rel="icon" href="icon.svg" />
 <link rel="apple-touch-icon" href="icon.svg" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#f6f3ec" />
+<meta name="theme-color" content="#ffffff" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Chirag's Toolbox" />
 <title>Chirag's Toolbox</title>
+<script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
+try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <style>
+/* ============ design tokens: neutral monochrome + one subtle accent ============ */
 :root{
   color-scheme:light;
-  --bg:#f6f3ec; --surface:#ffffff; --surface2:#f0ebdf; --ink:#1c1913; --ink2:#5b564a;
-  --line:#ddd6c5; --line-soft:#e8e2d3; --brand:#0a6a54; --brand-deep:#07503f; --brand-ink:#ffffff; --brand-soft:#e2f0ea;
+  --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f5; --ink:#18181b; --ink2:#5f5f66;
+  --line:#d9d9de; --line-soft:#e7e7ea; --brand:#0e7a5f; --brand-deep:#0a5c48; --brand-ink:#ffffff; --brand-soft:#e6f3ef;
   --amber:#b45309; --danger:#b3261e; --danger-soft:#fbeae8; --ok:#177245; --ok-soft:#e3f2e7;
-  --warn-soft:#fdf3e0; --radius:16px; --shadow:0 1px 2px rgba(28,25,19,.05),0 6px 18px rgba(28,25,19,.06);
-  --shadow-card:0 1px 2px rgba(28,25,19,.05),0 3px 10px rgba(28,25,19,.05);
+  --warn-soft:#fdf3e0; --tea-bg:#efe9f7; --tea-ink:#5b21b6;
+  --radius:14px; --shadow:0 1px 2px rgba(24,24,27,.05);
+  --shadow-card:0 1px 2px rgba(24,24,27,.04);
+  --nav-h:64px;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101012; --surface:#1b1b1e; --surface2:#26262a; --ink:#f4f4f5; --ink2:#a1a1aa;
+  --line:#3a3a40; --line-soft:#2c2c31; --brand:#2fbd97; --brand-deep:#5fd3b3; --brand-ink:#0b1512; --brand-soft:#14332a;
+  --amber:#e8a04c; --danger:#f0807c; --danger-soft:#3d2321; --ok:#5cc98a; --ok-soft:#1d3125;
+  --warn-soft:#38301d; --tea-bg:#2e2542; --tea-ink:#c9b3f5;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --shadow-card:0 1px 2px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3{font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;line-height:1.2;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:inherit;line-height:1.25;margin:0;letter-spacing:-.01em}
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
 input[type="checkbox"],input[type="radio"]{width:20px;height:20px;accent-color:var(--brand)}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.wrap{max-width:1060px;margin:0 auto;padding:0 16px 72px}
-.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
-.topbar-in{max-width:1060px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;min-height:62px}
-.brandmark{display:flex;align-items:center;gap:11px;font-family:Palatino,Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.1px}
-.brandmark .box{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,var(--brand),var(--brand-deep));color:var(--brand-ink);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(10,106,84,.35)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hidden{display:none!important}
+
+/* ============ app shell ============ */
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px)}
+body.in-tool .wrap{padding-bottom:40px}
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line-soft)}
+.topbar-in{max-width:1060px;margin:0 auto;padding:6px 12px 6px 8px;display:flex;align-items:center;gap:8px;min-height:56px}
+.brandmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;min-width:0}
+.brandmark .box{width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.brandmark .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .spacer{flex:1}
-.privacy-line{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line-soft);border-radius:999px;padding:6px 12px}
-.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 16px;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;transition:border-color .15s,background .15s,transform .1s}
+.sidebar{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line-soft);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.in-tool .bottomnav{display:none}
+.navbtn{flex:1;appearance:none;border:0;background:transparent;color:var(--ink2);font-weight:600;font-size:11.5px;line-height:1.2;min-height:58px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.navbtn svg{flex:none}
+.navbtn[aria-current="page"]{color:var(--brand)}
+.navbtn:active{background:var(--surface2)}
+@media (min-width:900px){
+  .bottomnav{display:none!important}
+  .topbar{margin-left:264px}
+  .topbar .brandmark{display:none} /* the sidebar already carries the branding… */
+  body.in-tool .topbar .brandmark{display:flex} /* …but a tool page still shows its name up top */
+  .wrap{padding-bottom:56px;margin-left:264px;max-width:1124px}
+  .topbar-in{max-width:860px;margin:0}
+  .sidebar{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:264px;background:var(--surface);border-right:1px solid var(--line-soft);padding:22px 14px calc(18px + env(safe-area-inset-bottom,0px));z-index:35}
+  .sidebar .brandmark{padding:2px 8px 18px;font-size:19px}
+  .sidenav{display:flex;flex-direction:column;gap:4px}
+  .sidenav .navbtn{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:10px 12px;border-radius:10px;font-size:15px}
+  .sidenav .navbtn:hover{background:var(--surface2)}
+  .sidenav .navbtn[aria-current="page"]{background:var(--brand-soft)}
+  .sidebar .sidefoot{margin-top:auto;border-top:1px solid var(--line-soft);padding:14px 8px 0;color:var(--ink2);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+}
+
+/* ============ buttons & controls ============ */
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
 .btn:hover{border-color:var(--ink2)}
-.btn:active{transform:scale(.985)}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:0 2px 8px rgba(10,106,84,.28)}
+.btn:active{background:var(--surface2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.primary:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
+.btn.primary:active{background:var(--brand-deep)}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
-.btn.small{min-height:38px;padding:7px 12px;font-size:14px;border-radius:9px}
+.btn.small{min-height:38px;padding:7px 12px;font-size:14px;border-radius:8px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.block{width:100%}
-.btn.big{min-height:54px;font-size:16.5px;border-radius:14px}
+.btn.big{min-height:52px;font-size:16px;border-radius:12px}
 .iconbtn{appearance:none;border:1px solid transparent;background:transparent;color:var(--ink2);width:44px;height:44px;border-radius:10px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
 .iconbtn:hover{background:var(--surface2);color:var(--ink)}
 .iconbtn.starred{color:var(--amber)}
-.searchbar{margin:22px 0 14px;position:relative}
-.searchbar input[type="text"]{width:100%;padding:14px 16px 14px 47px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface);color:var(--ink);font-size:16px;box-shadow:var(--shadow-card)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;appearance:none;border:0;background:var(--surface);color:var(--ink2);font-weight:600;font-size:14.5px;min-height:46px;padding:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.seg button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-deep)}
+.seg button+button{border-left:1px solid var(--line-soft)}
+
+/* ============ home / tools browsing ============ */
+.searchbar{margin:12px 0 10px;position:relative}
+.searchbar input[type="text"]{width:100%;padding:13px 16px 13px 46px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;box-shadow:var(--shadow-card)}
 .searchbar input[type="text"]:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
-.searchbar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--ink2)}
-.dropzone{border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface);padding:24px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;box-shadow:var(--shadow-card)}
+.searchbar>svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
+.catchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catchips::-webkit-scrollbar{display:none}
+.catchip{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px}
+.catchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.viewhead{margin:18px 0 4px}
+.viewhead h2{font-size:21px;font-weight:700}
+.viewhead p{margin:3px 0 0;color:var(--ink2);font-size:14px}
+.dropzone{border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface);padding:16px;text-align:center;cursor:pointer}
 .dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-soft)}
-.dropzone strong{font-size:17.5px;display:block;margin-bottom:3px}
+.dropzone strong{font-size:16.5px;display:block;margin-bottom:3px}
 .dropzone p{margin:0 auto;color:var(--ink2);font-size:14px;max-width:52ch}
 .suggest{margin-top:12px;display:none}
 .suggest.show{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{border:1px solid var(--brand);color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:9px 14px;font:600 14px system-ui;cursor:pointer;min-height:40px}
-section.cat{margin-top:34px}
-section.cat>h2{font-size:22px;display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding-bottom:2px}
-section.cat>h2 span{font:500 13px system-ui;color:var(--ink2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;margin-top:13px}
-.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;display:flex;gap:13px;align-items:flex-start;box-shadow:var(--shadow-card);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
-.card:hover{border-color:var(--brand);box-shadow:var(--shadow)}
-.card .ic{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
-.card h3{font-size:16.5px;font-family:system-ui;font-weight:700;letter-spacing:-.1px}
-.card p{margin:3px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.45}
-.card .star{margin-left:auto}
+.chip{border:1px solid var(--brand);color:var(--brand-deep);background:var(--brand-soft);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+section.cat{margin-top:24px}
+section.cat>h2{font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding-bottom:2px}
+section.cat>h2 span{font-weight:500;font-size:13px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;position:relative;min-height:118px}
+.card:hover{border-color:var(--brand)}
+.card .ic{width:40px;height:40px;border-radius:10px;background:var(--surface2);color:var(--ink);display:grid;place-items:center;flex:none}
+.card h3{font-size:15px;font-weight:600;letter-spacing:-.01em;padding-right:30px}
+.card p{margin:0;color:var(--ink2);font-size:12.5px;line-height:1.4}
+.card .star{position:absolute;top:5px;right:5px;width:38px;height:38px}
 .empty-note{color:var(--ink2);font-size:14.5px;padding:10px 2px}
-.toolhead{display:flex;align-items:center;gap:8px;margin:12px 0 0;justify-content:flex-end}
-.tool-desc{color:var(--ink2);margin:0 0 18px;max-width:70ch;font-size:15.5px}
-.panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-card);margin-bottom:14px}
-.panel h2{font-size:18px;margin-bottom:10px}
-.panel h3{font-size:15.5px;font-family:system-ui;margin:14px 0 6px}
+footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;color:var(--ink2);font-size:13.5px}
+
+/* ============ settings ============ */
+.setrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line-soft)}
+.setrow:first-of-type{border-top:0}
+.setrow .grow{flex:1;min-width:0}
+.setrow b{font-size:15.5px;display:block}
+.setrow p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.setrow .btn{flex:none}
+
+/* ============ bottom sheet ============ */
+.sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheetwrap .scrim{position:absolute;inset:0;background:rgba(10,10,12,.45)}
+.sheet{position:relative;background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.sheet .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 14px}
+.sheet h3{font-size:17px;margin-bottom:8px}
+.sheet p{color:var(--ink2);font-size:14.5px}
+@media (min-width:640px){.sheetwrap{align-items:center;padding:20px}.sheet{border-radius:16px}}
+
+/* ============ tool pages ============ */
+.toolhead{display:flex;align-items:center;gap:8px;margin:10px 0 0;justify-content:flex-end}
+.tool-desc{color:var(--ink2);margin:0 0 16px;max-width:70ch;font-size:15px}
+.panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card);margin-bottom:14px}
+.panel h2{font-size:17px;margin-bottom:10px}
+.panel h3{font-size:15px;margin:14px 0 6px}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
 label.f:first-child{margin-top:0}
 input[type="text"],input[type="number"],input[type="date"],input[type="password"],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px}
@@ -84,28 +168,29 @@ textarea{resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 150px}
 .checkline{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:15px;cursor:pointer}
-.filepick{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:var(--surface)}
+.filepick{border:1.5px dashed var(--line);border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;background:var(--surface)}
 .filepick:hover{border-color:var(--brand)}
 .filepick .fname{font-weight:600;word-break:break-all}
 .filepick .fmeta{color:var(--ink2);font-size:13px}
 .filelist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.filerow{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:8px 8px 8px 14px;font-size:14.5px}
+.filerow{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:8px 8px 8px 14px;font-size:14.5px;cursor:pointer}
 .filerow .nm{flex:1;word-break:break-all}
 .filerow .meta{color:var(--ink2);font-size:12.5px;white-space:nowrap}
+.filerow.selected{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
 .status{border-radius:11px;padding:12px 14px;font-size:14.5px;margin-top:12px;display:none}
 .status.show{display:block}
 .status.ok{background:var(--ok-soft);color:var(--ok)}
 .status.err{background:var(--danger-soft);color:var(--danger)}
 .status.info{background:var(--warn-soft);color:var(--ink)}
 progress{width:100%;height:10px;accent-color:var(--brand)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin-top:10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:11px;margin-top:10px}
 table.data{border-collapse:collapse;width:100%;font-size:13.5px}
-table.data th,table.data td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.data th,table.data td{padding:7px 9px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
 table.data th{background:var(--surface2);font-weight:700;position:sticky;top:0}
 table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.badge.tea{background:#f3e8fd;color:#5b21b6}
-.badge.nontea{background:var(--brand-soft);color:var(--brand)}
+.badge.tea{background:var(--tea-bg);color:var(--tea-ink)}
+.badge.nontea{background:var(--brand-soft);color:var(--brand-deep)}
 .badge.miss{background:var(--danger-soft);color:var(--danger)}
 .badge.okb{background:var(--ok-soft);color:var(--ok)}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
@@ -115,18 +200,22 @@ table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabula
 input.weight{padding:8px;text-align:center;font-variant-numeric:tabular-nums}
 input.weight.bad{border-color:var(--danger);background:var(--danger-soft)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:9px;padding:3px}
-.thumb{border:1.5px solid var(--line-soft);border-radius:13px;overflow:hidden;background:var(--surface);position:relative;transition:border-color .12s}
+.thumb{border:1.5px solid var(--line-soft);border-radius:12px;overflow:hidden;background:var(--surface);position:relative}
 .thumb.selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .thumb img,.thumb canvas{width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;display:block;background:#8882;cursor:pointer}
-.thumb .pageno{position:absolute;top:6px;left:6px;background:rgba(20,18,12,.72);color:#fff;font:700 11.5px/1 system-ui;padding:4px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.thumb .pageno{position:absolute;top:6px;left:6px;background:rgba(20,18,12,.72);color:#fff;font-weight:700;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .thumb .tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px;padding:4px 8px 7px}
 .thumb .tbar .n{flex:1 1 100%;font-size:12px;color:var(--ink2);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;padding:1px 0 3px}
 .thumb .iconbtn{width:34px;height:34px}
 .thumb .iconbtn:disabled{opacity:.35;cursor:default}
 canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touch-action:none;background:#8882}
+.kbd-note{font-size:13px;color:var(--ink2)}
+details.help{margin-top:14px;color:var(--ink2);font-size:14px}
+details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px 0}
+
 /* scanner step flow */
 .steps{display:flex;gap:6px;margin:2px 0 14px}
-.step{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:11px;padding:9px 11px;font:600 13.5px system-ui;color:var(--ink2);min-width:0;white-space:nowrap}
+.step{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:11px;padding:9px 11px;font-weight:600;font-size:13.5px;color:var(--ink2);min-width:0;white-space:nowrap}
 .step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step b{width:23px;height:23px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);display:grid;place-items:center;font-size:12.5px;flex:none;color:var(--ink)}
 .step.on{background:var(--brand-soft);color:var(--brand-deep)}
@@ -134,22 +223,23 @@ canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touc
 @media (max-width:480px){.step{font-size:12.5px;padding:8px 8px;gap:6px}}
 /* filter chips: one horizontally scrollable row */
 .filterrow{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 10px;margin:2px -2px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.fchip{flex:0 0 96px;border:2px solid var(--line-soft);background:var(--surface);border-radius:13px;padding:5px;cursor:pointer;font:600 12.5px/1.25 system-ui,sans-serif;color:var(--ink);text-align:center;transition:border-color .12s,background .12s}
+.fchip{flex:0 0 96px;border:2px solid var(--line-soft);background:var(--surface);border-radius:12px;padding:5px;cursor:pointer;font-weight:600;font-size:12.5px;line-height:1.25;color:var(--ink);text-align:center}
 .fchip canvas{width:100%;height:62px;object-fit:cover;border-radius:8px;display:block;background:#8882}
 .fchip span{display:block;padding:6px 2px 3px}
 .fchip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand-soft)}
-.adjustcard{background:var(--surface2);border-radius:13px;padding:6px 14px 12px;margin-top:4px}
+.adjustcard{background:var(--surface2);border-radius:12px;padding:6px 14px 12px;margin-top:4px}
 .adjustcard .sliders{margin-top:2px}
 .subcard{border-top:1px solid var(--line-soft);margin-top:16px;padding-top:4px}
-.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line-soft);box-shadow:0 -8px 24px rgba(28,25,19,.14);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line-soft);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+@media (min-width:900px){.stickybar{left:264px}}
 .stickybar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.stickybar .sbcount{font:600 14px system-ui;color:var(--ink2);white-space:nowrap;flex:none}
+.stickybar .sbcount{font-weight:600;font-size:14px;color:var(--ink2);white-space:nowrap;flex:none}
 .stickybar .btn{flex:1}
 .scanpanel{margin-bottom:104px}
 .scanpanel .btn{white-space:nowrap}
 .previewbox{margin-top:10px}
 .previewbox .pvlabel{font-size:13px;color:var(--ink2);margin-bottom:7px;font-weight:600}
-.previewbox canvas{width:auto;height:auto;max-width:100%;max-height:44vh;border:1px solid var(--line-soft);border-radius:13px;background:#8882;display:block;box-shadow:var(--shadow-card)}
+.previewbox canvas{width:auto;height:auto;max-width:100%;max-height:44vh;border:1px solid var(--line-soft);border-radius:12px;background:#8882;display:block;box-shadow:var(--shadow-card)}
 .cropstage{position:relative;line-height:0;width:fit-content;max-width:100%;margin:0 auto}
 .croplayer{position:absolute;inset:0;z-index:3}
 .croprect{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(18,16,10,.48);border-radius:2px;pointer-events:none}
@@ -157,20 +247,19 @@ canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touc
 .chandle.edge{border-radius:11px}
 .chandle:active{cursor:grabbing}
 .quadsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
-/* compact scanner editor: bounded preview + thumbnail strip + tabbed panels,
-   so selecting a page, changing its filter and cropping it need no page scroll */
+/* compact scanner editor */
 .pagerow{display:flex;align-items:stretch;gap:6px;margin-top:10px}
 .pagenav{flex:none;width:40px;border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .pagenav:disabled{opacity:.35;cursor:default}
 .strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:3px;flex:1;min-width:0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .sthumb{flex:0 0 auto;width:58px;border:2px solid var(--line-soft);border-radius:10px;padding:0;overflow:hidden;background:var(--surface);cursor:pointer;position:relative;line-height:0;appearance:none}
 .sthumb img{width:100%;height:46px;object-fit:cover;display:block;background:#8882}
-.sthumb .pageno{position:absolute;left:4px;bottom:4px;background:rgba(20,18,12,.72);color:#fff;font:700 11px/1 system-ui;padding:3px 6px;border-radius:999px}
+.sthumb .pageno{position:absolute;left:4px;bottom:4px;background:rgba(20,18,12,.72);color:#fff;font-weight:700;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px}
 .sthumb.selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:12px;padding:8px}
 .editbar .btn{flex:1 1 auto;padding:9px 8px;font-size:14px;min-height:42px}
 .edtabs{display:flex;gap:6px;margin-top:12px}
-.edtab{flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:10px;padding:9px 4px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.edtab{flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:10px;padding:9px 4px;font-weight:600;font-size:14px;cursor:pointer}
 .edtab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand)}
 .edpanel{padding-top:12px}
 .edpanel h3{margin-top:2px}
@@ -183,41 +272,60 @@ canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touc
 .prow .iconbtn:disabled{opacity:.35;cursor:default}
 details.precise{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:8px}
 details.precise summary{cursor:pointer;font-weight:600;padding:4px 0}
-/* image resize tool: compact stage + crop overlay + preset chips */
+/* image resize tool */
 .rz-stage{position:relative;line-height:0;width:fit-content;max-width:100%;margin:0 auto}
 .rz-stage img{max-width:100%;max-height:38vh;width:auto;height:auto;display:block;border:1px solid var(--line-soft);border-radius:11px;background:#8882}
 .rzrect{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(18,16,10,.45);border-radius:2px;cursor:move;touch-action:none;z-index:3}
 .presetrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.presetbtn{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 13px;font:600 13.5px system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.presetbtn{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 13px;font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:left}
 .presetbtn small{display:block;font-weight:500;color:var(--ink2);font-size:12px;margin-top:2px}
 .presetbtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
-.filerow{cursor:pointer}
-.filerow.selected{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
 .sizeinfo{font-size:14.5px;color:var(--ink2);margin-top:10px}
 .sizeinfo b{color:var(--ink)}
 input[type="range"]{width:100%;accent-color:var(--brand);min-height:34px;padding:0}
 .sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 @media (max-width:560px){.sliders{grid-template-columns:1fr}}
 video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
-details.help{margin-top:14px;color:var(--ink2);font-size:14px}
-details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px 0}
-.kbd-note{font-size:13px;color:var(--ink2)}
-footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:13.5px}
-.hidden{display:none!important}
-@media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{flex-direction:column;gap:9px;position:relative;padding:14px}.card .star{position:absolute;top:4px;right:4px;width:38px;height:38px}.card p{font-size:13px}.privacy-line{display:none}.panel{padding:15px}.thumbs{grid-template-columns:1fr 1fr}}
+
+/* ============ scientific calculator ============ */
+.calc-display{background:var(--surface2);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;text-align:right;overflow:hidden}
+.calc-expr{font-size:15px;color:var(--ink2);min-height:22px;word-break:break-all;font-variant-numeric:tabular-nums}
+.calc-result{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.15;word-break:break-all;font-variant-numeric:tabular-nums}
+.calc-hist{margin-top:12px;display:flex;flex-direction:column}
+.calc-hist:empty{display:none}
+.histrow{display:flex;justify-content:space-between;gap:12px;width:100%;appearance:none;border:0;border-top:1px solid var(--line-soft);background:transparent;color:var(--ink);font:inherit;padding:9px 2px;cursor:pointer;text-align:left;min-height:44px;align-items:center}
+.histrow .he{color:var(--ink2);font-size:14px;word-break:break-all}
+.histrow .hr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.ckey{appearance:none;border:1px solid var(--line-soft);background:var(--surface);color:var(--ink);border-radius:12px;min-height:54px;padding:6px 2px;font-weight:600;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ckey:active{background:var(--surface2)}
+.ckey.fn{background:var(--surface2);font-size:14.5px;font-weight:600}
+.ckey.op{color:var(--brand-deep);font-size:19px}
+.ckey.eq{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-size:20px}
+.ckey.eq:active{background:var(--brand-deep)}
+.ckey.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep)}
+@media (max-width:380px){.ckey{min-height:50px;font-size:15.5px}.calc-result{font-size:31px}}
+
+@media (max-width:560px){.panel{padding:14px}.thumbs{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
 <body>
+<aside class="sidebar">
+  <div class="brandmark"><span class="box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="bname">Chirag's Toolbox</span></div>
+  <nav class="sidenav" aria-label="Main">
+    <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Favourites</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="sidefoot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Files stay on this device — nothing is uploaded.</span></div>
+</aside>
+
 <header class="topbar">
   <div class="topbar-in">
-    <button class="iconbtn hidden" id="backBtn" aria-label="Back to all tools">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
-    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span id="brandText">Chirag's Toolbox</span></div>
+    <button class="iconbtn hidden" id="backBtn" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="bname" id="brandText">Chirag's Toolbox</span></div>
     <div class="spacer"></div>
-    <div class="privacy-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Files stay on this device</div>
+    <button class="iconbtn" data-theme-toggle aria-label="Switch light / dark theme"><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
   </div>
 </header>
 
@@ -225,7 +333,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
   <!-- ============ HOME ============ -->
   <div id="homeView">
     <div class="searchbar">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="text" id="searchInput" placeholder="Search tools — try “merge”, “tags”, “receipt”…" aria-label="Search tools" />
     </div>
 
@@ -247,6 +355,50 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
     </footer>
   </div>
 
+  <!-- ============ TOOLS ============ -->
+  <div id="toolsView" class="hidden">
+    <div class="viewhead"><h2>All tools</h2><p id="toolsCount"></p></div>
+    <div class="searchbar">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="toolsSearch" placeholder="Search tools…" aria-label="Search all tools" />
+    </div>
+    <div class="catchips" id="catChips" role="group" aria-label="Filter by category"></div>
+    <div id="toolsLists"></div>
+  </div>
+
+  <!-- ============ FAVOURITES ============ -->
+  <div id="favsView" class="hidden">
+    <div class="viewhead"><h2>Favourites</h2><p>Star any tool to pin it here.</p></div>
+    <div id="favsLists"></div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="settingsView" class="hidden">
+    <div class="viewhead"><h2>Settings</h2></div>
+    <div class="panel">
+      <h2>Appearance</h2>
+      <div class="setrow"><div class="grow"><b>Theme</b><p>Light by default. Dark is easier on the eyes at night.</p></div></div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-theme-set="light" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> Light</button>
+        <button data-theme-set="dark" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Dark</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Install</h2>
+      <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app, and every tool runs on this device. If your browser offers an install prompt, this button uses it; otherwise it shows the steps. The fully installable, offline version is the published site from the deployment package.</p></div>
+      <button class="btn primary" id="installBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Install</button></div>
+    </div>
+    <div class="panel">
+      <h2>Your lists</h2>
+      <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
+    </div>
+    <div class="panel">
+      <h2>Privacy</h2>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
+    </div>
+  </div>
+
   <!-- ============ TOOL VIEW ============ -->
   <div id="toolView" class="hidden">
     <div class="toolhead">
@@ -256,6 +408,20 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
     <div id="toolBody"></div>
   </div>
 </main>
+
+<nav class="bottomnav" aria-label="Main">
+  <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Favourites</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
+</nav>
+
+<div class="sheetwrap hidden" id="sheetWrap">
+  <div class="scrim" data-sheet-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="sheetTitle"></h3>
+    <div id="sheetBody"></div>
+    <div style="margin-top:16px" id="sheetActions"></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -372,6 +538,7 @@ const ICONS={
   meta:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>',
   receipt:'<path d="M5 3h14v18l-2-1.5L15 21l-2-1.5L11 21l-2-1.5L7 21l-2-1.5z"/><path d="M9 8h6M9 12h6"/>',
   qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v.5M14 21h.5M18 18h3v3h-3z"/>',
+  calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
 };
 function icon(name,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.pdf)+'</svg>'}
 const CATS=[
@@ -379,6 +546,7 @@ const CATS=[
   {id:"pdf",name:"PDF & Scanning",sub:"Scan, merge, split, compress, protect"},
   {id:"images",name:"Images",sub:"Compress, convert, redact, clean metadata"},
   {id:"tuition",name:"Tuition",sub:"Receipts, QR codes and fee charts"},
+  {id:"calc",name:"Calculators",sub:"Everyday maths, done on-device"},
 ];
 const TOOLS=[
   {id:"tagbag",cat:"audit",icon:"tag",name:"TAG_BAG Generator",desc:"Tata expiry audit: extract tags from the audit file, enter physical weights, export the exact TAG_BAG.xlsx.",kw:"tata expiry audit tags bag weight"},
@@ -402,6 +570,7 @@ const TOOLS=[
   {id:"receipt",cat:"tuition",icon:"receipt",name:"Receipt Generator",desc:"Clean fee receipt PDF with the amount written in words.",kw:"fee payment receipt lalit tuition"},
   {id:"qr",cat:"tuition",icon:"qr",name:"QR Code Generator",desc:"QR codes for links, text or contact cards — PNG and SVG.",kw:"qr code link contact"},
   {id:"charts",cat:"tuition",icon:"chart",name:"CSV Charts",desc:"Bar, line and pie charts from CSV / Excel columns, saved as PNG.",kw:"graph chart fees collection plot"},
+  {id:"scicalc",cat:"calc",icon:"calc",name:"Scientific Calculator",desc:"Trig, logs, powers, factorials and brackets — with DEG/RAD, Ans and history.",kw:"calculator maths scientific sin cos tan log trigonometry"},
 ];
 const TOOLMAP={}; TOOLS.forEach(t=>TOOLMAP[t.id]=t);
 
@@ -431,40 +600,133 @@ function renderHome(filter){
   box.innerHTML=html;
 }
 
-/* navigation */
-let currentTool=null, handoff={};
+/* navigation: tab views (home / tools / favourites / settings) + full-screen tool pages */
+let currentTool=null, handoff={}, currentView="home", toolsCat="all";
+const VIEWS=["homeView","toolsView","favsView","settingsView","toolView"];
+function setNavActive(){
+  $$("[data-nav]").forEach(b=>b.setAttribute("aria-current",(!currentTool&&b.dataset.nav===currentView)?"page":"false"));
+}
+function showView(name){
+  currentTool=null; currentView=name;
+  document.body.classList.remove("in-tool");
+  VIEWS.forEach(v=>$("#"+v).classList.toggle("hidden",v!==name+"View"));
+  $("#backBtn").classList.add("hidden");
+  $("#brandText").textContent="Chirag's Toolbox";
+  $("#toolBody").innerHTML="";
+  if(name==="home")renderHome($("#searchInput").value);
+  if(name==="tools")renderTools();
+  if(name==="favs")renderFavs();
+  if(name==="settings")renderSettings();
+  setNavActive(); window.scrollTo(0,0);
+}
+function goHome(){showView("home")}
+function renderTools(){
+  const q=($("#toolsSearch").value||"").trim().toLowerCase();
+  const chips=[{id:"all",name:"All"}].concat(CATS);
+  $("#catChips").innerHTML=chips.map(c=>'<button class="catchip" data-cat="'+c.id+'" aria-pressed="'+(toolsCat===c.id?"true":"false")+'">'+esc(c.name)+'</button>').join("");
+  $$("#catChips [data-cat]").forEach(b=>b.addEventListener("click",()=>{toolsCat=b.dataset.cat;renderTools()}));
+  const match=t=>(toolsCat==="all"||t.cat===toolsCat)&&(!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
+  const ts=TOOLS.filter(match);
+  $("#toolsCount").textContent=ts.length+" of "+TOOLS.length+" tools";
+  $("#toolsLists").innerHTML=ts.length?'<div class="grid">'+ts.map(cardHTML).join("")+'</div>'
+    :'<p class="empty-note">No tools match. Try a shorter word or another category.</p>';
+}
+function renderFavs(){
+  const favs=getFavs().map(id=>TOOLMAP[id]).filter(Boolean);
+  $("#favsLists").innerHTML=favs.length?'<div class="grid">'+favs.map(cardHTML).join("")+'</div>'
+    :'<p class="empty-note">No favourites yet. Open any tool and tap its star, or tap the star on a tool card.</p>';
+}
 async function openTool(id,file){
   const t=TOOLMAP[id]; if(!t)return;
   if(file)handoff[id]=file;
   currentTool=id; pushRecent(id);
-  $("#homeView").classList.add("hidden"); $("#toolView").classList.remove("hidden");
+  document.body.classList.add("in-tool"); /* bottom nav hides: camera, crop and Create PDF controls stay reachable */
+  VIEWS.forEach(v=>$("#"+v).classList.toggle("hidden",v!=="toolView"));
   $("#backBtn").classList.remove("hidden"); $("#brandText").textContent=t.name;
   $("#toolDesc").textContent=t.desc;
   $("#toolStar").outerHTML=starBtn(id).replace('class="iconbtn star','id="toolStar" class="iconbtn star');
+  setNavActive();
   window.scrollTo(0,0);
   /* Lazy: pdf-lib (~525 KB) loads only for PDF tools, SheetJS (~880 KB) only when a spreadsheet is actually opened (see parseWorkbook call sites). */
   if(t.cat==="pdf"){try{await libPdfLib()}catch(e){}}
   if(currentTool!==id)return;
   RENDER[id]($("#toolBody"));
 }
-function goHome(){
-  currentTool=null; $("#toolView").classList.add("hidden"); $("#homeView").classList.remove("hidden");
-  $("#backBtn").classList.add("hidden"); $("#brandText").textContent="Chirag's Toolbox";
-  $("#toolBody").innerHTML=""; renderHome($("#searchInput").value); window.scrollTo(0,0);
-}
 document.addEventListener("click",e=>{
   const star=e.target.closest("[data-star]");
   if(star){e.stopPropagation();const id=star.dataset.star;let f=getFavs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];setFavs(f);
-    if(currentTool) {$("#toolStar").outerHTML=starBtn(id).replace('class="iconbtn star','id="toolStar" class="iconbtn star');}
-    if(!currentTool)renderHome($("#searchInput").value); else {const s=document.querySelector('[data-star="'+id+'"]');}
+    if(currentTool){$("#toolStar").outerHTML=starBtn(id).replace('class="iconbtn star','id="toolStar" class="iconbtn star')}
+    else if(currentView==="home")renderHome($("#searchInput").value);
+    else if(currentView==="tools")renderTools();
+    else if(currentView==="favs")renderFavs();
     return}
   const card=e.target.closest("[data-open]"); if(card){openTool(card.dataset.open);return}
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".card[data-open]")){e.preventDefault();openTool(e.target.dataset.open)}
 });
-$("#backBtn").addEventListener("click",goHome);
+$("#backBtn").addEventListener("click",()=>showView(currentView));
 $("#searchInput").addEventListener("input",e=>renderHome(e.target.value));
+$("#toolsSearch").addEventListener("input",()=>renderTools());
+$$("[data-nav]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.nav)));
+
+/* ============ theme: light by default, dark by choice (only this preference is stored) ============ */
+function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light"}
+function applyTheme(t){
+  if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
+  try{localStorage.setItem("ptb-theme",t)}catch(e){}
+  const dark=t==="dark";
+  $$("[data-theme-icon]").forEach(el=>el.classList.toggle("hidden",el.dataset.themeIcon===(dark?"moon":"sun")));
+  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===t?"true":"false"));
+  const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#101012":"#fafafa");
+}
+$$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
+$$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
+applyTheme(currentTheme());
+
+/* ============ bottom sheet (install help, confirmations) ============ */
+function openSheet(title,bodyHTML,actionsHTML){
+  $("#sheetTitle").textContent=title;
+  $("#sheetBody").innerHTML=bodyHTML;
+  $("#sheetActions").innerHTML=actionsHTML||"";
+  $("#sheetWrap").classList.remove("hidden");
+}
+function closeSheet(){$("#sheetWrap").classList.add("hidden")}
+$("#sheetWrap").addEventListener("click",e=>{if(e.target.closest("[data-sheet-close]"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheetWrap").classList.contains("hidden"))closeSheet()});
+
+/* ============ settings ============ */
+function renderSettings(){
+  const f=getFavs().length,r=getRecent().length;
+  $("#favCountLine").textContent=f?f+" tool"+(f===1?"":"s")+" starred":"No favourites yet";
+  $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
+  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
+  updateInstallBtn();
+}
+function confirmSheet(title,text,btnLabel,onYes){
+  openSheet(title,"<p>"+esc(text)+"</p>",
+    '<div class="row"><button class="btn" data-sheet-close>Cancel</button><button class="btn danger" id="sheetYes">'+esc(btnLabel)+"</button></div>");
+  $("#sheetYes").addEventListener("click",()=>{closeSheet();onYes()});
+}
+$("#clearFavsBtn").addEventListener("click",()=>confirmSheet("Clear favourites?","All starred tools will be unstarred. This only affects this device.","Clear favourites",()=>{setFavs([]);renderSettings()}));
+$("#clearRecentBtn").addEventListener("click",()=>confirmSheet("Clear recent tools?","The Recent tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderSettings()}));
+
+/* ============ install (PWA): native prompt when the browser offers one, instructions otherwise ============ */
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;updateInstallBtn()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;updateInstallBtn()});
+function updateInstallBtn(){const b=$("#installBtn");if(b)b.lastChild.textContent=deferredInstall?" Install app":" How to install"}
+$("#installBtn").addEventListener("click",async()=>{
+  if(deferredInstall){
+    try{deferredInstall.prompt();await deferredInstall.userChoice}catch(e){}
+    deferredInstall=null;updateInstallBtn();return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  openSheet("Add to Home screen", ios
+    ?"<p>In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>, then <b>Add</b>. The toolbox gets its own icon and opens full-screen.</p>"
+    :"<p>In Chrome, tap the <b>⋮ menu</b>, then <b>Add to Home screen</b> or <b>Install app</b>. The toolbox gets its own icon and opens full-screen.</p><p>If the option isn't there, this copy can't be installed — it still works fully in the browser. The installable, offline version is the published site.</p>",
+    '<button class="btn primary block" data-sheet-close>Got it</button>');
+});
 
 /* universal drop zone */
 const dz=$("#dropZone"), dIn=$("#dropInput");
@@ -594,7 +856,7 @@ RENDER["duplicates"]=function(root){
       h+='<div class="tablewrap"><table class="data"><thead><tr><th>Copies</th><th>Sheet rows</th><th>Row content</th></tr></thead><tbody>';
       dups.slice(0,60).forEach(g=>{h+='<tr><td class="num">'+g.length+'</td><td>'+g.map(i=>i+1).join(", ")+'</td><td>'+esc(st.rows[g[0]].map(cellStr).join(" · ").slice(0,220))+'</td></tr>'});
       h+='</tbody></table></div>';if(dups.length>60)h+='<p class="kbd-note">Showing first 60 groups — the downloads contain everything.</p>';
-    } else h+='<p class="empty-note">No exact duplicate rows found. 🎉</p>';
+    } else h+='<p class="empty-note">No exact duplicate rows found.</p>';
     h+='<div class="row" style="margin-top:14px"><button class="btn primary" data-clean>Download cleaned file (.xlsx)</button><button class="btn" data-rep>Download duplicates report (CSV)</button></div>';
     body.innerHTML=h;
     body.querySelector("[data-clean]").addEventListener("click",()=>{
@@ -2452,6 +2714,220 @@ RENDER["charts"]=function(root){
   };
   const hf=takeHandoff("charts");if(hf)loadHandoff(root,hf);
 };
+
+/* ============ Scientific calculator ============ */
+/* Safe expression engine: tokenizer + recursive-descent parser. No eval(),
+   no Function() — typed and tapped input can only ever do arithmetic. */
+/*CALC-CORE-START*/
+function calcFactorial(n){
+  if(n<0||Math.round(n)!==n)throw new Error("! needs a whole number, 0 or more");
+  if(n>170)throw new Error("! is too large above 170");
+  let r=1;for(let i=2;i<=n;i++)r*=i;return r;
+}
+function calcTokenize(s){
+  const toks=[];let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(ch===" "||ch==="\t"){i++;continue}
+    if(ch==="π"){toks.push({t:"const",v:Math.PI});i++;continue}
+    if(/[0-9.]/.test(ch)){
+      let j=i,num="",dot=false;
+      while(j<s.length&&/[0-9.]/.test(s[j])){if(s[j]==="."){if(dot)throw new Error("Bad number");dot=true}num+=s[j];j++}
+      if(num===".")throw new Error("Bad number");
+      toks.push({t:"num",v:parseFloat(num)});i=j;continue;
+    }
+    if(/[a-zA-Z]/.test(ch)){
+      let j=i,id="";
+      while(j<s.length&&/[a-zA-Z]/.test(s[j])){id+=s[j];j++}
+      id=id.toLowerCase();
+      if(id==="pi")toks.push({t:"const",v:Math.PI});
+      else if(id==="e")toks.push({t:"const",v:Math.E});
+      else if(id==="ans")toks.push({t:"ans"});
+      else if(["sin","cos","tan","asin","acos","atan","ln","log","sqrt"].indexOf(id)>=0)toks.push({t:"fn",v:id});
+      else throw new Error("Unknown name: "+id);
+      i=j;continue;
+    }
+    if("+-*/^%()!".indexOf(ch)>=0){toks.push({t:ch});i++;continue}
+    throw new Error("Unexpected character: "+ch);
+  }
+  return toks;
+}
+function calcEval(expr,deg,ans){
+  const toks=calcTokenize(expr);let pos=0;
+  const peek=()=>toks[pos];
+  function applyFn(name,x){
+    const toRad=deg?Math.PI/180:1, fromRad=deg?180/Math.PI:1;
+    switch(name){
+      case "sin":return Math.sin(x*toRad);
+      case "cos":return Math.cos(x*toRad);
+      case "tan":{const c=Math.cos(x*toRad);if(Math.abs(c)<1e-12)throw new Error("tan is undefined here");return Math.sin(x*toRad)/c}
+      case "asin":if(x<-1||x>1)throw new Error("asin needs a value from -1 to 1");return Math.asin(x)*fromRad;
+      case "acos":if(x<-1||x>1)throw new Error("acos needs a value from -1 to 1");return Math.acos(x)*fromRad;
+      case "atan":return Math.atan(x)*fromRad;
+      case "ln":if(x<=0)throw new Error("ln needs a positive number");return Math.log(x);
+      case "log":if(x<=0)throw new Error("log needs a positive number");return Math.log10(x);
+      case "sqrt":if(x<0)throw new Error("√ of a negative number");return Math.sqrt(x);
+    }
+    throw new Error("Unknown function");
+  }
+  function parseExpr(){
+    let v=parseTerm();
+    while(peek()&&(peek().t==="+"||peek().t==="-")){const op=toks[pos++].t;const r=parseTerm();v=op==="+"?v+r:v-r}
+    return v;
+  }
+  function startsPrimary(tk){return !!tk&&(tk.t==="num"||tk.t==="const"||tk.t==="ans"||tk.t==="fn"||tk.t==="(")}
+  function parseTerm(){
+    let v=parseFactor();
+    for(;;){
+      const tk=peek();
+      if(tk&&(tk.t==="*"||tk.t==="/")){pos++;const r=parseFactor();if(tk.t==="/"&&r===0)throw new Error("Division by zero");v=tk.t==="*"?v*r:v/r}
+      else if(startsPrimary(tk)){v=v*parseFactor()} /* implicit multiplication: 2π, 3(4+1), (2)(3), 2sin(30) */
+      else break;
+    }
+    return v;
+  }
+  function parseFactor(){
+    const base=parseUnary();
+    if(peek()&&peek().t==="^"){pos++;return Math.pow(base,parseFactor())} /* right-associative */
+    return base;
+  }
+  function parseUnary(){
+    if(peek()&&peek().t==="-"){pos++;return -parseUnary()}
+    if(peek()&&peek().t==="+"){pos++;return parseUnary()}
+    return parsePostfix();
+  }
+  function parsePostfix(){
+    let v=parsePrimary();
+    for(;;){
+      const tk=peek();
+      if(tk&&tk.t==="!"){pos++;v=calcFactorial(v)}
+      else if(tk&&tk.t==="%"){pos++;v=v/100}
+      else break;
+    }
+    return v;
+  }
+  function parsePrimary(){
+    const tk=toks[pos++];
+    if(!tk)throw new Error("Incomplete expression");
+    if(tk.t==="num"||tk.t==="const")return tk.v;
+    if(tk.t==="ans")return ans;
+    if(tk.t==="("){const v=parseExpr();const c=toks[pos++];if(!c||c.t!==")")throw new Error("Missing closing bracket");return v}
+    if(tk.t==="fn"){const o=toks[pos++];if(!o||o.t!=="(")throw new Error(tk.v+" needs brackets");const v=parseExpr();const c=toks[pos++];if(!c||c.t!==")")throw new Error("Missing closing bracket");return applyFn(tk.v,v)}
+    throw new Error("Unexpected: "+tk.t);
+  }
+  if(!toks.length)throw new Error("Nothing to calculate");
+  const v=parseExpr();
+  if(pos<toks.length)throw new Error("Could not read the end of the expression");
+  return v;
+}
+function calcFormat(v){
+  if(typeof v!=="number"||!isFinite(v)||isNaN(v))return null;
+  if(v===0)return "0";
+  const r=Number(v.toPrecision(12)); /* 12 significant digits: hides binary float noise (0.1+0.2 → 0.3) */
+  if(Math.abs(r)>=1e15||Math.abs(r)<1e-9)return r.toExponential(9).replace(/(\.\d*?)0+e/,"$1e").replace(/\.e/,"e");
+  return String(r);
+}
+/*CALC-CORE-END*/
+RENDER["scicalc"]=function(root){
+  root.innerHTML='<div class="panel">'
+    +'<div class="calc-display"><div class="calc-expr" data-expr aria-label="Expression"></div><div class="calc-result" data-result aria-label="Result">0</div></div>'
+    +'<div class="calc-hist" data-hist></div>'
+    +'<div class="calc-keys" data-keys></div>'
+    +'<p class="kbd-note" style="margin-top:12px">A physical keyboard works too: digits, + − * / ^ % ( ) and !, Enter for =, Backspace to delete, Esc to clear. History is kept only while this page stays open.</p>'
+    +'</div>';
+  const exprEl=root.querySelector("[data-expr]"),resEl=root.querySelector("[data-result]"),histEl=root.querySelector("[data-hist]"),keysEl=root.querySelector("[data-keys]");
+  let expr="",ans=0,deg=true,inv=false,justEvaled=false;
+  const hist=[]; /* session only: {expr, shown, result} */
+  const disp=s=>s.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−");
+  function keyDefs(){
+    const F=(label,ins)=>({label:label,k:"fn",v:ins,cls:"fn"});
+    const N=(label,ins,cls)=>({label:label,k:"ins",v:ins,cls:cls||""});
+    return [
+      {label:deg?"DEG":"RAD",k:"deg",cls:"fn"+(deg?"":" on")},
+      {label:"INV",k:"inv",cls:"fn"+(inv?" on":"")},
+      N("(","(","fn"),N(")",")","fn"),{label:"⌫",k:"back",cls:"fn"},
+      inv?F("sin⁻¹","asin("):F("sin","sin("), inv?F("cos⁻¹","acos("):F("cos","cos("), inv?F("tan⁻¹","atan("):F("tan","tan("),
+      {label:"C",k:"clear",cls:"op"}, N("÷","/","op"),
+      inv?F("eˣ","e^("):F("ln","ln("), N("7","7"),N("8","8"),N("9","9"), N("×","*","op"),
+      inv?F("10ˣ","10^("):F("log","log("), N("4","4"),N("5","5"),N("6","6"), N("−","-","op"),
+      inv?F("x²","^2"):F("√","sqrt("), N("1","1"),N("2","2"),N("3","3"), N("+","+","op"),
+      N("xʸ","^","fn"), N("0","0"), N(".","."), N("π","π","fn"), {label:"=",k:"eq",cls:"eq"},
+      N("x!","!","fn"), N("e","e","fn"), N("Ans","Ans","fn"), N("%","%","fn"), {label:"1/x",k:"recip",cls:"fn"},
+    ];
+  }
+  function renderKeys(){
+    keysEl.innerHTML=keyDefs().map((d,i)=>'<button type="button" class="ckey '+d.cls+'" data-key="'+i+'">'+esc(d.label)+"</button>").join("");
+  }
+  function renderHist(){
+    histEl.innerHTML=hist.map((h,i)=>'<button type="button" class="histrow" data-hist-i="'+i+'"><span class="he">'+esc(disp(h.expr))+'</span><span class="hr">= '+esc(h.result)+"</span></button>").join("");
+    histEl.querySelectorAll("[data-hist-i]").forEach(b=>b.addEventListener("click",()=>{expr=hist[+b.dataset.histI].expr;justEvaled=false;paint()}));
+  }
+  function preview(){
+    if(!expr){resEl.textContent="0";resEl.style.color="";return}
+    try{const f=calcFormat(calcEval(expr,deg,ans));resEl.textContent=f===null?"Error":f;resEl.style.color=""}
+    catch(e){resEl.textContent="…";resEl.style.color="var(--ink2)"}
+  }
+  function paint(){exprEl.textContent=disp(expr);preview()}
+  function backspace(){
+    if(!expr)return;
+    const m=expr.match(/(sin|cos|tan|asin|acos|atan|sqrt|log|ln)\($/);
+    if(m)expr=expr.slice(0,-m[0].length);
+    else if(expr.endsWith("Ans"))expr=expr.slice(0,-3);
+    else expr=expr.slice(0,-1);
+  }
+  function equals(){
+    if(!expr)return;
+    try{
+      const v=calcEval(expr,deg,ans);const f=calcFormat(v);
+      if(f===null)throw new Error("Result is not a finite number");
+      hist.unshift({expr:expr,result:f});if(hist.length>30)hist.pop();
+      ans=v;expr=f;justEvaled=true;renderHist();paint();
+      resEl.textContent=f;resEl.style.color="";
+    }catch(e){resEl.textContent=e.message||"Error";resEl.style.color="var(--danger)"}
+  }
+  function press(d){
+    resEl.style.color="";
+    if(d.k==="deg"){deg=!deg;renderKeys();preview();return}
+    if(d.k==="inv"){inv=!inv;renderKeys();return}
+    if(d.k==="clear"){expr="";justEvaled=false;paint();return}
+    if(d.k==="back"){justEvaled=false;backspace();paint();return}
+    if(d.k==="eq"){equals();return}
+    if(d.k==="recip"){if(expr)expr="1/("+expr+")";else expr="1/(";justEvaled=false;paint();return}
+    /* insert */
+    const ins=d.v;
+    if(justEvaled){
+      if(/^[0-9.]$/.test(ins)||ins==="π"||ins==="e"||ins==="Ans"||(d.k==="fn"&&ins!=="^2"))expr=""; /* fresh entry after =; operators, ^, !, % and x² continue from the answer */
+      justEvaled=false;
+    }
+    expr+=ins;paint();
+  }
+  keysEl.addEventListener("click",e=>{
+    const b=e.target.closest("[data-key]");if(!b)return;
+    press(keyDefs()[+b.dataset.key]);
+  });
+  window._calcPress=function(key){
+    if(key==="Enter"||key==="="){press({k:"eq"});return true}
+    if(key==="Backspace"){press({k:"back"});return true}
+    if(key==="Escape"){press({k:"clear"});return true}
+    if(/^[0-9.]$/.test(key)){press({k:"ins",v:key});return true}
+    if("+-*/^%()!".indexOf(key)>=0){press({k:"ins",v:key});return true}
+    if(key==="p"){press({k:"ins",v:"π"});return true}
+    return false;
+  };
+  renderKeys();paint();
+};
+/* Physical keyboard support for the calculator — one global listener, active
+   only while the calculator is the open tool and the user is not typing in a field. */
+if(!window._calcKeyWired){
+  window._calcKeyWired=true;
+  document.addEventListener("keydown",e=>{
+    if(typeof currentTool==="undefined"||currentTool!=="scicalc"||!window._calcPress)return;
+    const t=e.target;
+    if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(window._calcPress(e.key))e.preventDefault();
+  });
+}
 
 /* ============ init ============ */
 renderHome("");
