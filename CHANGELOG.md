@@ -2,6 +2,14 @@
 
 Development versions are listed separately from official GitHub releases. Intermediate versions are included in later releases; they need not be published independently. See [GitHub Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) for published packages.
 
+## 1.2.6 — Development update (on main)
+- All 30 tools now lazy-loaded through 15 modules.
+- Extracted application CSS and shared Cloudflare API integration.
+- Removed duplicate QPDF loader from offline pack.
+- Added manifest/hash generator and architecture documentation.
+- Preserved existing tool IDs and runtime library versions.
+- Real-device acceptance testing pending.
+
 ## 1.2.5 — Published (release tag currently v1.25)
 - Corrected Turnstile public site key (error 400020).
 - Includes 1.2.2–1.2.4 improvements.
