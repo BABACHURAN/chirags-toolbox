@@ -1,0 +1,18 @@
+{
+  "name": "Chirag's Toolbox",
+  "short_name": "Toolbox",
+  "description": "Audit, PDF, scanning, image and tuition tools that process files locally on your device.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f4f2ec",
+  "theme_color": "#0c6b58",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
