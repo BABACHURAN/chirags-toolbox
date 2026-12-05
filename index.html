@@ -816,7 +816,7 @@ function lowEndDevice(){
    low-memory behaviour is ON when the user turned the toggle on OR the
    device was auto-detected as low-end; the toggle itself only ever
    reflects the manual choice. ---- */
-const APP_VERSION="2026.12.05-stage3-r3";
+const APP_VERSION="2026.12.05-batchimport-r1";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -2463,6 +2463,9 @@ function scanEditor(root,withCamera){
       +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
       +'<div data-camwrap class="hidden" style="margin-top:12px"><div class="camstage"><video class="cam" data-video playsinline muted></video><button type="button" class="torchbtn" data-torch aria-pressed="false" aria-label="Flashlight is off. Turn flashlight on" title="Flashlight" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8v4H8z"/><path d="M8 6h8l-1 13a2 2 0 0 1-2 1.7h-2A2 2 0 0 1 9 19z"/><path d="M11 11h2"/><line class="torchline" x1="3.5" y1="3.5" x2="20.5" y2="20.5"/></svg><span class="sr-only">Flashlight</span></button></div><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
       :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>')
+    +'<p class="kbd-note" data-importhint style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Tapping Add photos again adds MORE pages — existing pages are never replaced.</p>'
+    +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
+    +'<input type="file" class="hidden" data-filefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<input type="file" class="hidden" data-file accept="image/*" multiple>'
     +'<div data-pages></div>'
     +'<div data-editor class="hidden">'
@@ -2515,11 +2518,11 @@ function scanEditor(root,withCamera){
   const defaultSettings=()=>({filter:"original",bright:0,contrast:0,sat:0,sharp:0});
   function settingsOf(p){return{filter:p.filter,bright:p.bright,contrast:p.contrast,sat:p.sat,sharp:p.sharp}}
   function copySettings(from,to){to.filter=from.filter;to.bright=from.bright;to.contrast=from.contrast;to.sat=from.sat;to.sharp=from.sharp}
-  function addImage(img,url,blob){
+  function addImage(img,url,blob,quiet){
     const pg={img,blob:blob||null,url:url||null,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
     pg.srcW=img.naturalWidth;pg.srcH=img.naturalHeight;
     if(root.querySelector("[data-applyall-toggle]").checked&&pages.length)copySettings(settingsOf(pages[sel]),pg);
-    pages.push(pg);sel=pages.length-1;renderPages();syncEditor();
+    pages.push(pg);sel=pages.length-1;if(!quiet){renderPages();syncEditor()}
     /* Detection runs in the worker; the page is editable immediately and
        the corners + straightened preview land when detection returns.
        A stale result (page deleted, rotated, or corners set by hand in the
@@ -2530,25 +2533,80 @@ function scanEditor(root,withCamera){
       pg.corners=det;const i=pages.indexOf(pg);refreshThumb(i);if(i===sel)renderPreview();
     });
     const longest=Math.max(pg.srcW||0,pg.srcH||0);
-    if(longest&&longest<2000)camStatus("info","Heads-up: this photo is <b>"+pg.srcW+"×"+pg.srcH+"</b> — for sharper scans use the camera or a higher-resolution photo. The PDF will still be created at this full resolution.");
+    if(!quiet&&longest&&longest<2000)camStatus("info","Heads-up: this photo is <b>"+pg.srcW+"×"+pg.srcH+"</b> — for sharper scans use the camera or a higher-resolution photo. The PDF will still be created at this full resolution.");
   }
-  async function loadFiles(files){
-    /* Sequential decode: one image is decoded at a time (never all at
-       once), the original File is kept as a Blob, and in low-memory mode
-       the working copy is capped at 2560px — full resolution is
-       re-decoded from the Blob, one page at a time, only during export. */
-    for(const f of files){
-      const url=URL.createObjectURL(f);const img=new Image();
-      try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}catch(e){URL.revokeObjectURL(url);continue}
-      addImage(img,url,f);
-      const pg=pages[pages.length-1];
-      if(pg&&lowMemEffective()){
-        const mx=Math.max(img.naturalWidth||0,img.naturalHeight||0);
-        if(mx>2560){const sc=2560/mx;const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);pg.img=cv}
+  let importing=false;
+  async function loadFiles(fileList){
+    /* ROOT CAUSE of the old "only the first photo imports" bug: callers
+       passed the input's LIVE FileList and then immediately reset
+       input.value="" — on Android Chrome/WebView that empties the live
+       list while this async loop is still decoding image 1, so every
+       later file vanished. Callers now snapshot Array.from(files)
+       BEFORE resetting, and this function only ever sees a plain array.
+       Import is strictly sequential: one image is decoded at a time
+       (never all at once), the original File is kept as a Blob, and in
+       low-memory mode the working copy is capped at 2560px — full
+       resolution is re-decoded from the Blob, one page at a time, only
+       during export. Pages are always APPENDED, never replaced, and a
+       corrupted/unsupported file is skipped and reported by name instead
+       of cancelling the batch. Progress is real (decoded/total) with
+       elapsed time and a Cancel that stops between images. Thumbnails
+       stay on the existing batched idle queue (lightweight, cached). */
+    const files=Array.from(fileList||[]);
+    if(!files.length)return;
+    if(importing){statusBox(s,"info","An import is already running — wait for it to finish, then add more photos.");return}
+    importing=true;
+    const total=files.length,failed=[];let done=0,added=0,cancelled=false;
+    const prog=createProgress(s);
+    prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
+    statusBox(s,"info","Importing <b>"+total+" selected image"+(total===1?"":"s")+"</b> — one at a time to keep memory low. New pages are added after your existing "+pages.length+" page(s); nothing is replaced.");
+    try{
+      for(const f of files){
+        if(prog.cancelled()){cancelled=true;break}
+        if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
+        const url=URL.createObjectURL(f);const img=new Image();
+        try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}
+        catch(e){URL.revokeObjectURL(url);failed.push(f.name);done++;prog.update(done,"Importing images…");continue}
+        addImage(img,url,f,total>1);
+        added++;
+        const pg=pages[pages.length-1];
+        if(pg&&lowMemEffective()){
+          const mx=Math.max(img.naturalWidth||0,img.naturalHeight||0);
+          if(mx>2560){const sc=2560/mx;const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);pg.img=cv}
+        }
+        done++;prog.update(done,"Importing images — "+added+" added so far");
+        if(done%10===0){renderPages();syncEditor()}
+        await uiYield(); /* keep the progress bar + Cancel responsive between images */
+      }
+    }finally{
+      importing=false;
+      renderPages();syncEditor();
+      if(cancelled){prog.fail();statusBox(s,"info","Import cancelled — <b>"+added+" of "+total+"</b> image(s) were added before you stopped. The rest were not imported.")}
+      else{
+        prog.done();
+        let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+pages.length+" page(s) total now.";
+        if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and tap Add photos again — new photos are always appended.";
+        statusBox(s,failed.length?"info":"ok",msg);
       }
     }
   }
-  fileInp.addEventListener("change",()=>{loadFiles(fileInp.files);fileInp.value=""});
+  /* Snapshot FIRST, reset SECOND: resetting value="" clears the live
+     FileList on Android, so the array copy must exist before the reset.
+     Resetting also means picking the same photos again re-fires change. */
+  function pickHandler(inp){return ()=>{const fs=Array.from(inp.files||[]);inp.value="";loadFiles(fs)}}
+  fileInp.addEventListener("change",pickHandler(fileInp));
+  const fmInp=root.querySelector("[data-filefm]");
+  if(fmInp)fmInp.addEventListener("change",pickHandler(fmInp));
+  const fmBtn=root.querySelector("[data-addfiles]");
+  if(fmBtn&&fmInp)fmBtn.addEventListener("click",()=>fmInp.click());
+  /* Drag & drop (desktop / file managers): dropped images go through
+     the same sequential import; non-images are skipped and reported. */
+  const scanPanel=root.querySelector(".scanpanel");
+  if(scanPanel){
+    scanPanel.addEventListener("dragover",e=>{e.preventDefault()});
+    scanPanel.addEventListener("drop",e=>{e.preventDefault();const fs=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]);if(fs.length)loadFiles(fs)});
+  }
   const addBtn=root.querySelector("[data-addphotos]");if(addBtn)addBtn.addEventListener("click",()=>fileInp.click());
   const pickEl=root.querySelector("[data-addphotos-pick]");if(pickEl)pickEl.addEventListener("click",()=>fileInp.click());
   if(withCamera){
@@ -3316,6 +3374,9 @@ const IMG_PRESETS=[
 ];
 RENDER["img-tools"]=function(root){
   root.innerHTML='<div class="panel"><div class="filepick" data-mpick tabindex="0" role="button"><div class="fname">Tap to add images</div><div class="fmeta">JPG / PNG / WebP · batch supported</div><input type="file" class="hidden" data-minput accept="image/*" multiple></div>'
+    +'<p class="kbd-note" style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Adding images again appends to the batch — nothing is replaced. Use the arrows on a row to reorder the batch.</p>'
+    +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
+    +'<input type="file" class="hidden" data-mfilefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<div class="filelist" data-list></div>'
     +'<div data-editor class="hidden">'
     +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect></div></div></div>'
@@ -3484,8 +3545,10 @@ RENDER["img-tools"]=function(root){
   });
   /* ---------- file list / selection ---------- */
   function renderList(){
-    listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
-    listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm]"))return;select(+r.dataset.row)}));
+    listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-mvup="'+i+'" aria-label="Move image earlier" '+(i===0?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="iconbtn" data-mvdn="'+i+'" aria-label="Move image later" '+(i===entries.length-1?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
+    listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm],[data-mvup],[data-mvdn]"))return;select(+r.dataset.row)}));
+    listEl.querySelectorAll("[data-mvup]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.mvup;if(i<1)return;const t=entries[i-1];entries[i-1]=entries[i];entries[i]=t;if(sel===i)sel=i-1;else if(sel===i-1)sel=i;select(sel)}));
+    listEl.querySelectorAll("[data-mvdn]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.mvdn;if(i>=entries.length-1)return;const t=entries[i+1];entries[i+1]=entries[i];entries[i]=t;if(sel===i)sel=i+1;else if(sel===i+1)sel=i;select(sel)}));
     listEl.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{
       const rmE=entries[+b.dataset.rm];if(rmE){if(rmE.pvurl)URL.revokeObjectURL(rmE.pvurl);if(rmE.url)URL.revokeObjectURL(rmE.url);if(rmE.img&&rmE.img.tagName==="CANVAS")releaseCanvas(rmE.img)}
       entries.splice(+b.dataset.rm,1);
@@ -3523,28 +3586,67 @@ RENDER["img-tools"]=function(root){
   }
   root.querySelector("[data-rotl]").addEventListener("click",()=>rotateSelected(-1));
   root.querySelector("[data-rotr]").addEventListener("click",()=>rotateSelected(1));
-  async function addFiles(files){
-    /* Sequential decode: originals stay as Blobs (the File itself) and only
-       one image is decoded at a time; previews stay small and full
-       resolution is touched at process time. */
-    const startIdx=entries.length;
-    for(const f of files){
-      const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
-      entries.push(e);
-      const img=new Image();
-      try{
-        await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
-        e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;
-        if(lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+", "+fmtBytes(f.size)+") in Low Memory Mode — processing still works at full quality, but work on one photo at a time.");
-        else if(lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");
-      }catch(err){statusBox(s,"err","Could not read "+esc(f.name)+".")}
+  let importingImgs=false;
+  async function addFiles(fileList){
+    /* Same live-FileList root cause as the scanner: callers snapshot
+       Array.from(files) BEFORE resetting the input, because resetting
+       value="" empties the live list on Android mid-import and only the
+       first image survived. Sequential decode: originals stay as Blobs
+       (the File itself) and only one image is decoded at a time;
+       previews stay small and full resolution is touched at process
+       time. A corrupted/unsupported file is skipped and reported by
+       name instead of cancelling the batch (it no longer lingers as a
+       stuck "loading…" row), and new images are always APPENDED to the
+       existing batch. Progress is real (decoded/total) with elapsed
+       time and a Cancel that stops between images. */
+    const files=Array.from(fileList||[]);
+    if(!files.length)return;
+    if(importingImgs){statusBox(s,"info","An import is already running — wait for it to finish, then add more images.");return}
+    importingImgs=true;
+    const startIdx=entries.length,total=files.length,failed=[];let done=0,added=0,cancelled=false;
+    const prog=createProgress(s);
+    prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
+    try{
+      for(const f of files){
+        if(prog.cancelled()){cancelled=true;break}
+        if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
+        const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
+        const img=new Image();
+        try{
+          await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
+        }catch(err){URL.revokeObjectURL(e.url);failed.push(f.name);done++;prog.update(done,"Importing images…");continue}
+        e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;entries.push(e);added++;
+        if(total===1&&lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+", "+fmtBytes(f.size)+") in Low Memory Mode — processing still works at full quality, but work on one photo at a time.");
+        else if(total===1&&lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");
+        done++;prog.update(done,"Importing images — "+added+" added so far");
+        renderList();
+        await uiYield(); /* keep the progress bar + Cancel responsive between images */
+      }
+    }finally{
+      importingImgs=false;
+      if(cancelled){prog.fail();statusBox(s,"info","Import cancelled — <b>"+added+" of "+total+"</b> image(s) were added. The rest were not imported.")}
+      else{
+        prog.done();
+        let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+entries.length+" in the batch now.";
+        if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and add again — images are always appended.";
+        statusBox(s,failed.length?"info":"ok",msg);
+      }
+      if(entries.length)select(Math.min(startIdx,entries.length-1));
       renderList();
     }
-    if(entries.length)select(Math.min(startIdx,entries.length-1));
-    renderList();
   }
   pick.addEventListener("click",()=>inp.click());
-  inp.addEventListener("change",()=>{addFiles(inp.files);inp.value=""});
+  /* Snapshot first, reset second (see the note in addFiles). */
+  function imgPickHandler(el){return ()=>{const fs=Array.from(el.files||[]);el.value="";addFiles(fs)}}
+  inp.addEventListener("change",imgPickHandler(inp));
+  const fmInp2=root.querySelector("[data-mfilefm]"),fmBtn2=root.querySelector("[data-addfiles]");
+  if(fmInp2)fmInp2.addEventListener("change",imgPickHandler(fmInp2));
+  if(fmBtn2&&fmInp2)fmBtn2.addEventListener("click",()=>fmInp2.click());
+  /* Drag & drop onto the picker (desktop / file managers) uses the
+     same sequential batch import. */
+  pick.addEventListener("dragover",e=>e.preventDefault());
+  pick.addEventListener("drop",e=>{e.preventDefault();const fs=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]);if(fs.length)addFiles(fs)});
   /* ---------- processing ---------- */
   async function processOne(e){
     let fmt=fmtSel.value;
