@@ -1,5 +1,5 @@
 "use strict";
-/* Lazy tool module — Lab Graph Plotter (Stage 3, Science & Lab).
+/* Lazy tool module — Graph Plotter (Science & Lab).
    Loaded on demand by openTool(). The graph is drawn as SVG (pure string
    generation between the GRAPH-CORE markers, Node-testable), so exports
    stay crisp: SVG directly, PNG by rasterising the SVG, PDF by embedding
@@ -147,46 +147,63 @@ function gpBuildSVG(cfg){
 RENDER["graph-plotter"]=function(root){
   const MAXPTS=2000, MAXSERIES=5;
   const PALETTE=["#1c1c1e","#2563eb","#b91c1c","#047857","#7c3aed"];
+  const SAMPLE=[["1","2.1"],["2","3.9"],["3","6.2"],["4","7.8"],["5","10.1"]];
   let series=[{name:"Series 1",color:PALETTE[0],style:"circle",rows:[["","",""],["","",""],["","",""],["","",""],["","",""]]}];
-  let sel=0,lastSVG="",lastStats="",debounce=null;
+  let sel=0,showErr=false,lastSVG="",lastStats="",debounce=null;
   root.innerHTML=
-  '<div class="panel"><h2>Data</h2>'
-  +'<div class="row"><div><label class="f">Series</label><select data-gp-seriessel aria-label="Select series"></select></div>'
+  '<div class="panel"><h2>Step 1 · Name your axes</h2>'
+  +'<div class="row"><div><label class="f">X-axis name (with unit)</label><input type="text" data-gp-xlab placeholder="e.g. Load (N)"></div>'
+  +'<div><label class="f">Y-axis name (with unit)</label><input type="text" data-gp-ylab placeholder="e.g. Extension (mm)"></div></div>'
+  +'<div class="status" data-status></div></div>'
+  +'<div class="panel"><h2>Step 2 · Enter your readings</h2>'
+  +'<div class="tablewrap"><table class="data"><thead><tr><th class="num">#</th><th data-gp-thx>X</th><th data-gp-thy>Y</th><th data-gp-therr class="hidden">Y error ±</th><th></th></tr></thead><tbody data-gp-tbody></tbody></table></div>'
+  +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-addrow>+ Add row</button><button type="button" class="btn small" data-gp-add5>Add 5 rows</button><button type="button" class="btn small" data-gp-sample>Load sample data</button><button type="button" class="btn small danger" data-gp-clear>Clear all</button></div>'
+  +'<h3>Paste or import data</h3>'
+  +'<p class="kbd-note">Tip: you can also copy cells in Excel and paste them straight into the table above.</p>'
+  +'<label class="f">Paste readings (X and Y per row, copied from Excel or a text file)</label><textarea data-gp-paste rows="3" placeholder="1&#9;2.1&#10;2&#9;3.9&#10;3&#9;6.2" aria-label="Paste readings"></textarea>'
+  +'<div class="row" style="margin-top:6px"><button type="button" class="btn small" data-gp-loadpaste>Load pasted data</button><label class="checkline" style="padding:0"><input type="checkbox" data-gp-append> Add to existing readings instead of replacing</label></div>'
+  +'<label class="f">Import a CSV or Excel file</label><input type="file" data-gp-import accept=".csv,.txt,.tsv,.xlsx,.xls" aria-label="Import CSV or Excel file">'
+  +'</div>'
+  +'<div class="panel"><h2>Step 3 · Your graph</h2>'
+  +'<label class="checkline"><input type="checkbox" data-gp-fit checked> Draw best-fit line and show slope</label>'
+  +'<div data-gp-preview style="margin-top:12px;overflow-x:auto"></div>'
+  +'<div data-gp-results style="margin-top:10px"></div>'
+  +'<h3>Save your graph</h3>'
+  +'<div class="row"><button type="button" class="btn primary" data-gp-png>Download PNG</button><button type="button" class="btn" data-gp-pdf>Download PDF</button><button type="button" class="btn" data-gp-svg>Download SVG</button></div>'
+  +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-csv>Readings as CSV</button><button type="button" class="btn small" data-gp-sum>Calculation summary (.txt)</button></div>'
+  +'<div class="status" data-status2></div></div>'
+  +'<div class="panel"><details class="help" style="margin-top:0"><summary>Advanced settings</summary>'
+  +'<p class="kbd-note">Extra controls for log scales, error bars, more than one data series, transformed axes, detailed statistics and graph appearance. Most lab graphs do not need these.</p>'
+  +'<h3>Graph title &amp; appearance</h3>'
+  +'<label class="f">Graph title</label><input type="text" data-gp-title placeholder="e.g. Load vs Extension">'
+  +'<div class="row"><div><label class="f">Point size</label><input type="range" data-gp-psize min="2.5" max="8" step="0.5" value="4.5" aria-label="Point size"></div><div><label class="f">Line thickness</label><input type="range" data-gp-lwidth min="1" max="4" step="0.25" value="1.8" aria-label="Line thickness"></div></div>'
+  +'<label class="checkline"><input type="checkbox" data-gp-majorgrid checked> Major grid lines</label>'
+  +'<label class="checkline"><input type="checkbox" data-gp-minorgrid checked> Minor grid lines</label>'
+  +'<label class="checkline"><input type="checkbox" data-gp-paper checked> Graph paper grid (fine 10-division grid)</label>'
+  +'<label class="checkline"><input type="checkbox" data-gp-legend> Show legend</label>'
+  +'<label class="checkline"><input type="checkbox" data-gp-bw> Black-and-white printing mode</label>'
+  +'<h3>Data series</h3>'
+  +'<div class="row"><div><label class="f">Series being edited in Step 2</label><select data-gp-seriessel aria-label="Select series"></select></div>'
   +'<div><label class="f">Series name</label><input type="text" data-gp-sname></div>'
   +'<div><label class="f">Colour</label><input type="color" data-gp-scolor value="#1c1c1e" aria-label="Series colour"></div>'
   +'<div><label class="f">Point style</label><select data-gp-sstyle aria-label="Point style"><option value="circle">Circle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="diamond">Diamond</option><option value="cross">Cross</option></select></div></div>'
   +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-addseries>Add series</button><button type="button" class="btn small danger" data-gp-delseries>Delete series</button></div>'
-  +'<div class="tablewrap"><table class="data"><thead><tr><th class="num">#</th><th>X</th><th>Y</th><th>Y error ± (optional)</th><th></th></tr></thead><tbody data-gp-tbody></tbody></table></div>'
-  +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-addrow>Add row</button><button type="button" class="btn small" data-gp-add5>Add 5 rows</button></div>'
-  +'<h3>Paste or import data</h3>'
-  +'<label class="f">Paste tabular data (X, Y and optional Y-error per row)</label><textarea data-gp-paste rows="3" placeholder="1&#9;2.1&#10;2&#9;3.9&#10;3&#9;6.2" aria-label="Paste tabular data"></textarea>'
-  +'<div class="row" style="margin-top:6px"><button type="button" class="btn small" data-gp-loadpaste>Load pasted data</button><label class="checkline" style="padding:0"><input type="checkbox" data-gp-append> Append instead of replacing</label></div>'
-  +'<label class="f">Import CSV or Excel file (first two/three numeric columns)</label><input type="file" data-gp-import accept=".csv,.txt,.tsv,.xlsx,.xls" aria-label="Import CSV or Excel file">'
+  +'<label class="checkline"><input type="checkbox" data-gp-showerr> Show Y-error column in the readings table</label>'
+  +'<h3>Transformed axes</h3>'
   +'<div class="row"><div><label class="f">Plot X as</label><select data-gp-fx aria-label="X transform"><option value="x">X</option><option value="logx">log₁₀ X</option><option value="lnx">ln X</option><option value="x2">X²</option><option value="invx">1/X</option></select></div>'
-  +'<div><label class="f">Plot Y as</label><select data-gp-fy aria-label="Y transform"><option value="y">Y</option><option value="logy">log₁₀ Y</option><option value="lny">ln Y</option><option value="y2">Y²</option><option value="invy">1/Y</option></select></div>'
-  +'<div><label class="f">Error bars</label><select data-gp-errmode aria-label="Error bars"><option value="none">None</option><option value="const">Same ± for all points</option><option value="column">From Y-error column</option></select></div>'
-  +'<div><label class="f">± value (constant mode)</label><input type="number" step="any" data-gp-errval placeholder="e.g. 0.2"></div></div>'
-  +'<div class="status" data-status></div></div>'
-  +'<div class="panel"><h2>Graph</h2>'
-  +'<div class="row"><div><label class="f">Graph type</label><select data-gp-type aria-label="Graph type"><option value="scatter">Scatter</option><option value="line">Line</option><option value="scatter-line">Scatter + line</option><option value="scatter-fit">Scatter + best-fit line</option></select></div>'
+  +'<div><label class="f">Plot Y as</label><select data-gp-fy aria-label="Y transform"><option value="y">Y</option><option value="logy">log₁₀ Y</option><option value="lny">ln Y</option><option value="y2">Y²</option><option value="invy">1/Y</option></select></div></div>'
+  +'<h3>Graph type &amp; axis scale</h3>'
+  +'<div class="row"><div><label class="f">Graph type</label><select data-gp-type aria-label="Graph type"><option value="scatter">Scatter (points only)</option><option value="line">Line (join the points)</option><option value="scatter-line">Scatter + line</option></select></div>'
   +'<div><label class="f">Axis scale</label><select data-gp-mode aria-label="Axis scale"><option value="linear">Linear</option><option value="logy">Semi-log (log Y)</option><option value="logx">Semi-log (log X)</option><option value="loglog">Log–log</option></select></div></div>'
-  +'<label class="f">Title</label><input type="text" data-gp-title placeholder="e.g. Load vs Extension">'
-  +'<div class="row"><div><label class="f">X-axis label (with unit)</label><input type="text" data-gp-xlab placeholder="e.g. Load (N)"></div><div><label class="f">Y-axis label (with unit)</label><input type="text" data-gp-ylab placeholder="e.g. Extension (mm)"></div></div>'
-  +'<div class="row"><div><label class="f">X min (blank = auto)</label><input type="number" step="any" data-gp-xmin></div><div><label class="f">X max</label><input type="number" step="any" data-gp-xmax></div><div><label class="f">Y min</label><input type="number" step="any" data-gp-ymin></div><div><label class="f">Y max</label><input type="number" step="any" data-gp-ymax></div></div>'
-  +'<div class="row"><div><label class="f">Point size</label><input type="range" data-gp-psize min="2.5" max="8" step="0.5" value="4.5" aria-label="Point size"></div><div><label class="f">Line thickness</label><input type="range" data-gp-lwidth min="1" max="4" step="0.25" value="1.8" aria-label="Line thickness"></div></div>'
-  +'<label class="checkline"><input type="checkbox" data-gp-majorgrid checked> Major grid lines</label>'
-  +'<label class="checkline"><input type="checkbox" data-gp-minorgrid checked> Minor grid lines</label>'
-  +'<label class="checkline"><input type="checkbox" data-gp-paper> Graph paper mode (fine 10-division grid)</label>'
-  +'<label class="checkline"><input type="checkbox" data-gp-legend checked> Show legend</label>'
-  +'<label class="checkline"><input type="checkbox" data-gp-bw> Black-and-white printing mode</label>'
+  +'<div class="row"><div><label class="f">X min (blank = automatic)</label><input type="number" step="any" inputmode="decimal" data-gp-xmin></div><div><label class="f">X max</label><input type="number" step="any" inputmode="decimal" data-gp-xmax></div><div><label class="f">Y min</label><input type="number" step="any" inputmode="decimal" data-gp-ymin></div><div><label class="f">Y max</label><input type="number" step="any" inputmode="decimal" data-gp-ymax></div></div>'
+  +'<h3>Error bars</h3>'
+  +'<div class="row"><div><label class="f">Error bars</label><select data-gp-errmode aria-label="Error bars"><option value="none">None</option><option value="const">Same ± for all points</option><option value="column">From Y-error column</option></select></div>'
+  +'<div><label class="f">± value (same-for-all mode)</label><input type="number" step="any" inputmode="decimal" data-gp-errval placeholder="e.g. 0.2"></div></div>'
+  +'<h3>Fit options &amp; statistics</h3>'
   +'<label class="checkline"><input type="checkbox" data-gp-origin> Fit through origin (0, 0)</label>'
-  +'<h3>Manual slope (two points)</h3>'
-  +'<div class="row"><div><label class="f">Point numbers in selected series</label><input type="text" data-gp-manual placeholder="e.g. 1 and 4 — leave blank for none"></div></div>'
-  +'<div data-gp-preview style="margin-top:12px;overflow-x:auto"></div>'
-  +'<div data-gp-stats style="margin-top:10px"></div>'
-  +'<h3>Export</h3>'
-  +'<div class="row"><button type="button" class="btn primary" data-gp-png>Download PNG</button><button type="button" class="btn" data-gp-svg>Download SVG</button><button type="button" class="btn" data-gp-pdf>Download PDF</button><button type="button" class="btn" data-gp-csv>Table as CSV</button><button type="button" class="btn" data-gp-sum>Summary (.txt)</button></div>'
-  +'<div class="status" data-status2></div></div>';
+  +'<div class="row"><div><label class="f">Manual slope — two point numbers in the selected series</label><input type="text" data-gp-manual placeholder="e.g. 1 and 4 — leave blank for none"></div></div>'
+  +'<div data-gp-advstats style="margin-top:8px"></div>'
+  +'</details></div>';
   const s=root.querySelector("[data-status]"),s2=root.querySelector("[data-status2]");
   const q=a=>root.querySelector("[data-gp-"+a+"]");
   const numOrNull=v=>{if(v===""||v==null)return null;const n=parseFloat(v);return isFinite(n)?n:null};
@@ -196,8 +213,14 @@ RENDER["graph-plotter"]=function(root){
     q("seriessel").innerHTML=series.map((sr,i)=>'<option value="'+i+'"'+(i===sel?" selected":"")+'>'+esc(sr.name||("Series "+(i+1)))+'</option>').join("");
     q("sname").value=cur().name;q("scolor").value=cur().color;q("sstyle").value=cur().style;
   }
+  function renderTableHeads(){
+    q("thx").textContent=q("xlab").value.trim()||"X";
+    q("thy").textContent=q("ylab").value.trim()||"Y";
+    q("therr").classList.toggle("hidden",!showErr);
+  }
   function renderTable(){
-    q("tbody").innerHTML=cur().rows.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td><input type="number" step="any" data-gp-x="'+i+'" value="'+esc(r[0])+'" aria-label="X value row '+(i+1)+'"></td><td><input type="number" step="any" data-gp-y="'+i+'" value="'+esc(r[1])+'" aria-label="Y value row '+(i+1)+'"></td><td><input type="number" step="any" data-gp-ye="'+i+'" value="'+esc(r[2])+'" aria-label="Y error row '+(i+1)+'"></td><td><button type="button" class="btn small danger" data-gp-delrow="'+i+'" aria-label="Delete row '+(i+1)+'">✕</button></td></tr>').join("");
+    renderTableHeads();
+    q("tbody").innerHTML=cur().rows.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td><input type="number" step="any" inputmode="decimal" data-gp-x="'+i+'" value="'+esc(r[0])+'" aria-label="X value row '+(i+1)+'"></td><td><input type="number" step="any" inputmode="decimal" data-gp-y="'+i+'" value="'+esc(r[1])+'" aria-label="Y value row '+(i+1)+'"></td>'+(showErr?'<td><input type="number" step="any" inputmode="decimal" data-gp-ye="'+i+'" value="'+esc(r[2])+'" aria-label="Y error row '+(i+1)+'"></td>':"")+'<td><button type="button" class="btn small danger" data-gp-delrow="'+i+'" aria-label="Remove row '+(i+1)+'">✕</button></td></tr>').join("");
     a11yFix(q("tbody"));
   }
   function plottedSeries(){
@@ -222,7 +245,7 @@ RENDER["graph-plotter"]=function(root){
          value itself when transform is identity, else undefined unless
          constant mode (constant is already in plotted units). */
       pts.forEach(p=>{if(q("fy").value!=="y")p.ye=undefined});
-      const wantFit=type==="scatter-fit";
+      const wantFit=q("fit").checked;
       const reg=wantFit?gpRegress(pts,origin):null;
       return{name:sr.name,color:sr.color,style:sr.style,pts:pts,
         showLine:type==="line"||type==="scatter-line",
@@ -250,31 +273,60 @@ RENDER["graph-plotter"]=function(root){
     lastSVG=res.svg;
     q("preview").innerHTML=res.svg.replace('<svg ','<svg style="max-width:100%;height:auto" ');
     const fxL=GP_TRANSFORMS[q("fx").value].label,fyL=GP_TRANSFORMS_Y[q("fy").value].label;
-    let statsHtml="",lines=["LAB GRAPH PLOTTER — SUMMARY","Title: "+(cfg.title||"(untitled)"),"Plotted: "+fxL+" vs "+fyL+" · scale: "+cfg.mode];
+    const fitOn=q("fit").checked;
+    let resHtml="",advHtml="",lines=["GRAPH PLOTTER — SUMMARY","Title: "+(cfg.title||"(untitled)"),"Plotted: "+fxL+" vs "+fyL+" · scale: "+cfg.mode];
     P.out.forEach((sr,i)=>{
       lines.push("",sr.name+": "+sr.pts.length+" points");
-      statsHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b>: '+sr.pts.length+' points';
-      if(sr.reg){const r=sr.reg;
-        statsHtml+=' · slope <b>'+esc(gpFmt(r.slope))+'</b> · intercept <b>'+esc(gpFmt(r.intercept))+'</b> · equation <b>y = '+esc(gpFmt(r.slope))+"x "+(r.intercept<0?"− "+esc(gpFmt(Math.abs(r.intercept))):"+ "+esc(gpFmt(r.intercept)))+'</b> · R² <b>'+esc(gpFmt(r.r2))+'</b>'+(isFinite(r.r)?' · r <b>'+esc(gpFmt(r.r))+"</b>":"")+(r.origin?" · (fit through origin)":"");
-        lines.push("Slope = "+gpFmt(r.slope)+", Intercept = "+gpFmt(r.intercept)+", Equation: y = "+gpFmt(r.slope)+"x + "+gpFmt(r.intercept)+", R² = "+gpFmt(r.r2)+", r = "+gpFmt(r.r)+(r.origin?" (through origin)":""));
+      if(fitOn){
+        if(sr.reg){const r=sr.reg;
+          resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points<br>Slope <b>'+esc(gpFmt(r.slope))+'</b> · Intercept <b>'+esc(gpFmt(r.intercept))+'</b><br><span style="font-size:16.5px">Equation: <b>y = '+esc(gpFmt(r.slope))+"x "+(r.intercept<0?"− "+esc(gpFmt(Math.abs(r.intercept))):"+ "+esc(gpFmt(r.intercept)))+'</b></span></p>';
+          advHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b>: R² <b>'+esc(gpFmt(r.r2))+'</b>'+(isFinite(r.r)?' · correlation r <b>'+esc(gpFmt(r.r))+"</b>":"")+(r.origin?" · (fit through origin)":"")+"</p>";
+          lines.push("Slope = "+gpFmt(r.slope)+", Intercept = "+gpFmt(r.intercept)+", Equation: y = "+gpFmt(r.slope)+"x + "+gpFmt(r.intercept)+", R² = "+gpFmt(r.r2)+", r = "+gpFmt(r.r)+(r.origin?" (through origin)":""));
+        }else{
+          resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points — add at least 2 readings to get the slope and equation.</p>';
+        }
+      }else{
+        resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points plotted. Turn on the best-fit line to see the slope and equation.</p>';
       }
-      statsHtml+="</p>";
     });
-    if(manualSlope!=null){statsHtml+='<p style="margin:4px 0">Manual slope between points '+esc(mm[1])+" and "+esc(mm[2])+': <b>'+esc(gpFmt(manualSlope))+"</b></p>";lines.push("Manual slope (points "+mm[1]+"–"+mm[2]+") = "+gpFmt(manualSlope))}
-    if(res.dropped)statsHtml+='<p class="kbd-note">'+res.dropped+' point(s) cannot be shown on a log axis (value ≤ 0) and were skipped.</p>';
-    if(P.invalid)statsHtml+='<p class="kbd-note">'+P.invalid+' row(s) were incomplete or invalid for the chosen transform and were skipped.</p>';
-    if(P.truncated)statsHtml+='<p class="kbd-note">Point limit reached — only the first '+MAXPTS+' points are plotted, to keep the graph fast on low-memory phones.</p>';
-    q("stats").innerHTML=statsHtml||'<p class="empty-note">Add X–Y values above to draw the graph.</p>';
+    if(!P.total)resHtml='<p class="empty-note">Enter at least two readings in Step 2 and your graph, slope and equation will appear here automatically.</p>';
+    if(manualSlope!=null){advHtml+='<p style="margin:4px 0">Manual slope between points '+esc(mm[1])+" and "+esc(mm[2])+': <b>'+esc(gpFmt(manualSlope))+"</b></p>";lines.push("Manual slope (points "+mm[1]+"–"+mm[2]+") = "+gpFmt(manualSlope))}
+    if(res.dropped)advHtml+='<p class="kbd-note">'+res.dropped+' point(s) cannot be shown on a log axis (value ≤ 0) and were skipped.</p>';
+    if(P.invalid)advHtml+='<p class="kbd-note">'+P.invalid+' row(s) were incomplete or invalid for the chosen transform and were skipped.</p>';
+    if(P.truncated)advHtml+='<p class="kbd-note">Point limit reached — only the first '+MAXPTS+' points are plotted, to keep the graph fast on low-memory phones.</p>';
+    q("results").innerHTML=resHtml;
+    q("advstats").innerHTML=advHtml?("<h4 style=\"margin:6px 0 2px\">Regression statistics</h4>"+advHtml):"";
     lastStats=lines.join("\n");
   }
   function scheduleRender(){if(debounce)clearTimeout(debounce);debounce=setTimeout(renderGraph,250)}
   /* data events */
   q("tbody").addEventListener("input",e=>{
     const t=e.target;const r=cur().rows;
-    if(t.dataset.gpX!==undefined&&t.hasAttribute("data-gp-x"))r[+t.dataset.gpX][0]=t.value;
-    else if(t.dataset.gpY!==undefined&&t.hasAttribute("data-gp-y"))r[+t.dataset.gpY][1]=t.value;
-    else if(t.dataset.gpYe!==undefined&&t.hasAttribute("data-gp-ye"))r[+t.dataset.gpYe][2]=t.value;
+    if(t.hasAttribute("data-gp-x"))r[+t.dataset.gpX][0]=t.value;
+    else if(t.hasAttribute("data-gp-y"))r[+t.dataset.gpY][1]=t.value;
+    else if(t.hasAttribute("data-gp-ye"))r[+t.dataset.gpYe][2]=t.value;
+    else return;
     scheduleRender();
+  });
+  q("tbody").addEventListener("paste",e=>{
+    const cd=e.clipboardData||window.clipboardData;if(!cd)return;
+    const text=cd.getData("text")||"";
+    if(!/[\t\n]/.test(text))return; /* single value: normal paste */
+    const rows=gpParseText(text);
+    if(!rows.length)return;
+    e.preventDefault();
+    const t=e.target;let start=0;
+    if(t.hasAttribute("data-gp-x"))start=+t.dataset.gpX;
+    else if(t.hasAttribute("data-gp-y"))start=+t.dataset.gpY;
+    else if(t.hasAttribute("data-gp-ye"))start=+t.dataset.gpYe;
+    const r=cur().rows;
+    rows.forEach((nr,i)=>{
+      const idx=start+i;
+      while(r.length<=idx)r.push(["","",""]);
+      r[idx]=[String(nr[0]),String(nr[1]),nr.length>2?String(nr[2]):(r[idx][2]||"")];
+    });
+    renderTable();renderGraph();
+    statusBox(s,"ok",rows.length+" rows pasted into the table.");
   });
   q("tbody").addEventListener("click",e=>{
     const b=e.target.closest("[data-gp-delrow]");if(!b)return;
@@ -283,10 +335,24 @@ RENDER["graph-plotter"]=function(root){
   });
   q("addrow").addEventListener("click",()=>{cur().rows.push(["","",""]);renderTable()});
   q("add5").addEventListener("click",()=>{for(let i=0;i<5;i++)cur().rows.push(["","",""]);renderTable()});
+  q("sample").addEventListener("click",()=>{
+    cur().rows=SAMPLE.map(r=>[r[0],r[1],""]);
+    if(!q("xlab").value)q("xlab").value="Load (N)";
+    if(!q("ylab").value)q("ylab").value="Extension (mm)";
+    renderTable();renderGraph();
+    statusBox(s,"ok","Sample data loaded — change the numbers to see the graph update.");
+  });
+  q("clear").addEventListener("click",()=>{
+    cur().rows=[["","",""],["","",""],["","",""],["","",""],["","",""]];
+    q("paste").value="";
+    renderTable();renderGraph();
+    statusBox(s,"ok","Readings cleared. Your axis names are kept.");
+  });
   q("seriessel").addEventListener("change",()=>{sel=+q("seriessel").value;renderSeriesSel();renderTable();renderGraph()});
   q("sname").addEventListener("input",()=>{cur().name=q("sname").value;renderSeriesSel();q("sname").focus();scheduleRender()});
   q("scolor").addEventListener("input",()=>{cur().color=q("scolor").value;scheduleRender()});
   q("sstyle").addEventListener("change",()=>{cur().style=q("sstyle").value;renderGraph()});
+  q("showerr").addEventListener("change",()=>{showErr=q("showerr").checked;renderTable()});
   q("addseries").addEventListener("click",()=>{
     if(series.length>=MAXSERIES){statusBox(s,"info","Up to "+MAXSERIES+" series are supported.");return}
     series.push({name:"Series "+(series.length+1),color:PALETTE[series.length%PALETTE.length],style:"circle",rows:[["","",""],["","",""],["","",""]]});
@@ -319,8 +385,10 @@ RENDER["graph-plotter"]=function(root){
     q("import").value="";
   });
   ["fx","fy","errmode","type","mode"].forEach(k=>q(k).addEventListener("change",renderGraph));
-  ["errval","title","xlab","ylab","xmin","xmax","ymin","ymax","manual"].forEach(k=>q(k).addEventListener("input",scheduleRender));
-  ["majorgrid","minorgrid","paper","legend","bw","origin"].forEach(k=>q(k).addEventListener("change",renderGraph));
+  ["errval","title","manual"].forEach(k=>q(k).addEventListener("input",scheduleRender));
+  ["xlab","ylab"].forEach(k=>q(k).addEventListener("input",()=>{renderTableHeads();scheduleRender()}));
+  ["xmin","xmax","ymin","ymax"].forEach(k=>q(k).addEventListener("input",scheduleRender));
+  ["majorgrid","minorgrid","paper","legend","bw","origin","fit"].forEach(k=>q(k).addEventListener("change",renderGraph));
   ["psize","lwidth"].forEach(k=>q(k).addEventListener("input",scheduleRender));
   /* exports */
   function svgPng(scale){
@@ -356,7 +424,7 @@ RENDER["graph-plotter"]=function(root){
     const P=plottedSeries();
     P.out.forEach(sr=>{sr.pts.forEach(p=>{rows.push([sr.name,p.rawX,p.rawY,p.rawYe==null?"":p.rawYe,p.x,p.y])})});
     download(new Blob([aoaToCsv(rows)],{type:"text/csv"}),smartName("Graph_Table","csv"));
-    statusBox(s2,"ok","Observation table downloaded as CSV (raw values plus the plotted, transformed columns).");
+    statusBox(s2,"ok","Readings downloaded as CSV (raw values plus the plotted, transformed columns).");
   });
   q("sum").addEventListener("click",()=>{download(new Blob([lastStats],{type:"text/plain"}),smartName("Graph_Summary","txt"));statusBox(s2,"ok","Calculation summary downloaded.")});
   renderSeriesSel();renderTable();renderGraph();
