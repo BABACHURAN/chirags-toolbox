@@ -1,5 +1,5 @@
-const CACHE = 'chirags-toolbox-v8';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/lib-1.js', 'assets/lib-2.js', 'assets/lib-3.js', 'assets/lib-4.js', 'assets/lib-5.js', 'assets/lib-6.js', 'assets/lib-7.js', 'assets/lib-8.js', 'assets/lib-9.js'];
+const CACHE = 'chirags-toolbox-v9';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
