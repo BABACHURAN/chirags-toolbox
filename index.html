@@ -10,14 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Toolbox" />
 <meta name="description" content="Chirag's Toolbox — audit, PDF, scanning, image and tuition tools that process files locally on your device." />
-<link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#ffffff" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Chirag's Toolbox" />
+<link rel="icon" href="data:," />
 <title>Chirag's Toolbox</title>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -145,6 +138,10 @@ footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;co
 .setrow b{font-size:15.5px;display:block}
 .setrow p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
 .setrow .btn{flex:none}
+.offline-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.offline-actions .btn{flex:1 1 160px}
+.offline-progress{margin-top:12px}
+.offline-progress p{margin:6px 0 0;color:var(--ink2);font-size:13.5px}
 
 /* ============ bottom sheet ============ */
 .sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
@@ -387,6 +384,21 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
       <h2>Install</h2>
       <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app, and every tool runs on this device. If your browser offers an install prompt, this button uses it; otherwise it shows the steps. The fully installable, offline version is the published site from the deployment package.</p></div>
       <button class="btn primary" id="installBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Install</button></div>
+    </div>
+    <div class="panel">
+      <h2>Offline</h2>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened — the tool libraries load later, so unopened tools fail without internet. The offline pack fixes that: it saves the app shell and <b>all</b> tool libraries to this device in one go.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
+      <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
+      <div class="offline-progress hidden" id="offlineProgressWrap">
+        <progress id="offlineProgress" max="14" value="0"></progress>
+        <p id="offlineProgressText" aria-live="polite"></p>
+      </div>
+      <div class="status" id="offlineMsg" role="status" aria-live="polite"></div>
+      <div class="offline-actions">
+        <button class="btn primary" id="offlineDownloadBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Download offline pack</button>
+        <button class="btn danger" id="offlineClearBtn">Clear offline pack</button>
+      </div>
     </div>
     <div class="panel">
       <h2>Your lists</h2>
@@ -702,6 +714,7 @@ function renderSettings(){
   $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
   updateInstallBtn();
+  refreshOfflineStatus();
 }
 function confirmSheet(title,text,btnLabel,onYes){
   openSheet(title,"<p>"+esc(text)+"</p>",
@@ -727,6 +740,123 @@ $("#installBtn").addEventListener("click",async()=>{
     :"<p>In Chrome, tap the <b>⋮ menu</b>, then <b>Add to Home screen</b> or <b>Install app</b>. The toolbox gets its own icon and opens full-screen.</p><p>If the option isn't there, this copy can't be installed — it still works fully in the browser. The installable, offline version is the published site.</p>",
     '<button class="btn primary block" data-sheet-close>Got it</button>');
 });
+
+/* ============ offline pack: save shell + every tool library into the service-worker cache ============
+   The GitHub Pages deployment loads its tool libraries as assets/lib-1.js … lib-9.js and only
+   runtime-caches each one after its tool is first opened online — so a home-screen shortcut
+   (which never runs the full install) has nothing cached for unopened tools. This pack fetches
+   and stores all of them up front. The shortcut and the installed app share the same Cache
+   Storage on this device, and the service worker answers fetches with caches.match(), which
+   searches every cache — so files saved here are found whichever cache they landed in. */
+const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
+const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png"].concat(OFFLINE_LIBS);
+const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline-v1";
+const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
+function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
+function setOfflineMsg(text,kind){
+  const el=$("#offlineMsg"); if(!el)return;
+  if(!text){el.className="status";el.textContent="";return}
+  el.className="status show "+(kind||"info"); el.textContent=text;
+}
+async function offlineTargetCache(){
+  try{
+    const keys=await caches.keys();
+    const hit=keys.find(k=>k.indexOf("chirags-toolbox-")===0);
+    if(hit)return await caches.open(hit);
+  }catch(e){}
+  return await caches.open(OFFLINE_FALLBACK_CACHE);
+}
+async function countOfflineCached(){
+  let n=0;
+  for(const f of OFFLINE_FILES){
+    try{
+      if(await caches.match(f,{ignoreSearch:true})){n++;continue}
+      const abs=new URL(f,document.baseURI).href;
+      if(abs!==f&&await caches.match(abs,{ignoreSearch:true}))n++;
+    }catch(e){}
+  }
+  return n;
+}
+async function refreshOfflineStatus(){
+  const line=$("#offlineStatus"); if(!line)return;
+  if(!offlineSupported()){
+    line.textContent="Not available in this preview — it applies to the published site behind your shortcut.";
+    return;
+  }
+  try{
+    const n=await countOfflineCached(), total=OFFLINE_FILES.length;
+    if(n>=total)line.textContent="Offline pack complete — all "+total+" files saved. Every tool works offline.";
+    else if(n>0)line.textContent=n+" of "+total+" offline files saved on this device. Download the pack to save the rest.";
+    else line.textContent="Not downloaded yet — no offline files saved on this device.";
+  }catch(e){
+    line.textContent="Couldn't check the offline cache on this device.";
+  }
+}
+let offlineBusy=false;
+async function downloadOfflinePack(){
+  if(offlineBusy)return;
+  if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");refreshOfflineStatus();return}
+  offlineBusy=true;
+  const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn");
+  const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText");
+  const total=OFFLINE_FILES.length;
+  if(btn)btn.disabled=true; if(clearBtn)clearBtn.disabled=true;
+  setOfflineMsg("");
+  if(wrap)wrap.classList.remove("hidden");
+  if(bar){bar.max=total;bar.value=0}
+  if(txt)txt.textContent="Starting download…";
+  let cache=null, ok=0; const failed=[];
+  try{cache=await offlineTargetCache()}catch(e){cache=null}
+  if(!cache){
+    if(txt)txt.textContent="";
+    if(wrap)wrap.classList.add("hidden");
+    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was saved. Try again from the published site in Chrome.","err");
+    if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+    offlineBusy=false; return;
+  }
+  for(let i=0;i<OFFLINE_FILES.length;i++){
+    const f=OFFLINE_FILES[i];
+    try{
+      const res=await fetch(f,{credentials:"same-origin"});
+      if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
+      await cache.put(f,res);
+      ok++;
+    }catch(e){failed.push(f)}
+    if(bar)bar.value=i+1;
+    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files…";
+  }
+  if(txt)txt.textContent="Finished: "+ok+" of "+total+" files saved.";
+  if(!failed.length){
+    setOfflineMsg("Offline pack ready — all "+total+" files saved. Open your home-screen shortcut or the installed app without internet and every tool will work.","ok");
+  }else if(ok){
+    setOfflineMsg("Saved "+ok+" of "+total+" files. Couldn't save: "+failed.join(", ")+". Check your connection and tap Download again — already-saved files are kept.","err");
+  }else{
+    setOfflineMsg("Nothing could be saved — all "+total+" files failed. Check your connection and try again from the published site.","err");
+  }
+  if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+  offlineBusy=false;
+  refreshOfflineStatus();
+}
+async function clearOfflinePack(){
+  if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");return}
+  let removed=0;
+  try{
+    const keys=await caches.keys();
+    for(const k of keys){
+      const c=await caches.open(k);
+      for(const f of OFFLINE_LIBS){
+        try{if(await c.delete(f))removed++}catch(e){}
+        try{if(await c.delete(new URL(f,document.baseURI).href))removed++}catch(e){}
+      }
+    }
+  }catch(e){}
+  setOfflineMsg(removed
+    ?"Offline libraries cleared ("+removed+" file"+(removed===1?"":"s")+" removed). The app shell stays cached, so the toolbox still opens offline — download the pack again before using the tools offline."
+    :"No offline library files were cached, so nothing was cleared.","info");
+  refreshOfflineStatus();
+}
+$("#offlineDownloadBtn").addEventListener("click",downloadOfflinePack);
+$("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline pack",clearOfflinePack));
 
 /* universal drop zone */
 const dz=$("#dropZone"), dIn=$("#dropInput");
@@ -2931,11 +3061,6 @@ if(!window._calcKeyWired){
 
 /* ============ init ============ */
 renderHome("");
-</script>
-<script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
 </script>
 </body>
 </html>
