@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" id="themeColorMeta" content="#fafafa" />
+<meta name="theme-color" id="themeColorMeta" content="#ffffff" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -18,18 +18,18 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
 /* ============ design tokens: neutral monochrome + one subtle accent ============ */
 :root{
   color-scheme:light;
-  --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f5; --ink:#18181b; --ink2:#5f5f66;
-  --line:#d9d9de; --line-soft:#e7e7ea; --brand:#0e7a5f; --brand-deep:#0a5c48; --brand-ink:#ffffff; --brand-soft:#e6f3ef;
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f4f4f5; --ink:#18181b; --ink2:#5f5f66;
+  --line:#d9d9de; --line-soft:#e7e7ea; --brand:#18181b; --brand-deep:#000000; --brand-ink:#ffffff; --brand-soft:#f0f0f1;
   --amber:#b45309; --danger:#b3261e; --danger-soft:#fbeae8; --ok:#177245; --ok-soft:#e3f2e7;
   --warn-soft:#fdf3e0; --tea-bg:#efe9f7; --tea-ink:#5b21b6;
-  --radius:14px; --shadow:0 1px 2px rgba(24,24,27,.05);
+  --radius:16px; --shadow:0 1px 2px rgba(24,24,27,.05);
   --shadow-card:0 1px 2px rgba(24,24,27,.04);
   --nav-h:64px;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#101012; --surface:#1b1b1e; --surface2:#26262a; --ink:#f4f4f5; --ink2:#a1a1aa;
-  --line:#3a3a40; --line-soft:#2c2c31; --brand:#2fbd97; --brand-deep:#5fd3b3; --brand-ink:#0b1512; --brand-soft:#14332a;
+  --line:#3a3a40; --line-soft:#2c2c31; --brand:#f4f4f5; --brand-deep:#ffffff; --brand-ink:#101012; --brand-soft:#26262a;
   --amber:#e8a04c; --danger:#f0807c; --danger-soft:#3d2321; --ok:#5cc98a; --ok-soft:#1d3125;
   --warn-soft:#38301d; --tea-bg:#2e2542; --tea-ink:#c9b3f5;
   --shadow:0 1px 2px rgba(0,0,0,.4);
@@ -37,7 +37,7 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:inherit;line-height:1.25;margin:0;letter-spacing:-.01em}
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
 input[type="checkbox"],input[type="radio"]{width:20px;height:20px;accent-color:var(--brand)}
@@ -50,7 +50,7 @@ body.in-tool .wrap{padding-bottom:40px}
 .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line-soft)}
 .topbar-in{max-width:1060px;margin:0 auto;padding:6px 12px 6px 8px;display:flex;align-items:center;gap:8px;min-height:56px}
 .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;min-width:0}
-.brandmark .box{width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.brandmark .box{color:var(--ink);display:grid;place-items:center;flex:none}
 .brandmark .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .spacer{flex:1}
 .sidebar{display:none}
@@ -58,7 +58,7 @@ body.in-tool .wrap{padding-bottom:40px}
 body.in-tool .bottomnav{display:none}
 .navbtn{flex:1;appearance:none;border:0;background:transparent;color:var(--ink2);font-weight:600;font-size:11.5px;line-height:1.2;min-height:58px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .navbtn svg{flex:none}
-.navbtn[aria-current="page"]{color:var(--brand)}
+.navbtn[aria-current="page"]{color:var(--ink);font-weight:700}
 .navbtn:active{background:var(--surface2)}
 @media (min-width:900px){
   .bottomnav{display:none!important}
@@ -98,20 +98,25 @@ body.in-tool .bottomnav{display:none}
 
 /* ============ home / tools browsing ============ */
 .searchbar{margin:12px 0 10px;position:relative}
-.searchbar input[type="text"]{width:100%;padding:13px 16px 13px 46px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;box-shadow:var(--shadow-card)}
+.searchbar input[type="text"]{width:100%;padding:14px 52px 14px 46px;border:1px solid var(--line-soft);border-radius:16px;background:var(--surface);color:var(--ink);font-size:16px;box-shadow:var(--shadow-card)}
 .searchbar input[type="text"]:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
 .searchbar>svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
+.searchbar .sfilter{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.searchbar .sfilter:active{background:var(--surface2)}
 .catchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catchips::-webkit-scrollbar{display:none}
-.catchip{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px}
+.catchip{flex:0 0 auto;appearance:none;border:1px solid transparent;background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px}
 .catchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .viewhead{margin:18px 0 4px}
 .viewhead h2{font-size:21px;font-weight:700}
 .viewhead p{margin:3px 0 0;color:var(--ink2);font-size:14px}
-.dropzone{border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface);padding:16px;text-align:center;cursor:pointer}
-.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-soft)}
-.dropzone strong{font-size:16.5px;display:block;margin-bottom:3px}
+.dropzone{border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface);padding:24px 16px 20px;text-align:center;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--ink);background:var(--surface2)}
+.dropzone .dzic{color:var(--ink);display:grid;place-items:center;margin-bottom:10px}
+.dropzone strong{font-size:17px;display:block;margin-bottom:3px}
 .dropzone p{margin:0 auto;color:var(--ink2);font-size:14px;max-width:52ch}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ink:active{background:var(--surface2);color:var(--ink)}
 .suggest{margin-top:12px;display:none}
 .suggest.show{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -122,11 +127,13 @@ section.cat>h2 span{font-weight:500;font-size:13px;color:var(--ink2)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;position:relative;min-height:118px}
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow-card);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;position:relative;min-height:106px}
 .card:hover{border-color:var(--brand)}
-.card .ic{width:40px;height:40px;border-radius:10px;background:var(--surface2);color:var(--ink);display:grid;place-items:center;flex:none}
-.card h3{font-size:15px;font-weight:600;letter-spacing:-.01em;padding-right:30px}
-.card p{margin:0;color:var(--ink2);font-size:12.5px;line-height:1.4}
+.card .ic{width:24px;height:24px;color:var(--ink);display:grid;place-items:center;flex:none}
+.card h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em;padding-right:30px}
+.card p{margin:0;color:var(--ink2);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.viewall{margin-left:auto;appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 2px;min-height:36px}
+.viewall:active{color:var(--ink)}
 .card .star{position:absolute;top:5px;right:5px;width:38px;height:38px}
 .empty-note{color:var(--ink2);font-size:14.5px;padding:10px 2px}
 footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;color:var(--ink2);font-size:13.5px}
@@ -255,6 +262,8 @@ details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px
 .sthumb.selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:12px;padding:8px}
 .editbar .btn{flex:1 1 auto;padding:9px 8px;font-size:14px;min-height:42px}
+.rotbar{display:flex;gap:8px;margin-top:10px}
+.rotbar .btn{flex:1;min-height:44px}
 .edtabs{display:flex;gap:6px;margin-top:12px}
 .edtab{flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:10px;padding:9px 4px;font-weight:600;font-size:14px;cursor:pointer}
 .edtab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand)}
@@ -310,9 +319,9 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brandmark"><span class="box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="bname">Chirag's Toolbox</span></div>
+  <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname">Chirag's Toolbox</span></div>
   <nav class="sidenav" aria-label="Main">
-    <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Favourites</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
+    <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
   </nav>
   <div class="sidefoot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Files stay on this device — nothing is uploaded.</span></div>
 </aside>
@@ -320,7 +329,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 <header class="topbar">
   <div class="topbar-in">
     <button class="iconbtn hidden" id="backBtn" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="bname" id="brandText">Chirag's Toolbox</span></div>
+    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname" id="brandText">Toolbox</span></div>
     <div class="spacer"></div>
     <button class="iconbtn" data-theme-toggle aria-label="Switch light / dark theme"><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
   </div>
@@ -331,12 +340,17 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
   <div id="homeView">
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Search tools — try “merge”, “tags”, “receipt”…" aria-label="Search tools" />
+      <input type="text" id="searchInput" placeholder="Find a tool…" aria-label="Search tools" />
+      <button type="button" class="sfilter" id="homeFilterBtn" aria-label="Filter by category"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </div>
 
+    <div class="catchips" id="homeCatChips" role="group" aria-label="Filter by category"></div>
+
     <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Drop a file to see matching tools">
-      <strong>Drop any file here</strong>
-      <p>PDF, Excel, CSV or photo — matching tools are suggested instantly. Nothing is uploaded.</p>
+      <span class="dzic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M8.5 16.5 12 13l3.5 3.5"/><path d="M20.9 15.6A5 5 0 0 0 18 6.9h-1.5A7 7 0 1 0 4.6 17.3"/></svg></span>
+      <strong>Quick upload</strong>
+      <p>Select a file to get started</p>
+      <span class="btn ink" style="margin-top:14px">Choose file</span>
       <input type="file" id="dropInput" class="hidden" />
       <div class="suggest" id="suggestBox">
         <div style="font-size:14px;color:var(--ink2)" id="suggestLabel"></div>
@@ -365,7 +379,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 
   <!-- ============ FAVOURITES ============ -->
   <div id="favsView" class="hidden">
-    <div class="viewhead"><h2>Favourites</h2><p>Star any tool to pin it here.</p></div>
+    <div class="viewhead"><h2>Saved</h2><p>Star any tool to pin it here.</p></div>
     <div id="favsLists"></div>
   </div>
 
@@ -422,7 +436,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 </main>
 
 <nav class="bottomnav" aria-label="Main">
-  <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Favourites</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
+  <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
 </nav>
 
 <div class="sheetwrap hidden" id="sheetWrap">
@@ -459,23 +473,83 @@ async function libPdfLib(){await loadScript("assets/lib-3.js");if(!PDFDocument){
 async function libJsPDF(){await loadScript("assets/lib-4.js");await loadScript("assets/lib-5.js")}
 async function libPdfJs(){await loadScript("assets/lib-6.js");pdfjsLib.GlobalWorkerOptions.workerSrc="assets/lib-7.js"}
 async function libQR(){await loadScript("assets/lib-8.js")}
-let _qpdf=null;
+let _qpdf=null,_qpdfLoading=null,_qpdfLog=[],_qpdfCapture=false;
 async function libQpdf(){
   if(_qpdf)return _qpdf;
-  await loadScript("assets/lib-9.js");
-  _qpdf=await Module({locateFile:p=>"assets/"+p});
-  return _qpdf;
+  if(_qpdfLoading)return _qpdfLoading;
+  _qpdfLoading=(async()=>{
+    await loadScript("assets/lib-9.js");
+    if(typeof Module!=="function")throw new Error("The qpdf encryption engine script loaded but did not start (Module missing) — reload the page and try again.");
+    /* This qpdf build writes its messages straight to console.log /
+       console.error (bound when the factory starts) and ignores the
+       print/printErr options. So BEFORE starting the factory, wrap the
+       console: messages are always forwarded untouched, and while a qpdf
+       run is active they are also collected (message text only — never a
+       password) so a failure can be reported with its real reason, e.g.
+       "invalid password" instead of a generic failure. */
+    if(!libQpdf._hooked){
+      libQpdf._hooked=true;
+      const oe=console.error.bind(console),ol=console.log.bind(console);
+      console.error=function(){if(_qpdfCapture){_qpdfLog.push([...arguments].map(x=>String(x)).join(" "));if(_qpdfLog.length>60)_qpdfLog.shift()}return oe.apply(null,arguments)};
+      console.log=function(){if(_qpdfCapture){_qpdfLog.push([...arguments].map(x=>String(x)).join(" "));if(_qpdfLog.length>60)_qpdfLog.shift()}return ol.apply(null,arguments)};
+    }
+    /* The WASM binary is resolved relative to the qpdf script itself, using
+       the prefix Emscripten passes to locateFile — NOT a hard-coded
+       page-relative path. That keeps it working when the script is served
+       under a different name or folder (e.g. the published site's
+       assets/lib-9.js): qpdf.wasm always sits next to the script. */
+    try{
+      _qpdf=await Module({
+        locateFile:(path,prefix)=>{
+          if(/^(https?:)?\/\//.test(path)||path.indexOf("data:")===0||path.indexOf("blob:")===0||path.charAt(0)==="/")return path;
+          return (prefix||"assets/")+path;
+        }
+      });
+    }catch(e){
+      const m=String(e&&e.message||e);
+      if(/404|failed to fetch|networkerror|load failed/i.test(m))throw new Error("The qpdf encryption engine file (qpdf.wasm) could not be loaded from the site files ("+m+"). Check your connection, then reload the page and try again.");
+      throw new Error("The qpdf encryption engine failed to start: "+m);
+    }
+    return _qpdf;
+  })();
+  try{return await _qpdfLoading}catch(e){_qpdfLoading=null;throw e}
 }
 async function qpdfRun(args,inputBytes){
   const q=await libQpdf();
   q.FS.writeFile("/in.pdf",inputBytes);
-  let code=0; try{q.callMain(args)}catch(e){code=1}
+  _qpdfLog=[];_qpdfCapture=true;
+  let code=0,ret;
+  try{ret=q.callMain(args)}catch(e){code=(e&&typeof e.status==="number")?e.status:1}
+  _qpdfCapture=false;
+  if(typeof ret==="number")code=ret;
   let out=null; try{out=q.FS.readFile("/out.pdf")}catch(e){}
   try{q.FS.unlink("/in.pdf")}catch(e){} try{q.FS.unlink("/out.pdf")}catch(e){}
-  if(!out)throw new Error("qpdf could not process this file (code "+code+"). The password may be wrong, or the PDF may be damaged.");
+  if(!out||!out.length){
+    const rawLog=_qpdfLog.filter(t=>t&&t.trim()).join(" ");
+    if(/invalid password/i.test(rawLog))throw new Error("qpdf rejected this PDF: invalid password — the password entered does not match this file.");
+    const reason=rawLog.replace(/\s+/g," ").trim().slice(0,220);
+    throw new Error("qpdf could not process this file (exit code "+code+")"+(reason?": "+reason:". The PDF may be damaged or in a format qpdf cannot read."));
+  }
   return out;
 }
 function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=msg}
+/* Low-end device detection (2 GB RAM class phones): used to shrink preview
+   work and to warn early about very large files instead of freezing or
+   running out of memory mid-task. Falls back gracefully when the APIs are
+   unavailable (e.g. Safari exposes neither). */
+function lowEndDevice(){
+  try{
+    const mem=navigator.deviceMemory||0,cores=navigator.hardwareConcurrency||0;
+    return (mem>0&&mem<=2)||(cores>0&&cores<=4);
+  }catch(e){return false}
+}
+/* Tools register teardown callbacks (revoke object URLs, stop the camera,
+   terminate workers) so leaving a tool frees its memory immediately —
+   on a 2 GB phone a scanner session can otherwise hold several
+   full-resolution photos and processed canvases hostage. */
+let _toolCleanups=[];
+function onToolCleanup(fn){_toolCleanups.push(fn)}
+function runToolCleanups(){const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
 function fileMeta(f){return fmtBytes(f.size)}
 async function readBuf(f){return new Uint8Array(await f.arrayBuffer())}
 /* spreadsheet reading via SheetJS */
@@ -594,15 +668,25 @@ function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.sl
 function starBtn(id){const f=getFavs().includes(id);return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+(f?"Remove from favourites":"Add to favourites")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 function cardHTML(t){return '<div class="card" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+': '+esc(t.desc)+'"><span class="ic">'+icon(t.icon)+'</span><span><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p></span>'+starBtn(t.id)+'</div>'}
 
+function renderHomeChips(){
+  const chips=[{id:"all",name:"All tools"}].concat(CATS);
+  $("#homeCatChips").innerHTML=chips.map(c=>'<button class="catchip" data-hcat="'+c.id+'" aria-pressed="'+(homeCat===c.id?"true":"false")+'">'+esc(c.name)+'</button>').join("");
+  $$("#homeCatChips [data-hcat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.hcat;renderHome($("#searchInput").value)}));
+}
 function renderHome(filter){
+  renderHomeChips();
   const q=(filter||"").trim().toLowerCase();
   const box=$("#homeLists"); let html="";
-  const match=t=>!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q);
-  if(!q){
-    const favs=getFavs().map(id=>TOOLMAP[id]).filter(Boolean);
-    if(favs.length)html+='<section class="cat"><h2>Favourites</h2><div class="grid">'+favs.map(cardHTML).join("")+'</div></section>';
-    const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean);
-    if(rec.length)html+='<section class="cat"><h2>Recent tools</h2><div class="grid">'+rec.map(cardHTML).join("")+'</div></section>';
+  const match=t=>(homeCat==="all"||t.cat===homeCat)&&(!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
+  if(!q&&homeCat==="all"){
+    /* Popular: the user's own favourites and recents first, then the most
+       generally useful tools — always existing tools, never placeholders. */
+    const seen=new Set(),pop=[];
+    getFavs().concat(getRecent(),["scanner","img-tools","merge","compress","qr","scicalc"]).forEach(id=>{
+      if(TOOLMAP[id]&&!seen.has(id)){seen.add(id);pop.push(TOOLMAP[id])}
+    });
+    const top=pop.slice(0,6);
+    if(top.length)html+='<section class="cat"><h2>Popular tools <button type="button" class="viewall" data-viewall>View all</button></h2><div class="grid">'+top.map(cardHTML).join("")+'</div></section>';
   }
   CATS.forEach(c=>{
     const ts=TOOLS.filter(t=>t.cat===c.id&&match(t));
@@ -610,20 +694,28 @@ function renderHome(filter){
   });
   if(!html)html='<p class="empty-note">No tools match “'+esc(filter)+'”. Try a shorter word.</p>';
   box.innerHTML=html;
+  const va=box.querySelector("[data-viewall]");if(va)va.addEventListener("click",()=>showView("tools"));
 }
+$("#homeFilterBtn").addEventListener("click",()=>{
+  const chips=[{id:"all",name:"All tools"}].concat(CATS);
+  openSheet("Filter by category","<p>Show tools from one category on the home screen.</p>",
+    '<div class="chips">'+chips.map(c=>'<button class="chip" data-sheet-cat="'+c.id+'">'+esc(c.name)+'</button>').join("")+"</div>");
+  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;closeSheet();renderHome($("#searchInput").value)}));
+});
 
 /* navigation: tab views (home / tools / favourites / settings) + full-screen tool pages */
-let currentTool=null, handoff={}, currentView="home", toolsCat="all";
+let currentTool=null, handoff={}, currentView="home", toolsCat="all", homeCat="all";
 const VIEWS=["homeView","toolsView","favsView","settingsView","toolView"];
 function setNavActive(){
   $$("[data-nav]").forEach(b=>b.setAttribute("aria-current",(!currentTool&&b.dataset.nav===currentView)?"page":"false"));
 }
 function showView(name){
+  runToolCleanups();
   currentTool=null; currentView=name;
   document.body.classList.remove("in-tool");
   VIEWS.forEach(v=>$("#"+v).classList.toggle("hidden",v!==name+"View"));
   $("#backBtn").classList.add("hidden");
-  $("#brandText").textContent="Chirag's Toolbox";
+  $("#brandText").textContent="Toolbox";
   $("#toolBody").innerHTML="";
   if(name==="home")renderHome($("#searchInput").value);
   if(name==="tools")renderTools();
@@ -650,6 +742,7 @@ function renderFavs(){
 }
 async function openTool(id,file){
   const t=TOOLMAP[id]; if(!t)return;
+  runToolCleanups();
   if(file)handoff[id]=file;
   currentTool=id; pushRecent(id);
   document.body.classList.add("in-tool"); /* bottom nav hides: camera, crop and Create PDF controls stay reachable */
@@ -690,7 +783,7 @@ function applyTheme(t){
   const dark=t==="dark";
   $$("[data-theme-icon]").forEach(el=>el.classList.toggle("hidden",el.dataset.themeIcon===(dark?"moon":"sun")));
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===t?"true":"false"));
-  const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#101012":"#fafafa");
+  const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#101012":"#ffffff");
 }
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
@@ -749,7 +842,7 @@ $("#installBtn").addEventListener("click",async()=>{
    Storage on this device, and the service worker answers fetches with caches.match(), which
    searches every cache — so files saved here are found whichever cache they landed in. */
 const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
-const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png"].concat(OFFLINE_LIBS);
+const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm"].concat(OFFLINE_LIBS);
 const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline-v1";
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
 function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
@@ -1514,11 +1607,16 @@ RENDER["protect"]=function(root){
     const pw=root.querySelector("[data-pw]").value,pw2=root.querySelector("[data-pw2]").value;
     if(!pw){statusBox(s,"err","Enter a password.");return}
     if(pw!==pw2){statusBox(s,"err","The two passwords do not match.");return}
+    const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
     try{statusBox(s,"info","Encrypting on this device…");
       const out=await qpdfRun(["--encrypt",pw,pw,"256","--","/in.pdf","/out.pdf"],buf);
+      /* Never claim success on an unencrypted file: the output must carry
+         an /Encrypt dictionary before it is offered as a download. */
+      if(!new TextDecoder("latin1").decode(out).includes("/Encrypt"))throw new Error("qpdf finished but the output is not encrypted, so no file was saved. Try again, or re-save the PDF with another tool first.");
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
-      statusBox(s,"ok","Protected PDF ready ("+fmtBytes(out.length)+"). Test it opens with your password before sharing.");
+      statusBox(s,"ok","Protected PDF ready ("+fmtBytes(out.length)+") — verified encrypted (256-bit AES). Test it opens with your password before sharing.");
     }catch(e){statusBox(s,"err","Encryption failed: "+esc(e.message||e))}
+    goBtn.disabled=false;
   });
   const hf=takeHandoff("protect");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -1534,20 +1632,23 @@ RENDER["unlock"]=function(root){
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
+    const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
     try{
       const doc=await PDFDocument.load(buf); // throws if user-password protected
       const bytes=await doc.save();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Unlocked copy saved — print / copy / edit restrictions removed ("+fmtBytes(bytes.length)+").");
+      goBtn.disabled=false;
       return;
     }catch(e){/* encrypted: fall through to qpdf with password */}
     const pw=root.querySelector("[data-pw]").value;
-    if(!pw){root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");return}
+    if(!pw){root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}
     try{statusBox(s,"info","Unlocking on this device…");
       const out=await qpdfRun(["--password="+pw,"--decrypt","/in.pdf","/out.pdf"],buf);
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Unlocked copy saved ("+fmtBytes(out.length)+").");
-    }catch(e){statusBox(s,"err","Unlock failed — the password may be incorrect, or the PDF is damaged.")}
+    }catch(e){statusBox(s,"err","Unlock failed: "+esc(e.message||e))}
+    goBtn.disabled=false;
   });
   const hf=takeHandoff("unlock");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -1822,6 +1923,7 @@ function scanEditor(root,withCamera){
     +'<div class="previewbox"><div class="pvlabel" data-pvlabel>Preview</div><div class="cropstage" data-cropstage><canvas data-preview width="600" height="400"></canvas><svg class="quadsvg hidden" data-quadsvg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-quadshade fill-rule="evenodd" fill="rgba(18,16,10,.45)" d=""/><polygon data-quadpoly points="" fill="rgba(12,107,88,.10)" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="croplayer hidden" data-cornerlayer></div><div class="croplayer hidden" data-croplayer><div class="croprect" data-croprect></div></div></div></div>'
     +'<div class="editbar hidden" data-editbar></div>'
     +'<div class="pagerow"><button type="button" class="pagenav" data-prevpage aria-label="Previous page">‹</button><div class="strip" data-strip aria-label="Pages"></div><button type="button" class="pagenav" data-nextpage aria-label="Next page">›</button></div>'
+    +'<div class="rotbar" data-rotbar><button type="button" class="btn" data-rotl aria-label="Rotate selected page 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected page 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
     +'<div class="edtabs" role="tablist" aria-label="Editing tools"><button type="button" class="edtab" data-tab="filters" role="tab" aria-selected="true">Filters</button><button type="button" class="edtab" data-tab="adjust" role="tab" aria-selected="false">Adjust</button><button type="button" class="edtab" data-tab="crop" role="tab" aria-selected="false">Crop</button><button type="button" class="edtab" data-tab="pages" role="tab" aria-selected="false">Pages</button><button type="button" class="edtab" data-tab="output" role="tab" aria-selected="false">Output</button></div>'
     +'<div class="status" data-applystatus></div>'
     +'<div class="edpanel" data-panel="filters"><h3>Filter — tap a look for the selected page</h3>'
@@ -1858,8 +1960,8 @@ function scanEditor(root,withCamera){
   const defaultSettings=()=>({filter:"original",bright:0,contrast:0,sat:0,sharp:0});
   function settingsOf(p){return{filter:p.filter,bright:p.bright,contrast:p.contrast,sat:p.sat,sharp:p.sharp}}
   function copySettings(from,to){to.filter=from.filter;to.bright=from.bright;to.contrast=from.contrast;to.sat=from.sat;to.sharp=from.sharp}
-  function addImage(img){
-    const pg={img,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
+  function addImage(img,url){
+    const pg={img,url:url||null,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
     pg.srcW=img.naturalWidth;pg.srcH=img.naturalHeight;
     if(root.querySelector("[data-applyall-toggle]").checked&&pages.length)copySettings(settingsOf(pages[sel]),pg);
     const det=detectCorners(pg.img,0);if(det)pg.corners=det;
@@ -1867,7 +1969,7 @@ function scanEditor(root,withCamera){
     const longest=Math.max(pg.srcW||0,pg.srcH||0);
     if(longest&&longest<2000)camStatus("info","Heads-up: this photo is <b>"+pg.srcW+"×"+pg.srcH+"</b> — for sharper scans use the camera or a higher-resolution photo. The PDF will still be created at this full resolution.");
   }
-  function loadFiles(files){[...files].forEach(f=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>addImage(img);img.src=url})}
+  function loadFiles(files){[...files].forEach(f=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>addImage(img,url);img.src=url})}
   fileInp.addEventListener("change",()=>{loadFiles(fileInp.files);fileInp.value=""});
   const addBtn=root.querySelector("[data-addphotos]");if(addBtn)addBtn.addEventListener("click",()=>fileInp.click());
   const pickEl=root.querySelector("[data-addphotos-pick]");if(pickEl)pickEl.addEventListener("click",()=>fileInp.click());
@@ -1915,7 +2017,7 @@ function scanEditor(root,withCamera){
       }
       if(!blob){camStatus("err","Capture failed — please try again.");return}
       const url=URL.createObjectURL(blob);
-      const img=new Image();img.onload=()=>{addImage(img);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>camStatus("err","That capture could not be read — please try again.");img.src=url;
+      const img=new Image();img.onload=()=>{addImage(img,url);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>camStatus("err","That capture could not be read — please try again.");img.src=url;
     });
   }
   /* ---- performance: per-page processing caches ----
@@ -1924,7 +2026,7 @@ function scanEditor(root,withCamera){
      A page's processed preview/thumbnail is cached under a key built from
      everything that affects its pixels (rotation, filter, sliders, crop,
      corners), so unchanged pages are never re-processed. */
-  const PREVIEW_MAX=900, THUMB_MAX=168;
+  const PREVIEW_MAX=lowEndDevice()?640:900, THUMB_MAX=168;
   function pageKey(p){return [p.rot,p.filter,p.bright,p.contrast,p.sat,p.sharp,p.crop.t,p.crop.b,p.crop.l,p.crop.r,p.corners?JSON.stringify(p.corners):""].join("|")}
   /* Downscaled base bitmaps are cached per page+rotation+size, so slider drags
      never re-decode/re-scale the source photo. Only preview-sized bases
@@ -2038,14 +2140,40 @@ function scanEditor(root,withCamera){
     listOrder=pages.slice();
     list.querySelectorAll("[data-prow]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("button"))return;sel=+r.dataset.prow;renderPages();syncEditor()}));
     list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
-    list.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{const p=pages[+b.dataset.rot];p.rot=(p.rot+90)%360;p.corners=null;const det=detectCorners(p.img,p.rot);if(det)p.corners=det;statusBox(s,"info","Page "+(+b.dataset.rot+1)+" rotated — corners "+(det?"re-detected automatically.":"reset to full page."));refreshThumb(+b.dataset.rot);renderPages();if(+b.dataset.rot===sel)syncEditor()}));
+    list.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>rotatePage(+b.dataset.rot,1)));
     list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{pages.splice(+b.dataset.del,1);sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
+  }
+  /* Rotate page i by one quarter turn (dir +1 = right/clockwise, -1 = left).
+     Crop margins are fractions of the rotated frame, so they are remapped to
+     keep the same region cropped; corners are reset and re-detected, matching
+     the long-standing Pages-tab rotate behaviour. Preview, thumbnail, filter
+     chips and the exported PDF all key off p.rot, so they follow at once. */
+  function rotatePage(i,dir){
+    const p=pages[i];if(!p)return;
+    p.rot=((p.rot+dir*90)%360+360)%360;
+    const c=p.crop;
+    p.crop=dir>0?{t:c.l,b:c.r,l:c.b,r:c.t}:{t:c.r,b:c.l,l:c.t,r:c.b};
+    p.corners=null;
+    const det=detectCorners(p.img,p.rot);if(det)p.corners=det;
+    refreshThumb(i);renderPages();
+    if(i===sel)syncEditor();
+    statusBox(root.querySelector("[data-applystatus]"),"info","Page "+(i+1)+" rotated "+(dir>0?"right":"left")+" — now at "+p.rot+"°. Corners "+(det?"re-detected automatically.":"reset to full page."));
   }
   /* ---- worker-accelerated preview path (with main-thread fallback) ----
      Every preview request gets a sequence number; a worker result whose
      sequence is no longer current is discarded, so rapid slider/filter
      changes can never be overwritten by a stale, slower job. */
-  let wk=null,wkState="idle",wkSeq=0,wkMsgId=0,wkTimer=null;const wkPending={};
+  let wk=null,wkState="idle",wkSeq=0,wkMsgId=0,wkTimer=null,wkIdleTimer=null;const wkPending={};
+  /* The preview worker exists only while it is useful: after 25 s without a
+     preview request it is terminated and its memory returned; the next
+     request transparently starts a fresh one. */
+  function wkArmIdle(){
+    if(wkIdleTimer)clearTimeout(wkIdleTimer);
+    wkIdleTimer=setTimeout(()=>{
+      wkIdleTimer=null;
+      if(wk&&wkState==="on"&&!Object.keys(wkPending).length){try{wk.terminate()}catch(e){}wk=null;wkState="idle";root.dataset.worker="idle"}
+    },25000);
+  }
   function wkKill(){
     try{wk&&wk.terminate()}catch(e){}
     wk=null;wkState="dead";root.dataset.worker="off";
@@ -2095,6 +2223,7 @@ function scanEditor(root,withCamera){
     pv.getContext("2d").drawImage(cv,0,0);
   }
   async function requestWorkerPreview(p,plain){
+    wkArmIdle();
     const seq=++wkSeq;
     const ck=PREVIEW_MAX+(plain?":e":":n"),key=pageKey(p)+(plain?":edit":"");
     try{
@@ -2368,8 +2497,18 @@ function scanEditor(root,withCamera){
   root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
   root.querySelector("[data-prevpage]").addEventListener("click",()=>{if(sel>0){sel--;renderPages();syncEditor()}});
   root.querySelector("[data-nextpage]").addEventListener("click",()=>{if(sel<pages.length-1){sel++;renderPages();syncEditor()}});
+  root.querySelector("[data-rotl]").addEventListener("click",()=>rotatePage(sel,-1));
+  root.querySelector("[data-rotr]").addEventListener("click",()=>rotatePage(sel,1));
   buildHandles();
   renderPages();
+  /* Leaving the tool: stop the camera, kill the preview worker and release
+     every page's object URL so the photos' memory is freed at once. */
+  onToolCleanup(()=>{
+    if(stream){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
+    if(wkIdleTimer){clearTimeout(wkIdleTimer);wkIdleTimer=null}
+    wkKill();
+    pages.forEach(p=>{if(p.url)URL.revokeObjectURL(p.url)});
+  });
   return{loadFiles};
 }
 RENDER["scanner"]=function(root){const ed=scanEditor(root,true);const hf=takeHandoff("scanner");if(hf)ed.loadFiles([hf])};
@@ -2391,6 +2530,7 @@ RENDER["img-tools"]=function(root){
     +'<div class="filelist" data-list></div>'
     +'<div data-editor class="hidden">'
     +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect></div></div></div>'
+    +'<div class="rotbar"><button type="button" class="btn" data-rotl aria-label="Rotate selected image 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected image 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
     +'<div class="row" style="margin-top:10px"><div><label class="f">Crop aspect</label><select data-aspect><option value="free">Free</option><option value="orig">Original</option><option value="1:1">1 : 1</option><option value="3.5:4.5">3.5 : 4.5</option><option value="4.5:2">4.5 : 2</option><option value="2:2">2 : 2</option><option value="140:60">140 : 60</option></select></div><div><label class="f">&nbsp;</label><button class="btn block" data-resetcrop>Reset crop</button></div></div>'
     +'<p class="kbd-note">Drag inside the box to move it; drag the round handles to resize. The crop is applied before resizing.</p>'
     +'<h3 style="margin-top:18px">Presets for forms &amp; ID photos</h3><div class="presetrow" data-presets></div>'
@@ -2409,7 +2549,7 @@ RENDER["img-tools"]=function(root){
     +'</div>'
     +'<div class="status" data-status></div><div data-results></div></div>';
   const s=root.querySelector("[data-status]");
-  const entries=[];let sel=0;
+  const entries=[];let sel=0;const resultUrls=[];
   const pick=root.querySelector("[data-mpick]"),inp=root.querySelector("[data-minput]");
   const listEl=root.querySelector("[data-list]"),editorEl=root.querySelector("[data-editor]");
   const stage=root.querySelector("[data-stage]"),pvimg=root.querySelector("[data-pvimg]"),layer=root.querySelector("[data-rzlayer]"),rectEl=root.querySelector("[data-rzrect]");
@@ -2428,7 +2568,7 @@ RENDER["img-tools"]=function(root){
   function syncHeightFromWidth(){if(!outPx.w)return;outPx.h=Math.min(8000,Math.max(1,Math.round(outPx.w/cropAspectPx())));hInp.value=fromPx(outPx.h,unitSel.value)}
   function updateInfo(){
     const e=entries[sel];
-    if(e&&e.img)origInfo.textContent="Original: "+e.w+" × "+e.h+" px · "+fmtBytes(e.file.size)+" · crop region "+Math.max(1,Math.round(e.crop.w*e.w))+" × "+Math.max(1,Math.round(e.crop.h*e.h))+" px";
+    if(e&&e.img)origInfo.textContent="Original: "+e.w+" × "+e.h+" px · "+fmtBytes(e.file.size)+(e.rot?" · rotated "+e.rot+"°":"")+" · crop region "+Math.max(1,Math.round(e.crop.w*e.w))+" × "+Math.max(1,Math.round(e.crop.h*e.h))+" px";
     else origInfo.textContent="";
     if(exactChk.checked){
       sizeInfo.innerHTML=(outPx.w>0&&outPx.h>0)?"Output size: <b>"+outPx.w+" × "+outPx.h+" px</b> · "+dpiVal()+" DPI":"<span style=\"color:var(--danger);font-weight:600\">Enter a valid width and height (1–8000 px each).</span>";
@@ -2558,6 +2698,7 @@ RENDER["img-tools"]=function(root){
     listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
     listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm]"))return;select(+r.dataset.row)}));
     listEl.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{
+      const rmE=entries[+b.dataset.rm];if(rmE&&rmE.pvurl)URL.revokeObjectURL(rmE.pvurl);
       entries.splice(+b.dataset.rm,1);
       if(sel>=entries.length)sel=Math.max(0,entries.length-1);
       if(!entries.length){editorEl.classList.add("hidden");renderList();return}
@@ -2567,15 +2708,39 @@ RENDER["img-tools"]=function(root){
   function select(i){
     sel=i;const e=entries[i];if(!e)return;
     editorEl.classList.remove("hidden");
-    pvimg.src=e.url;
+    pvimg.src=e.pvurl||e.url;
     renderList();updateRzOverlay();updateInfo();
   }
+  /* Rotate the selected image one quarter turn (dir +1 = right/clockwise).
+     The rotated pixels become the working image, so the preview, the crop
+     box, the size readout, presets and the processed output all follow.
+     Width/height swap, the crop rectangle is remapped to the same region,
+     and a set exact output size swaps with it. Other batch entries are
+     untouched. */
+  function rotateSelected(dir){
+    const e=entries[sel];if(!e||!e.img)return;
+    const src=e.img,sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;
+    if(!sw||!sh)return;
+    const cv=document.createElement("canvas");cv.width=sh;cv.height=sw;
+    const cx2=cv.getContext("2d");cx2.translate(sh/2,sw/2);cx2.rotate(dir*Math.PI/2);cx2.drawImage(src,-sw/2,-sh/2);
+    const c=e.crop;
+    e.crop=dir>0?{x:1-(c.y+c.h),y:c.x,w:c.h,h:c.w}:{x:c.y,y:1-(c.x+c.w),w:c.h,h:c.w};
+    e.img=cv;const tw=e.w;e.w=e.h;e.h=tw;
+    e.rot=((e.rot||0)+dir*90+360)%360;
+    if(e.pvurl)URL.revokeObjectURL(e.pvurl);e.pvurl=null;
+    cv.toBlob(b=>{if(b){e.pvurl=URL.createObjectURL(b);if(entries[sel]===e)pvimg.src=e.pvurl}},e.file.type==="image/png"?"image/png":"image/jpeg",0.92);
+    if(exactChk.checked&&outPx.w>0&&outPx.h>0){const t2=outPx.w;outPx.w=outPx.h;outPx.h=t2;refreshSizeInputs()}
+    renderList();updateRzOverlay();updateInfo();
+  }
+  root.querySelector("[data-rotl]").addEventListener("click",()=>rotateSelected(-1));
+  root.querySelector("[data-rotr]").addEventListener("click",()=>rotateSelected(1));
   function addFiles(files){
     [...files].forEach(f=>{
-      const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,crop:{x:0,y:0,w:1,h:1}};
+      const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
       entries.push(e);
       const img=new Image();
-      img.onload=()=>{e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;if(entries[sel]===e){updateRzOverlay();updateInfo()}renderList()};
+      img.onload=()=>{e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;if(entries[sel]===e){updateRzOverlay();updateInfo()}renderList();
+        if(lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");};
       img.src=e.url;
     });
     if(entries.length)select(entries.length-[...files].length);
@@ -2607,12 +2772,13 @@ RENDER["img-tools"]=function(root){
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!entries.length){statusBox(s,"err","Add at least one image.");return}
     if(exactChk.checked&&!(outPx.w>0&&outPx.h>0)){statusBox(s,"err","Enter a valid output width and height first (or untick exact size).");return}
+    const goBtn=root.querySelector("[data-go]");goBtn.disabled=true; /* one memory-heavy job at a time, with a clear busy state */
     const res=root.querySelector("[data-results]");res.innerHTML="";statusBox(s,"info","Processing…");
     try{
       const zip=new MiniZip();let html='<div class="thumbs">';let unmetCount=0;
       for(const e of entries){
         if(!e.img)continue;
-        const r=await processOne(e);zip.file(r.name,r.blob);const u=URL.createObjectURL(r.blob);
+        const r=await processOne(e);zip.file(r.name,r.blob);const u=URL.createObjectURL(r.blob);resultUrls.push(u);
         if(r.unmet)unmetCount++;
         html+='<div class="thumb"><img src="'+u+'" alt=""><div class="tbar"><span class="n">'+esc(r.name)+'<br>'+r.ow+' × '+r.oh+' px · '+fmtBytes(r.blob.size)+(r.unmet?'<br><span style="color:var(--danger);font-weight:700">Could not fit under '+r.targetKB+' KB — smallest possible at this size &amp; dimensions.</span>':"")+'</span><a class="btn small" href="'+u+'" download="'+esc(r.name)+'">Save</a></div></div>';
       }
@@ -2620,7 +2786,10 @@ RENDER["img-tools"]=function(root){
       res.innerHTML=html;const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>download(await zip.generateAsync(),smartName("Images","zip")));
       statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warning on those results; the dimensions are exact, only the file size is over.":""));
     }catch(e){statusBox(s,"err","Processing failed: "+esc(e.message||e))}
+    goBtn.disabled=false;
   });
+  /* Leaving the tool releases every source/preview/result object URL. */
+  onToolCleanup(()=>{entries.forEach(e=>{if(e.pvurl)URL.revokeObjectURL(e.pvurl);if(e.url)URL.revokeObjectURL(e.url)});resultUrls.forEach(u=>URL.revokeObjectURL(u))});
   const hf=takeHandoff("img-tools");if(hf)addFiles([hf]);
 };
 
