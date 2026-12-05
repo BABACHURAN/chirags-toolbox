@@ -89,7 +89,7 @@ RENDER["pdf-organizer"]=function(root){
     for(let i=0;i<count;i++)pages.push({src:srcIdx,idx:i,rot:0,blank:false,uid:++uidSeq});
     return count;
   }
-  const setF=async f=>{try{sources=[];pages=[];selected.clear();hist=[];histPos=-1;pdocs={};const n=await addSource(f,true);g("opts").classList.remove("hidden");snapshot();render();statusBox(s,"ok","Loaded "+esc(f.name)+" — "+n+" pages.")}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.")}};
+  const setF=async f=>{try{sources=[];pages=[];selected.clear();hist=[];histPos=-1;pdocs={};const n=await addSource(f,true);g("opts").classList.remove("hidden");snapshot();render();statusBox(s,"ok","Loaded "+esc(f.name)+" — "+n+" pages.")}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   g("insert").addEventListener("change",async()=>{const f=g("insert").files[0];g("insert").value="";if(!f)return;try{const n=await addSource(f,false);lastBytes=null;snapshot();render();statusBox(s,"ok","Inserted "+n+" page(s) from "+esc(f.name)+" at the end — drag them where you want them.")}catch(e){statusBox(s,"err","Could not read that PDF.")}});
   async function buildPdf(prog){

@@ -226,7 +226,7 @@ RENDER["frontpage"]=function(root){
   g("loadprofile").addEventListener("click",()=>{
     if(!optinOn()){statusBox(s,"err","Tick “Save profiles on this device” first.");return}
     const name=g("profilesel").value;const p=readProfiles()[name];if(!p){statusBox(s,"err","Choose a saved profile first.");return}
-    Object.assign(state.fields,p.fields||{});state.hidden=p.hidden||{};state.custom=p.custom||[];state.doctype=p.doctype||"Assignment";state.customTitle=p.customTitle||"";state.template=p.template||"classic";state.font=p.font||"times";state.align=p.align||"center";state.baseSize=p.baseSize||13;state.accent=p.accent||"#18181b";state.borderStyle=p.borderStyle||"double";state.borderW=p.borderW||2;state.marginMm=p.marginMm||20;state.spacing=p.spacing||1;state.logoSize=p.logoSize||22;state.logoPos=p.logoPos||"top-center";
+    Object.assign(state.fields,p.fields||{});state.hidden=p.hidden||{};state.custom=p.custom||[];state.doctype=p.doctype||"Assignment";state.customTitle=p.customTitle||"";state.template=p.template||"classic";state.font=p.font||"times";state.align=p.align||"center";state.baseSize=p.baseSize||13;state.accent=/^#[0-9a-fA-F]{6}$/.test(p.accent||"")?p.accent:"#18181b" /* saved profiles are user data: only a plain hex colour may reach the preview's style attributes */;state.borderStyle=p.borderStyle||"double";state.borderW=p.borderW||2;state.marginMm=p.marginMm||20;state.spacing=p.spacing||1;state.logoSize=p.logoSize||22;state.logoPos=p.logoPos||"top-center";
     if(p.logo){state.logo=p.logo;const img=new Image();img.onload=()=>{logoImg=img;renderPreview()};img.src=p.logo}else{state.logo=null;logoImg=null}
     syncControls();renderPreview();statusBox(s,"ok","Profile “"+esc(name)+"” loaded.");
   });

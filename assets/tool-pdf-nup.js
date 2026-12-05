@@ -59,7 +59,7 @@ RENDER["pdf-nup"]=function(root){
     const sheets=total?Math.ceil(total/gr.n):0;
     g("pvlabel").textContent="Layout preview — sheet 1 of "+(sheets||"—")+" · "+gr.cols+" × "+gr.rows+" on "+Math.round(sh.w)+" × "+Math.round(sh.h)+" pt"+(total?" · "+total+" source pages":"");
   }
-  const setF=async f=>{try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Pages are embedded as vectors, so text stays selectable.");drawPreview()}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.")}};
+  const setF=async f=>{try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Pages are embedded as vectors, so text stays selectable.");drawPreview()}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   g("paper").addEventListener("change",()=>{g("customwrap").classList.toggle("hidden",g("paper").value!=="custom");drawPreview()});
   ["layout","orient","order","margin","hgap","vgap","cw","ch"].forEach(k=>{const el=g(k);if(el)el.addEventListener("input",drawPreview);if(el)el.addEventListener("change",drawPreview)});

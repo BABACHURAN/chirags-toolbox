@@ -87,7 +87,7 @@ RENDER["pdf-sign"]=function(root){
   /* ---- tabs ---- */
   root.querySelectorAll("[data-stab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.stab;root.querySelectorAll("[data-stab]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));root.querySelectorAll("[data-pane]").forEach(p=>p.classList.toggle("hidden",p.dataset.pane!==tab))}));
   /* ---- file + stage ---- */
-  const setF=async f=>{try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");g("page").max=total;statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Create a signature, then place it.");renderSaved();drawStage()}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.")}};
+  const setF=async f=>{try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");g("page").max=total;statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Create a signature, then place it.");renderSaved();drawStage()}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   async function getDoc(){if(!pdoc){await libPdfJs();pdoc=await pdfjsLib.getDocument({data:buf.slice()}).promise}return pdoc}
   let stageScale=1,stagePageWH=[0,0];

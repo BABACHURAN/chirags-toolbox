@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -525,6 +526,20 @@ footer{font-size:12.5px;margin-top:28px}
       <p style="margin:6px 0 0;color:var(--ink2);font-size:13.5px">The first screen loads no tool libraries: PDF, Excel and QR engines — and the calculator, QR and receipt tool modules — are fetched only when a tool is opened, and heavy work runs one job at a time.</p>
     </div>
     <div class="panel">
+      <h2>Licenses &amp; dependencies</h2>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for v1.1.1 (Stage 2 security audit); versions are read from the bundled files themselves.</p>
+      <div class="setrow"><div class="grow"><b>ExcelJS</b><p>Build 19 Oct 2023 (no semver embedded in the bundle) · MIT · Writes .xlsx exports (TAG_BAG, cleaned sheets).</p></div></div>
+      <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.18.5 (codepage table 1.15.0) · Apache-2.0 · Reads .xlsx / .xls / .csv spreadsheets.</p></div></div>
+      <div class="setrow"><div class="grow"><b>pdf-lib</b><p>Version not embedded in the minified bundle · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
+      <div class="setrow"><div class="grow"><b>jsPDF</b><p>2.5.1 (built 28 Jan 2022) · MIT · Builds simple generated PDFs (receipts, Excel-to-PDF, front pages fallback). Older release — kept because it is stable here; its known issues are in optional plugins this app does not use.</p></div></div>
+      <div class="setrow"><div class="grow"><b>jsPDF-AutoTable</b><p>3.8.2 · MIT · Table layout plugin for jsPDF (companion to jsPDF, not a duplicate).</p></div></div>
+      <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>3.11.174 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates.</p></div></div>
+      <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>Kazuhiko Arase, version not numbered in source · MIT · QR code generation.</p></div></div>
+      <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES.</p></div></div>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why two PDF engines?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot, so none is a removable duplicate. jsPDF is kept for the simple generated documents it already produces reliably.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere.</p>
+    </div>
+    <div class="panel">
       <h2>Help &amp; limits</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> reproduces values and basic layout — charts, images and macros in a workbook cannot be carried over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can reduce text sharpness. <b>Password protection</b> uses standard 256-bit AES via the qpdf engine, running locally on this device; an open password is never guessed or brute-forced. Each tool page also notes its own limits where they apply.</p>
     </div>
@@ -870,10 +885,41 @@ function onToolCleanup(fn){_toolCleanups.push(fn)}
 function runToolCleanups(){_opSeq++;terminateWorkers();if(window._calcPress)window._calcPress=null;const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
 function fileMeta(f){return fmtBytes(f.size)}
 async function readBuf(f){return new Uint8Array(await f.arrayBuffer())}
+/* ---- file-type validation by magic bytes (Stage 2 security) ----
+   Extensions and MIME types are user-controlled, so tools that parse a
+   file check its leading signature bytes before handing it to a parser.
+   Policy: block ONLY on a positive mismatch (the signature proves the
+   file is a different kind than the tool expects) or a missing required
+   signature for PDF; ambiguous files fall through to the parser, whose
+   own error is reported — files that work today keep working. Uploaded
+   documents are only ever parsed as data: embedded scripts, macros and
+   PDF JavaScript are never executed by any tool. */
+function sniffKind(b){
+  if(!b||b.length<4)return null;
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)return "pdf"; /* %PDF */
+  if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return "png";
+  if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return "jpeg";
+  if(b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b.length>11&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50)return "webp";
+  if(b[0]===0x50&&b[1]===0x4B&&(b[2]===0x03||b[2]===0x05||b[2]===0x07))return "zip"; /* xlsx/docx/zip */
+  if(b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0)return "ole"; /* legacy .xls/.doc */
+  return null;
+}
+function hasPdfHeader(b){ /* PDF header may follow a short junk prefix; spec window is the first 1024 bytes */
+  if(!b)return false;const n=Math.min(b.length-4,1024);for(let i=0;i<=n;i++){if(b[i]===0x25&&b[i+1]===0x50&&b[i+2]===0x44&&b[i+3]===0x46)return true}return false;
+}
+function assertPdfBytes(b){if(!hasPdfHeader(b))throw new Error("This file doesn't look like a PDF — its %PDF- header is missing. It may be renamed, corrupted, or a different file type.")}
+function assertSpreadsheetBytes(b){const k=sniffKind(b);if(k==="pdf")throw new Error("This file is actually a PDF, not a spreadsheet — choose an .xlsx, .xls or .csv file.");if(k==="png"||k==="jpeg"||k==="webp")throw new Error("This file is actually an image, not a spreadsheet — choose an .xlsx, .xls or .csv file.")}
 /* spreadsheet reading via SheetJS */
-function parseWorkbook(buf){return XLSX.read(buf,{type:"array",cellDates:true})}
+function parseWorkbook(buf){assertSpreadsheetBytes(buf);return XLSX.read(buf,{type:"array",cellDates:true})}
 function sheetAOA(wb,name){const ws=wb.Sheets[name||wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""})}
-function aoaToCsv(rows){return rows.map(r=>r.map(c=>{c=c==null?"":String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n")}
+/* CSV export with spreadsheet formula-injection protection (Stage 2 security):
+   a cell whose text starts with = + - @, a tab or CR — optionally after
+   leading spaces — would be executed as a formula when the CSV is opened
+   in Excel/Sheets, so it is prefixed with an apostrophe, which spreadsheet
+   apps display as plain text. Every CSV download in the app goes through
+   this one builder, so the protection covers all exports. */
+function csvCellSafe(c){c=c==null?"":String(c);const t=c.replace(/^ +/,"");if(/^[=+\-@\t\r]/.test(t))c="'"+c;return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}
+function aoaToCsv(rows){return rows.map(r=>r.map(csvCellSafe).join(",")).join("\r\n")}
 function xlsxBlobFromAOA(rows,sheetName){
   const ws=XLSX.utils.aoa_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName||"Sheet1");
   const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});return new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
@@ -1949,7 +1995,7 @@ RENDER["tagbag"]=function(root){
   const hf=takeHandoff("tagbag");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;extract(hf)}
 };
 /* ============ PDF helpers ============ */
-async function pdfPageCount(bytes){const d=await PDFDocument.load(bytes,{ignoreEncryption:true});return d.getPageCount()}
+async function pdfPageCount(bytes){assertPdfBytes(bytes);const d=await PDFDocument.load(bytes,{ignoreEncryption:true});return d.getPageCount()}
 function multiPdfPanel(root,accept){
   // returns {files, listEl, addFiles}
   const listEl=root.querySelector("[data-list]");const files=[];
@@ -2020,7 +2066,7 @@ RENDER["split"]=function(root){
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Split PDF</button></div></div>'
     +'<div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let file=null,buf=null,total=0;
-  const setF=async f=>{file=f;try{buf=await readBuf(f);total=await pdfPageCount(buf);root.querySelector("[data-pages]").textContent=total;root.querySelector("[data-size]").textContent=fmtBytes(f.size);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.")}};
+  const setF=async f=>{file=f;try{buf=await readBuf(f);total=await pdfPageCount(buf);root.querySelector("[data-pages]").textContent=total;root.querySelector("[data-size]").textContent=fmtBytes(f.size);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   root.querySelector("[data-mode]").addEventListener("change",e=>{root.querySelector("[data-rangewrap]").classList.toggle("hidden",e.target.value==="each")});
   const splitProg=createProgress(s);
@@ -2071,7 +2117,7 @@ RENDER["split"]=function(root){
 async function rasterizePdf(buf,dpi,quality,onProg,tok){
   await libPdfJs();
   await libPdfLib();
-  const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
+  assertPdfBytes(buf);const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
   const out=await PDFDocument.create();
   try{
     for(let i=1;i<=pdf.numPages;i++){
@@ -2104,7 +2150,7 @@ RENDER["compress"]=function(root){
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Compress PDF</button></div></div>'
     +'<div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null,file=null;
-  const setF=async f=>{file=f;buf=await readBuf(f);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" ("+fmtBytes(f.size)+").")};
+  const setF=async f=>{file=f;buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" ("+fmtBytes(f.size)+").")};
   wirePick(root,setF);
   const modeSel=root.querySelector("[data-mode]"),presetSel=root.querySelector("[data-preset]");
   modeSel.addEventListener("change",()=>root.querySelector("[data-targetwrap]").classList.toggle("hidden",modeSel.value!=="target"));
@@ -2158,7 +2204,7 @@ RENDER["pdf-images"]=function(root){
     +'<div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;const resultUrls=[];
   onToolCleanup(()=>{resultUrls.forEach(u=>URL.revokeObjectURL(u))});
-  const setF=async f=>{buf=await readBuf(f);root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")};
+  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
@@ -2168,7 +2214,7 @@ RENDER["pdf-images"]=function(root){
     prog.start({stage:"Converting pages…",unit:"pages",cancellable:true});res.innerHTML="";
     try{
       await libPdfJs();
-      const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
+      assertPdfBytes(buf);const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
       const total=pdf.numPages;
       const rangeStr=root.querySelector("[data-range]").value.trim();
       const pages=rangeStr?parseRanges(rangeStr,total):Array.from({length:total},(_,i)=>i+1);
@@ -2212,7 +2258,7 @@ RENDER["pagenumbers"]=function(root){
     +outNameRow("Numbered_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Add page numbers</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;
-  const setF=async f=>{buf=await readBuf(f);statusBox(s,"ok","Loaded "+esc(f.name)+".")};
+  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}statusBox(s,"ok","Loaded "+esc(f.name)+".")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
@@ -2244,7 +2290,7 @@ RENDER["protect"]=function(root){
     +outNameRow("Protected_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Protect PDF</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;
-  const setF=async f=>{buf=await readBuf(f);statusBox(s,"ok","Loaded "+esc(f.name)+".")};
+  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}statusBox(s,"ok","Loaded "+esc(f.name)+".")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
@@ -2274,7 +2320,7 @@ RENDER["unlock"]=function(root){
     +outNameRow("Unlocked_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Unlock PDF</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;
-  const setF=async f=>{buf=await readBuf(f);statusBox(s,"ok","Loaded "+esc(f.name)+". Tap Unlock — if the PDF needs an open password, a password box will appear.")};
+  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}statusBox(s,"ok","Loaded "+esc(f.name)+". Tap Unlock — if the PDF needs an open password, a password box will appear.")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
