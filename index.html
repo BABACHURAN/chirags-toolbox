@@ -96,6 +96,10 @@ body.in-tool .bottomnav{display:none}
 .seg button{flex:1;appearance:none;border:0;background:var(--surface);color:var(--ink2);font-weight:600;font-size:14.5px;min-height:46px;padding:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .seg button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-deep)}
 .seg button+button{border-left:1px solid var(--line-soft)}
+.seg.quality button{flex-direction:column;gap:1px;line-height:1.3;padding:7px 4px}
+.seg.quality button small{font-size:11.5px;font-weight:500;color:var(--ink2)}
+.seg.quality button[aria-pressed="true"] small{color:inherit;opacity:.75}
+.btn.busy{opacity:.75}
 
 /* ============ home / tools browsing ============ */
 .searchbar{margin:12px 0 10px;position:relative}
@@ -485,7 +489,7 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Performance &amp; memory</h2>
-      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>Manual switch for 2 GB RAM phones: 1080p camera capture by default, smaller previews, images decoded one at a time and stricter large-file warnings. Independent of the automatic low-end detection. Export quality is never lowered — full-resolution output is still produced, decoded one page at a time.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>Manual switch for 2 GB RAM phones: smaller previews, images decoded one at a time and stricter large-file warnings. Independent of the automatic low-end detection. Export quality is never lowered — full-resolution output is still produced, decoded one page at a time.</p></div></div>
       <div class="seg" role="group" aria-label="Low Memory Mode">
         <button data-lowmem-set="off" aria-pressed="true">Off</button>
         <button data-lowmem-set="on" aria-pressed="false">On</button>
@@ -495,7 +499,7 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Privacy</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, Low Memory Mode and scan quality choices, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
     </div>
     <div class="panel">
       <h2>About</h2>
@@ -708,10 +712,19 @@ function lowEndDevice(){
    low-memory behaviour is ON when the user turned the toggle on OR the
    device was auto-detected as low-end; the toggle itself only ever
    reflects the manual choice. ---- */
-const APP_VERSION="2026.12.05-opt1";
+const APP_VERSION="2026.12.05-scanq2";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
+/* ---- Scan quality (Document Scanner): three capture modes ----
+   fast 720p · balanced 1080p · ultra 4K. Balanced is the default on EVERY
+   device — low-end phones and Low Memory Mode included; only a choice the
+   user actually made (stored as the harmless local preference ptb-scanq)
+   overrides it. The modes steer still captures only; the live camera
+   preview is always requested small (720p) so preview RAM stays low. */
+const SCAN_QUALITY={fast:{w:1280,h:720,label:"Fast · 720p"},balanced:{w:1920,h:1080,label:"Balanced · 1080p"},ultra:{w:3840,h:2160,label:"Ultra · 4K"}};
+function getScanQuality(){try{const q=localStorage.getItem("ptb-scanq");return SCAN_QUALITY[q]?q:"balanced"}catch(e){return "balanced"}}
+function setScanQuality(q){try{if(SCAN_QUALITY[q])localStorage.setItem("ptb-scanq",q)}catch(e){}}
 /* ---- one heavy job at a time + stale-task cancellation ----
    beginHeavy() returns a token, or null when another memory-intensive job
    is already running (callers then tell the user to wait instead of
@@ -2115,10 +2128,8 @@ function warpCanvas(src,quad){
 }
 /* Lightweight document corner detection on a downscaled copy: blur, Otsu threshold,
    then the mask's diagonal extremes give the four corners. Returns fractions or null. */
-function detectCorners(img,rot){
-  const base=scanBaseCanvas(img,rot,320);const w=base.width,h=base.height;
+function detectCornersFromPixels(d,w,h){
   if(w<24||h<24)return null;
-  const d=base.getContext("2d").getImageData(0,0,w,h).data;
   let gray=new Float32Array(w*h);
   for(let i=0,p=0;i<d.length;i+=4,p++)gray[p]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
   const bl=new Float32Array(w*h);
@@ -2159,6 +2170,15 @@ function detectCorners(img,rot){
   }
   return tryMask(false)||tryMask(true);
 }
+/* Main-thread corner detection: downscale to 320px, read the pixels once,
+   then run the SAME pure algorithm the worker runs — identical thresholds
+   and identical results on both paths. */
+function detectCorners(img,rot){
+  const base=scanBaseCanvas(img,rot,320);const w=base.width,h=base.height;
+  if(w<24||h<24)return null;
+  const d=base.getContext("2d").getImageData(0,0,w,h).data;
+  return detectCornersFromPixels(d,w,h);
+}
 /* Inline preview worker: the heavy per-pixel work (perspective warp, adaptive
    B&W threshold, shadow removal / paper-white stretch, sharpening) runs off the
    main thread. The worker code is assembled from the SAME pure functions the
@@ -2176,14 +2196,17 @@ function scanWorkerSource(){
     +applyFilterImageData.toString()+"\n"
     +homography.toString()+"\n"
     +warpImageData.toString()+"\n"
-    +"onmessage=function(e){var m=e.data;try{var d=m.data;if(m.corners)d=warpImageData(d,m.corners);if(!d)throw new Error('warp failed');d=applyFilterImageData(d,m.settings);postMessage({id:m.id,ok:true,data:d},[d.data.buffer]);}catch(err){postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};";
+    +detectCornersFromPixels.toString()+"\n"
+    +"onmessage=function(e){var m=e.data;if(m.kind==='corners'){var r=null;try{r=detectCornersFromPixels(m.data.data,m.data.width,m.data.height)}catch(err){}postMessage({id:m.id,kind:'corners',ok:true,corners:r});return;}try{var d=m.data;if(m.corners)d=warpImageData(d,m.corners);if(!d)throw new Error('warp failed');d=applyFilterImageData(d,m.settings);postMessage({id:m.id,ok:true,data:d},[d.data.buffer]);}catch(err){postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};";
   return _scanWorkerSrc;
 }
 function scanEditor(root,withCamera){
   root.innerHTML='<div class="panel scanpanel">'
     +'<div class="steps" data-steps><div class="step on" data-step="1"><b>1</b><span>Add</span></div><div class="step" data-step="2"><b>2</b><span>Adjust</span></div><div class="step" data-step="3"><b>3</b><span>Create</span></div></div>'
-    +(withCamera?'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
-      +'<div data-camwrap class="hidden" style="margin-top:12px"><video class="cam" data-video playsinline muted></video><label class="checkline"><input type="checkbox" data-hires> High-resolution capture — sharper, but uses much more memory</label><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
+    +(withCamera?'<label class="f">Scan quality</label><div class="seg quality" role="group" aria-label="Scan quality" data-scanq style="margin-bottom:6px"><button type="button" data-scanq-set="fast" aria-pressed="false">Fast<small>720p</small></button><button type="button" data-scanq-set="balanced" aria-pressed="false">Balanced<small>1080p</small></button><button type="button" data-scanq-set="ultra" aria-pressed="false">Ultra<small>4K</small></button></div>'
+      +'<p class="kbd-note" data-scanq-note style="margin:0 0 10px"></p>'
+      +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
+      +'<div data-camwrap class="hidden" style="margin-top:12px"><video class="cam" data-video playsinline muted></video><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
       :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>')
     +'<input type="file" class="hidden" data-file accept="image/*" multiple>'
     +'<div data-pages></div>'
@@ -2223,7 +2246,15 @@ function scanEditor(root,withCamera){
   const camStatus=(type,html)=>statusBox(cs||s,type,html);
   const bar=root.querySelector(".stickybar");
   const pages=[];let sel=0,stream=null,editMode=null;
-  const hiresBox=root.querySelector("[data-hires]");if(hiresBox)hiresBox.checked=!lowMemEffective(); /* 1080p by default on low-end / Low Memory Mode — high-resolution capture is opt-in */
+  /* Scan quality state: the saved choice wins; otherwise Balanced (1080p)
+     on every device. paintScanQ also explains the selected mode. */
+  let scanQ=getScanQuality();
+  const qBtns=root.querySelectorAll("[data-scanq-set]");
+  const qNote=root.querySelector("[data-scanq-note]");
+  const QNOTES={fast:"Fast · 720p — lightest captures, least memory. Fine for quick notes and forms.",balanced:"Balanced · 1080p — sharp for documents and light on memory. The default for every phone.",ultra:"Ultra · up to 4K — sharpest text, but each page uses much more memory while scanning."};
+  function paintScanQ(){qBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.scanqSet===scanQ?"true":"false"));if(qNote)qNote.textContent=QNOTES[scanQ]||""}
+  qBtns.forEach(b=>b.addEventListener("click",()=>{scanQ=b.dataset.scanqSet;setScanQuality(scanQ);paintScanQ()}));
+  paintScanQ();
   const frameCorners=()=>[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
   const fileInp=root.querySelector("[data-file]");
   const defaultSettings=()=>({filter:"original",bright:0,contrast:0,sat:0,sharp:0});
@@ -2233,8 +2264,16 @@ function scanEditor(root,withCamera){
     const pg={img,blob:blob||null,url:url||null,rot:0,crop:{t:0,b:0,l:0,r:0},corners:null,...defaultSettings()};
     pg.srcW=img.naturalWidth;pg.srcH=img.naturalHeight;
     if(root.querySelector("[data-applyall-toggle]").checked&&pages.length)copySettings(settingsOf(pages[sel]),pg);
-    const det=detectCorners(pg.img,0);if(det)pg.corners=det;
     pages.push(pg);sel=pages.length-1;renderPages();syncEditor();
+    /* Detection runs in the worker; the page is editable immediately and
+       the corners + straightened preview land when detection returns.
+       A stale result (page deleted, rotated, or corners set by hand in the
+       meantime) is dropped instead of overwriting the user's state. */
+    const reqRot=pg.rot;
+    detectCornersAsync(pg.img,reqRot).then(det=>{
+      if(!det||pages.indexOf(pg)<0||pg.rot!==reqRot||pg.corners)return;
+      pg.corners=det;const i=pages.indexOf(pg);refreshThumb(i);if(i===sel)renderPreview();
+    });
     const longest=Math.max(pg.srcW||0,pg.srcH||0);
     if(longest&&longest<2000)camStatus("info","Heads-up: this photo is <b>"+pg.srcW+"×"+pg.srcH+"</b> — for sharper scans use the camera or a higher-resolution photo. The PDF will still be created at this full resolution.");
   }
@@ -2259,23 +2298,42 @@ function scanEditor(root,withCamera){
   const pickEl=root.querySelector("[data-addphotos-pick]");if(pickEl)pickEl.addEventListener("click",()=>fileInp.click());
   if(withCamera){
     const video=root.querySelector("[data-video]"),wrap=root.querySelector("[data-camwrap]");
+    /* Capture state: `capturing` blocks overlapping captures (a second tap
+       is ignored, never queued into a second full-resolution job);
+       `captureSeq` is bumped by Close camera so a capture whose still
+       arrives after the camera closed is dropped as stale; `camCaps`
+       caches the stream's track + ImageCapture + photo capabilities so
+       they are queried once per stream, not once per page. */
+    let capturing=false,captureSeq=0,camCaps=null;
+    const captureBtn=root.querySelector("[data-capture]");
+    function setCaptureBusy(on){if(!captureBtn)return;captureBtn.disabled=on;captureBtn.classList.toggle("busy",on);captureBtn.setAttribute("aria-busy",on?"true":"false");captureBtn.textContent=on?"Capturing…":"Capture page"}
     root.querySelector("[data-cam]").addEventListener("click",async()=>{
-      const hiRes=hiresBox?hiresBox.checked:!lowMemEffective();
-      const maxW=hiRes?3840:1920,maxH=hiRes?2160:1080; /* 1080p by default on low-end / Low Memory Mode — 4K only when high-resolution capture is ticked */
-      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:maxW},height:{ideal:maxH}},audio:false});
+      /* The live preview is ALWAYS requested small (720p), whatever the
+         scan quality: preview pixels are thrown away, so keeping them
+         small is what saves RAM on a 2 GB phone. The selected quality is
+         applied to still captures (ImageCapture / capture-time raise),
+         never to the preview stream. */
+      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
         try{const track=stream.getVideoTracks()[0];const caps=track&&track.getCapabilities?track.getCapabilities():{};
           const adv={};if(caps.focusMode&&caps.focusMode.includes("continuous"))adv.focusMode="continuous";
-          if(caps.width&&caps.width.max)adv.width=Math.min(maxW,caps.width.max);if(caps.height&&caps.height.max)adv.height=Math.min(maxH,caps.height.max);
+          if(caps.width&&caps.width.max)adv.width=Math.min(1280,caps.width.max);if(caps.height&&caps.height.max)adv.height=Math.min(720,caps.height.max);
           if(Object.keys(adv).length)await track.applyConstraints({advanced:[adv]})}catch(e){/* best effort — ideal constraints already requested */}
+        camCaps=null; /* new stream — cached track/capabilities no longer apply */
         video.srcObject=stream;await video.play();wrap.classList.remove("hidden");
         if(bar)bar.classList.add("hidden"); /* keep the preview and Capture/Close controls fully visible while framing */
         wrap.scrollIntoView({block:"start"});
-        camStatus("info","Camera open at "+(video.videoWidth||"?")+"×"+(video.videoHeight||"?")+" — hold the page flat in good light for the sharpest scan.")}
+        camStatus("info","Camera open — preview at "+(video.videoWidth||"?")+"×"+(video.videoHeight||"?")+", capturing at <b>"+(SCAN_QUALITY[scanQ]?SCAN_QUALITY[scanQ].label:scanQ)+"</b>. Hold the page flat in good light; the actual size of each page is shown after you capture it.")}
       catch(e){camStatus("err","Camera could not be opened here ("+esc(e.name||"error")+"). Use “Add photos” and tap your camera app from the picker.")}
     });
-    root.querySelector("[data-camstop]").addEventListener("click",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());wrap.classList.add("hidden");if(bar)bar.classList.remove("hidden")});
-    root.querySelector("[data-capture]").addEventListener("click",async()=>{
-      const n=pages.length+1;
+    root.querySelector("[data-camstop]").addEventListener("click",()=>{captureSeq++;camCaps=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;wrap.classList.add("hidden");if(bar)bar.classList.remove("hidden")});
+    captureBtn.addEventListener("click",async()=>{
+      if(capturing)return; /* one capture at a time — never queue a second */
+      capturing=true;setCaptureBusy(true);
+      const seq=++captureSeq,n=pages.length+1;
+      /* Instant feedback before any async work: flash the preview frame and
+         switch the button to its busy state on this very tap. */
+      video.style.transition="none";video.style.filter="brightness(2.4)";setTimeout(()=>{video.style.transition="filter .35s ease";video.style.filter=""},70);
+      try{
       /* Prefer ImageCapture.takePhoto(): a full-sensor still, usually much higher
          resolution than a video frame. Fall back to the native video frame.
          The still is kept as a Blob (JPEG 0.95 at most) — never a data-URL re-encode. */
@@ -2283,30 +2341,48 @@ function scanEditor(root,withCamera){
       try{
         const track=stream&&stream.getVideoTracks()[0];
         if(track&&typeof ImageCapture!=="undefined"){
-          /* Always the full-sensor still path, at the sensor's maximum size —
-             never a (usually much smaller) video frame when a still is possible. */
-          const ic=new ImageCapture(track);let shot=null;
-          try{const pc=await ic.getPhotoCapabilities();const ps={};
-            const hiresCap=hiresBox?hiresBox.checked:!lowMemEffective();
+          /* Always the full-sensor still path, sized to the selected scan
+             quality — never a (usually much smaller) video frame when a
+             still is possible. Track, ImageCapture and photo capabilities
+             come from the per-stream cache (see camCaps above). */
+          if(!camCaps||camCaps.track!==track)camCaps={track:track,ic:new ImageCapture(track),pc:undefined};
+          const ic=camCaps.ic;let shot=null;
+          try{
+            if(camCaps.pc===undefined){try{camCaps.pc=await ic.getPhotoCapabilities()}catch(e){camCaps.pc=null}}
+            const pc=camCaps.pc,ps={};
+            const tq=SCAN_QUALITY[scanQ]||SCAN_QUALITY.balanced;
             if(pc&&pc.imageWidth&&pc.imageWidth.max){const mw=pc.imageWidth.max,mh=(pc.imageHeight&&pc.imageHeight.max)?pc.imageHeight.max:0;
-              if(hiresCap){ps.imageWidth=mw;if(mh)ps.imageHeight=mh}
-              else if(mw>1920){const rr=1920/mw;ps.imageWidth=1920;if(mh)ps.imageHeight=Math.max(1,Math.round(mh*rr))}
-              else{ps.imageWidth=mw;if(mh)ps.imageHeight=mh}}
+              /* Fit the sensor's largest still inside the selected quality's
+                 box (720p / 1080p / 4K), keeping the sensor's aspect ratio.
+                 A sensor that cannot reach the box simply gives its best. */
+              let sc=1;if(mw>tq.w)sc=Math.min(sc,tq.w/mw);if(mh&&mh>tq.h)sc=Math.min(sc,tq.h/mh);
+              ps.imageWidth=Math.max(1,Math.round(mw*sc));if(mh)ps.imageHeight=Math.max(1,Math.round(mh*sc))}
             shot=await ic.takePhoto(Object.keys(ps).length?ps:undefined);
           }catch(e2){shot=await ic.takePhoto()}
           if(shot&&shot.size>0){blob=shot;captureNote="full-resolution photo"}
         }
       }catch(e){blob=null}
       if(!blob){
+        /* No still-capture API in this browser: briefly raise the stream to
+           the selected quality, grab one frame, then drop back to the small
+           preview size so framing stays light on memory. */
+        const tq=SCAN_QUALITY[scanQ]||SCAN_QUALITY.balanced;
+        const trk=stream&&stream.getVideoTracks()[0];let raised=false;
+        if(trk&&(video.videoWidth<tq.w||video.videoHeight<tq.h)){
+          try{await trk.applyConstraints({width:{ideal:tq.w},height:{ideal:tq.h}});raised=true;await new Promise(r=>setTimeout(r,400))}catch(e){}
+        }
         const cv=document.createElement("canvas");cv.width=video.videoWidth;cv.height=video.videoHeight;
-        if(!cv.width||!cv.height){camStatus("err","Camera is not ready yet — wait a moment and tap Capture again.");return}
+        if(!cv.width||!cv.height){camStatus("err","Camera is not ready yet — wait a moment and tap Capture again.");if(raised)try{await trk.applyConstraints({width:{ideal:1280},height:{ideal:720}})}catch(e){}return}
         cv.getContext("2d").drawImage(video,0,0);
         blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.95));
         captureNote="camera frame";
+        if(raised){try{await trk.applyConstraints({width:{ideal:1280},height:{ideal:720}})}catch(e){}}
       }
+      if(seq!==captureSeq)return; /* camera was closed mid-capture — this result is stale, drop it */
       if(!blob){camStatus("err","Capture failed — please try again.");return}
       const url=URL.createObjectURL(blob);
-      const img=new Image();img.onload=()=>{addImage(img,url,blob);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>camStatus("err","That capture could not be read — please try again.");img.src=url;
+      const img=new Image();img.onload=()=>{if(seq!==captureSeq){URL.revokeObjectURL(url);return}addImage(img,url,blob);camStatus("ok","Page "+n+" captured at <b>"+img.naturalWidth+"×"+img.naturalHeight+"</b> ("+captureNote+"). Capture more pages or create the PDF.")};img.onerror=()=>{URL.revokeObjectURL(url);camStatus("err","That capture could not be read — please try again.")};img.src=url;
+      }finally{capturing=false;setCaptureBusy(false)}
     });
   }
   /* ---- performance: per-page processing caches ----
@@ -2359,6 +2435,16 @@ function scanEditor(root,withCamera){
     p._thumb={key,url};
     return url;
   }
+  function thumbSrc(p){
+    /* The cached thumbnail URL, or "" while the batched idle queue generates
+       it — list renders never block the main thread on thumbnail processing,
+       and a page whose settings have not changed is never regenerated
+       (the cache is keyed by pageKey: rotation, filter, sliders, crop,
+       corners). */
+    if(p._thumb&&p._thumb.key===pageKey(p))return p._thumb.url;
+    queueThumbRefresh();
+    return "";
+  }
   let thumbOrder=null; /* page refs in current DOM order; null = DOM needs rebuild */
   function refreshThumb(i){
     if(!pages[i])return;
@@ -2404,7 +2490,7 @@ function scanEditor(root,withCamera){
       /* Structure unchanged: only the selection outline moves. */
       strip.querySelectorAll(".sthumb").forEach((n,i)=>n.classList.toggle("selected",i===sel));
     }else{
-      strip.innerHTML=pages.map((p,i)=>'<button type="button" class="sthumb'+(i===sel?" selected":"")+'" data-spick="'+i+'" aria-label="Edit page '+(i+1)+'"><img src="'+thumbURL(p)+'" alt=""><span class="pageno">'+(i+1)+'</span></button>').join("");
+      strip.innerHTML=pages.map((p,i)=>{const tu=thumbSrc(p);return '<button type="button" class="sthumb'+(i===sel?" selected":"")+'" data-spick="'+i+'" aria-label="Edit page '+(i+1)+'"><img '+(tu?'src="'+tu+'" ':'')+'alt=""><span class="pageno">'+(i+1)+'</span></button>'}).join("");
       thumbOrder=pages.slice();
       strip.querySelectorAll("[data-spick]").forEach(b=>b.addEventListener("click",()=>{sel=+b.dataset.spick;renderPages();syncEditor()}));
     }
@@ -2421,11 +2507,11 @@ function scanEditor(root,withCamera){
     const list=root.querySelector("[data-pagelist]");if(!list)return;
     const sameOrder=listOrder&&listOrder.length===pages.length&&listOrder.every((p,i)=>p===pages[i])&&list.querySelector(".prow");
     if(sameOrder){list.querySelectorAll(".prow").forEach((n,i)=>n.classList.toggle("selected",i===sel));return}
-    list.innerHTML=pages.map((p,i)=>'<div class="prow'+(i===sel?" selected":"")+'" data-prow="'+i+'"><img src="'+thumbURL(p)+'" alt=""><span class="pn">Page '+(i+1)+' of '+pages.length+'</span>'
+    list.innerHTML=pages.map((p,i)=>{const tu=thumbSrc(p);return '<div class="prow'+(i===sel?" selected":"")+'" data-prow="'+i+'"><img '+(tu?'src="'+tu+'" ':'')+'alt=""><span class="pn">Page '+(i+1)+' of '+pages.length+'</span>'
         +'<button class="iconbtn" data-mv="-1" data-i="'+i+'" aria-label="Move page earlier" '+(i===0?"disabled":"")+'>‹</button>'
         +'<button class="iconbtn" data-mv="1" data-i="'+i+'" aria-label="Move page later" '+(i===pages.length-1?"disabled":"")+'>›</button>'
         +'<button class="iconbtn" data-rot="'+i+'" aria-label="Rotate page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 4v5h-5"/></svg></button>'
-        +'<button class="iconbtn" data-del="'+i+'" aria-label="Delete page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
+        +'<button class="iconbtn" data-del="'+i+'" aria-label="Delete page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'}).join("");
     listOrder=pages.slice();
     list.querySelectorAll("[data-prow]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("button"))return;sel=+r.dataset.prow;renderPages();syncEditor()}));
     list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
@@ -2448,16 +2534,46 @@ function scanEditor(root,withCamera){
     const c=p.crop;
     p.crop=dir>0?{t:c.l,b:c.r,l:c.b,r:c.t}:{t:c.r,b:c.l,l:c.t,r:c.b};
     p.corners=null;
-    const det=detectCorners(p.img,p.rot);if(det)p.corners=det;
     refreshThumb(i);renderPages();
     if(i===sel)syncEditor();
-    statusBox(root.querySelector("[data-applystatus]"),"info","Page "+(i+1)+" rotated "+(dir>0?"right":"left")+" — now at "+p.rot+"°. Corners "+(det?"re-detected automatically.":"reset to full page."));
+    statusBox(root.querySelector("[data-applystatus]"),"info","Page "+(i+1)+" rotated "+(dir>0?"right":"left")+" — now at "+p.rot+"°. Corners reset to the full page and are being re-detected.");
+    const reqRot=p.rot;
+    detectCornersAsync(p.img,reqRot).then(det=>{
+      if(!det||pages.indexOf(p)<0||p.rot!==reqRot||p.corners)return;
+      p.corners=det;refreshThumb(i);if(pages[sel]===p)renderPreview();
+    });
+  }
+  /* Corner detection off the main thread: the 320px downscale + pixel copy
+     stays here (one cheap drawImage + getImageData), while the Otsu/mask
+     scan runs in the preview worker, so adding a page never janks the UI.
+     Any failure — no Worker support, a blocked blob worker, a 3 s timeout —
+     falls back to the identical main-thread algorithm, so the detected
+     corners are the same whichever path runs. */
+  function detectCornersAsync(img,rot){
+    const base=scanBaseCanvas(img,rot,320);const w=base.width,h=base.height;
+    if(w<24||h<24)return Promise.resolve(null);
+    if(wkState==="dead")return Promise.resolve(detectCorners(img,rot));
+    wkInit();
+    if(!wk)return Promise.resolve(detectCorners(img,rot));
+    return new Promise(resolve=>{
+      const id=++wkMsgId;
+      let settled=false;
+      const finish=(corners,failed)=>{if(settled)return;settled=true;clearTimeout(timer);delete cornerPending[id];resolve(failed?detectCorners(img,rot):corners)};
+      const timer=setTimeout(()=>finish(null,true),3000);
+      cornerPending[id]=finish;
+      try{
+        const srcData=base.getContext("2d").getImageData(0,0,w,h);
+        const copy=new ImageData(new Uint8ClampedArray(srcData.data),w,h);
+        wkArmIdle();
+        wk.postMessage({id:id,kind:"corners",data:copy},[copy.data.buffer]);
+      }catch(e){finish(null,true)}
+    });
   }
   /* ---- worker-accelerated preview path (with main-thread fallback) ----
      Every preview request gets a sequence number; a worker result whose
      sequence is no longer current is discarded, so rapid slider/filter
      changes can never be overwritten by a stale, slower job. */
-  let wk=null,wkState="idle",wkSeq=0,wkMsgId=0,wkTimer=null,wkIdleTimer=null;const wkPending={};
+  let wk=null,wkState="idle",wkSeq=0,wkMsgId=0,wkTimer=null,wkIdleTimer=null;const wkPending={};const cornerPending={};
   /* The preview worker exists only while it is useful: after 25 s without a
      preview request it is terminated and its memory returned; the next
      request transparently starts a fresh one. */
@@ -2465,7 +2581,7 @@ function scanEditor(root,withCamera){
     if(wkIdleTimer)clearTimeout(wkIdleTimer);
     wkIdleTimer=setTimeout(()=>{
       wkIdleTimer=null;
-      if(wk&&wkState==="on"&&!Object.keys(wkPending).length){unregisterWorker(wk);try{wk.terminate()}catch(e){}wk=null;wkState="idle";root.dataset.worker="idle"}
+      if(wk&&wkState==="on"&&!Object.keys(wkPending).length&&!Object.keys(cornerPending).length){unregisterWorker(wk);try{wk.terminate()}catch(e){}wk=null;wkState="idle";root.dataset.worker="idle"}
     },25000);
   }
   function wkKill(){
@@ -2473,6 +2589,8 @@ function scanEditor(root,withCamera){
     try{wk&&wk.terminate()}catch(e){}
     wk=null;wkState="dead";root.dataset.worker="off";
     Object.keys(wkPending).forEach(k=>delete wkPending[k]);
+    /* Pending corner detections fail over to the main-thread algorithm. */
+    Object.keys(cornerPending).forEach(k=>{const cp=cornerPending[k];delete cornerPending[k];try{cp(null,true)}catch(e){}});
   }
   function wkInit(){
     if(wk||wkState==="dead"||wkState==="starting"||wkState==="on")return;
@@ -2482,8 +2600,10 @@ function scanEditor(root,withCamera){
       registerWorker(wk);
       wkState="starting";root.dataset.worker="starting";
       wk.onmessage=e=>{
-        const m=e.data,pend=wkPending[m.id];if(!pend)return;delete wkPending[m.id];
+        const m=e.data;
         if(wkState==="starting"){wkState="on";root.dataset.worker="on";if(wkTimer){clearTimeout(wkTimer);wkTimer=null}}
+        if(m.kind==="corners"){const cp=cornerPending[m.id];if(cp){delete cornerPending[m.id];cp(m.corners||null,false)}return}
+        const pend=wkPending[m.id];if(!pend)return;delete wkPending[m.id];
         if(!m.ok){pend.fail();return}
         if(pend.seq!==wkSeq)return; /* stale job — a newer request owns the preview */
         pend.done(m.data);
@@ -2732,9 +2852,11 @@ function scanEditor(root,withCamera){
     renderPreview();queueThumbRefresh();
     statusBox(root.querySelector("[data-applystatus]"),"ok",(src.corners?"Crop and corners":"Crop")+" applied to "+pages.length+" page"+(pages.length===1?"":"s")+".");
   });
-  root.querySelector("[data-detect]").addEventListener("click",()=>{
+  root.querySelector("[data-detect]").addEventListener("click",async()=>{
     const p=pages[sel];if(!p)return;
-    const det=detectCorners(p.img,p.rot);
+    const btn=root.querySelector("[data-detect]");btn.disabled=true;
+    const det=await detectCornersAsync(p.img,p.rot);
+    btn.disabled=false;
     if(det){p.corners=det;setEditMode("corners");statusBox(root.querySelector("[data-applystatus]"),"ok","Corners detected on page "+(sel+1)+" — drag any corner to fine-tune.")}
     else{p.corners=frameCorners();setEditMode("corners");statusBox(root.querySelector("[data-applystatus]"),"info","Corners not detected clearly — drag the corners manually.")}
     refreshThumb(sel);
