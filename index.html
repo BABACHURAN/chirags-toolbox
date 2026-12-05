@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.4","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.5","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -600,7 +600,7 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>About</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.4</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.5</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Offline packs are per-version: after an update, download the new version&rsquo;s pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
@@ -1100,7 +1100,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.4";
+const APP_VERSION="1.2.5";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1754,7 +1754,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.2.4 files. */
+   file. Hashes below were computed from the bundled v1.2.5 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1776,7 +1776,7 @@ const OFFLINE_HASHES={
   "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
-  "assets/tool-passport.js":"d2ee536dbb8c781d43bf590486fae78b180667e9101fdf3d21f8058f2cc6392f","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-passport.js":"b1bffb44a34acc467c704cf8a219c54745f8ed4eb404a7676e7b95ced8c6dafc","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */

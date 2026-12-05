@@ -30,7 +30,7 @@ const PP_MAX_UPLOAD=5*1024*1024;
    The script URL is the official explicit-render build; it is loaded
    lazily, only when Remove Background is tapped, and is never part
    of the offline pack. */
-const PP_TURNSTILE_KEY="0x4AAAAAAGhgQ1XLkFI106LN";
+const PP_TURNSTILE_KEY="0x4AAAAAAGhgQ1XLkFI1o6LN";
 const PP_TURNSTILE_SRC="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const PP_TURNSTILE_ACTION="remove_background";
 const PP_PHOTO_PRESETS=[

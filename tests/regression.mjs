@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.2.4', /APP_VERSION\s*=\s*"1\.2\.4"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.4'));
+check('APP_VERSION 1.2.5', /APP_VERSION\s*=\s*"1\.2\.5"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.5'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -106,7 +106,7 @@ if (PDFLib) {
   check('N-up one sheet', nupDoc.getPageCount() === 1);
 }
 
-// v1.2.4 dependency + cache consistency checks
+// v1.2.5 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
 check('25 offline hashes embedded', hashPairs.length === 25, String(hashPairs.length));
