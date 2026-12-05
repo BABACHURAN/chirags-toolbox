@@ -18,7 +18,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
 /* ============ design tokens: neutral monochrome + one subtle accent ============ */
 :root{
   color-scheme:light;
-  --bg:#ffffff; --surface:#ffffff; --surface2:#f4f4f5; --ink:#18181b; --ink2:#5f5f66;
+  --bg:#fbfbfb; --surface:#ffffff; --surface2:#f3f3f4; --ink:#111113; --ink2:#6b6b72;
   --line:#d9d9de; --line-soft:#e7e7ea; --brand:#18181b; --brand-deep:#000000; --brand-ink:#ffffff; --brand-soft:#f0f0f1;
   --amber:#b45309; --danger:#b3261e; --danger-soft:#fbeae8; --ok:#177245; --ok-soft:#e3f2e7;
   --warn-soft:#fdf3e0; --tea-bg:#efe9f7; --tea-ink:#5b21b6;
@@ -28,8 +28,8 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#101012; --surface:#1b1b1e; --surface2:#26262a; --ink:#f4f4f5; --ink2:#a1a1aa;
-  --line:#3a3a40; --line-soft:#2c2c31; --brand:#f4f4f5; --brand-deep:#ffffff; --brand-ink:#101012; --brand-soft:#26262a;
+  --bg:#0a0a0b; --surface:#141415; --surface2:#1c1c1e; --ink:#f4f4f5; --ink2:#9a9aa1;
+  --line:#2e2e31; --line-soft:#232326; --brand:#f4f4f5; --brand-deep:#ffffff; --brand-ink:#101012; --brand-soft:#26262a;
   --amber:#e8a04c; --danger:#f0807c; --danger-soft:#3d2321; --ok:#5cc98a; --ok-soft:#1d3125;
   --warn-soft:#38301d; --tea-bg:#2e2542; --tea-ink:#c9b3f5;
   --shadow:0 1px 2px rgba(0,0,0,.4);
@@ -313,13 +313,68 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 @media (max-width:380px){.ckey{min-height:50px;font-size:15.5px}.calc-result{font-size:31px}}
 
 @media (max-width:560px){.panel{padding:14px}.thumbs{grid-template-columns:1fr 1fr}}
+
+/* ============ compact list design (Nothing OS / Jellykit reference) ============ */
+.wrap{max-width:560px;padding:0 14px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 20px)}
+@media(min-width:900px){.wrap{max-width:620px}}
+.topbar-in{max-width:560px;padding:4px 8px 4px 14px;min-height:52px}
+@media(min-width:900px){.topbar-in{max-width:620px}}
+.brandmark{font-size:22px;font-weight:800;letter-spacing:-.04em;text-transform:lowercase}
+.brandmark .box{display:none!important}
+.brandmark .bname{font-weight:800}
+body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none}
+.searchbar{margin:10px 0 6px}
+.searchbar input[type="text"]{padding:11px 44px 11px 40px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface2);box-shadow:none;font-size:15px;min-height:44px}
+.searchbar input[type="text"]:focus{border-color:var(--line);box-shadow:none;background:var(--surface)}
+.searchbar>svg{left:13px;width:17px;height:17px}
+.searchbar .sfilter{width:40px;height:40px}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink2);margin:18px 2px 8px;text-transform:uppercase}
+.fav-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fav-item{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:64px;border-radius:10px}
+.fav-item:active{background:var(--surface2)}
+.fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
+.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface);overflow:hidden}
+.cat-row,.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:11px 12px;cursor:pointer;font:inherit;color:inherit;min-height:58px}
+.cat-list>.cat-row:last-child,.tool-list>.tool-row:last-child{border-bottom:0}
+.cat-row:active,.tool-row:active{background:var(--surface2)}
+.tile{width:38px;height:38px;flex:none;border-radius:9px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
+.tile svg{width:20px;height:20px}
+.rowmeta{flex:1;min-width:0}
+.rowmeta b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowmeta small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.catcount{flex:none;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--surface2);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.chev{flex:none;color:var(--ink2);display:grid;place-items:center;transition:transform .15s}
+.chev.open{transform:rotate(90deg)}
+.cat-tools{border-bottom:1px solid var(--line-soft);background:var(--surface)}
+.cat-tools .tool-row{padding-left:18px;min-height:54px;background:transparent}
+.cat-tools .tool-row:last-child{border-bottom:0}
+.tool-row .star{position:static;width:38px;height:38px;flex:none}
+.dropzone{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;text-align:left;margin-top:14px}
+.dropzone .dzic{margin:0}
+.dropzone strong{font-size:14.5px;display:inline}
+.dropzone p{font-size:12.5px}
+.dropzone .btn{margin:0!important;margin-left:auto!important;min-height:38px;padding:7px 12px;font-size:13.5px;flex:none}
+.dropzone .suggest{flex-basis:100%}
+#homeCatChips{display:none!important}
+.viewhead{margin:14px 0 2px}
+.viewhead h2{font-size:20px}
+.catchips{padding-bottom:6px}
+.catchip{min-height:36px;padding:7px 13px;font-size:13.5px;border-radius:8px}
+.panel{border-radius:12px;box-shadow:none}
+.card,.grid{display:none!important}
+footer{font-size:12.5px;margin-top:28px}
+.bottomnav{border-top:1px solid var(--line-soft)}
+.navbtn{min-height:56px;font-size:11px}
+.sidebar .brandmark{font-size:22px}
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname">Chirag's Toolbox</span></div>
+  <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname">toolbox.</span></div>
   <nav class="sidenav" aria-label="Main">
     <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
   </nav>
@@ -329,9 +384,10 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 <header class="topbar">
   <div class="topbar-in">
     <button class="iconbtn hidden" id="backBtn" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname" id="brandText">Toolbox</span></div>
+    <div class="brandmark"><span class="box" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.3l3.4 2v3.9L12 10.2l-3.4-2V4.3z"/><path d="M8.6 4.3L12 6.2l3.4-1.9M12 6.2v4"/><path d="M6.9 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M3.5 13.7l3.4 1.9 3.4-1.9M6.9 15.6v4"/><path d="M17.1 11.7l3.4 2v3.9l-3.4 2-3.4-2v-3.9z"/><path d="M13.7 13.7l3.4 1.9 3.4-1.9M17.1 15.6v4"/></svg></span><span class="bname" id="brandText">toolbox.</span></div>
     <div class="spacer"></div>
     <button class="iconbtn" data-theme-toggle aria-label="Switch light / dark theme"><span data-theme-icon="sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span data-theme-icon="moon" class="hidden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></button>
+    <button class="iconbtn" id="headerSettingsBtn" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></button>
   </div>
 </header>
 
@@ -340,7 +396,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
   <div id="homeView">
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Find a tool…" aria-label="Search tools" />
+      <input type="text" id="searchInput" placeholder="Search tools..." aria-label="Search tools" />
       <button type="button" class="sfilter" id="homeFilterBtn" aria-label="Filter by category"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </div>
 
@@ -348,8 +404,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 
     <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Drop a file to see matching tools">
       <span class="dzic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M8.5 16.5 12 13l3.5 3.5"/><path d="M20.9 15.6A5 5 0 0 0 18 6.9h-1.5A7 7 0 1 0 4.6 17.3"/></svg></span>
-      <strong>Quick upload</strong>
-      <p>Select a file to get started</p>
+      <span style="flex:1;min-width:0"><strong>Quick upload</strong><p>Select a file to get started</p></span>
       <span class="btn ink" style="margin-top:14px">Choose file</span>
       <input type="file" id="dropInput" class="hidden" />
       <div class="suggest" id="suggestBox">
@@ -405,7 +460,7 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="14" value="0"></progress>
+        <progress id="offlineProgress" max="15" value="0"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
       </div>
       <div class="status" id="offlineMsg" role="status" aria-live="polite"></div>
@@ -666,41 +721,51 @@ function setFavs(a){try{localStorage.setItem("ptb-favs",JSON.stringify(a))}catch
 function getRecent(){try{return JSON.parse(localStorage.getItem("ptb-recent")||"[]")}catch(e){return[]}}
 function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,4);try{localStorage.setItem("ptb-recent",JSON.stringify(r))}catch(e){}}
 function starBtn(id){const f=getFavs().includes(id);return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+(f?"Remove from favourites":"Add to favourites")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
-function cardHTML(t){return '<div class="card" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+': '+esc(t.desc)+'"><span class="ic">'+icon(t.icon)+'</span><span><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p></span>'+starBtn(t.id)+'</div>'}
 
-function renderHomeChips(){
-  const chips=[{id:"all",name:"All tools"}].concat(CATS);
-  $("#homeCatChips").innerHTML=chips.map(c=>'<button class="catchip" data-hcat="'+c.id+'" aria-pressed="'+(homeCat===c.id?"true":"false")+'">'+esc(c.name)+'</button>').join("");
-  $$("#homeCatChips [data-hcat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.hcat;renderHome($("#searchInput").value)}));
+const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",tuition:"receipt",calc:"calc"};
+const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta"};
+let expandedCats=new Set();
+function shortLabel(t){return SHORT[t.id]||t.name.split(" ")[0].slice(0,7)}
+function toolRowHTML(t){
+  return '<div class="tool-row" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+'"><span class="tile">'+icon(t.icon,20)+'</span><span class="rowmeta"><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span>'+starBtn(t.id)+'<span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
 }
+function cardHTML(t){return toolRowHTML(t)}
+function favShortcutHTML(t){
+  return '<button type="button" class="fav-item" data-open="'+t.id+'" aria-label="'+esc(t.name)+'"><span class="fav-ic">'+icon(t.icon,24)+'</span><span>'+esc(shortLabel(t))+'</span></button>';
+}
+function renderHomeChips(){ /* category chips hidden in compact design; kept for compat */ const el=$("#homeCatChips"); if(el)el.innerHTML=""; }
 function renderHome(filter){
-  renderHomeChips();
   const q=(filter||"").trim().toLowerCase();
   const box=$("#homeLists"); let html="";
-  const match=t=>(homeCat==="all"||t.cat===homeCat)&&(!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
-  if(!q&&homeCat==="all"){
-    /* Popular: the user's own favourites and recents first, then the most
-       generally useful tools — always existing tools, never placeholders. */
-    const seen=new Set(),pop=[];
-    getFavs().concat(getRecent(),["scanner","img-tools","merge","compress","qr","scicalc"]).forEach(id=>{
-      if(TOOLMAP[id]&&!seen.has(id)){seen.add(id);pop.push(TOOLMAP[id])}
-    });
-    const top=pop.slice(0,6);
-    if(top.length)html+='<section class="cat"><h2>Popular tools <button type="button" class="viewall" data-viewall>View all</button></h2><div class="grid">'+top.map(cardHTML).join("")+'</div></section>';
+  if(q){
+    const ts=TOOLS.filter(t=>(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
+    html+='<div class="section-label">'+ts.length+' result'+(ts.length===1?"":"s")+'</div>';
+    html+= ts.length ? '<div class="tool-list">'+ts.map(toolRowHTML).join("")+'</div>' : '<p class="empty-note">No tools match &ldquo;'+esc(filter)+'&rdquo;. Try a shorter word.</p>';
+    box.innerHTML=html; return;
   }
+  /* Favourites: pinned favourites first, then recents, then sensible defaults — always real tools */
+  const seen=new Set(), favs=[];
+  getFavs().concat(getRecent(),["scicalc","qr","img-tools","merge"]).forEach(id=>{ if(TOOLMAP[id]&&!seen.has(id)){seen.add(id);favs.push(TOOLMAP[id])} });
+  const top=favs.slice(0,4);
+  if(top.length) html+='<div class="section-label">Favourites</div><div class="fav-row">'+top.map(favShortcutHTML).join("")+'</div>';
+  /* Recent strip if any and not already only favs */
+  const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean);
+  if(rec.length) html+='<div class="section-label">Recent</div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
+  html+='<div class="section-label">All tools</div><div class="cat-list">';
   CATS.forEach(c=>{
-    const ts=TOOLS.filter(t=>t.cat===c.id&&match(t));
-    if(ts.length)html+='<section class="cat"><h2>'+esc(c.name)+' <span>'+esc(c.sub)+'</span></h2><div class="grid">'+ts.map(cardHTML).join("")+'</div></section>';
+    const ts=TOOLS.filter(x=>x.cat===c.id);
+    const open=expandedCats.has(c.id);
+    html+='<div class="cat-row" data-cat-toggle="'+c.id+'" role="button" tabindex="0" aria-expanded="'+(open?"true":"false")+'"><span class="tile">'+icon(CAT_ICONS[c.id]||"pdf",20)+'</span><span class="rowmeta"><b>'+esc(c.name)+'</b><small>'+esc(c.sub)+'</small></span><span class="catcount">'+ts.length+(ts.length===1?' tool':' tools')+'</span><span class="chev'+(open?" open":"")+'" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
+    if(open) html+='<div class="cat-tools">'+ts.map(toolRowHTML).join("")+'</div>';
   });
-  if(!html)html='<p class="empty-note">No tools match “'+esc(filter)+'”. Try a shorter word.</p>';
+  html+='</div>';
   box.innerHTML=html;
-  const va=box.querySelector("[data-viewall]");if(va)va.addEventListener("click",()=>showView("tools"));
 }
 $("#homeFilterBtn").addEventListener("click",()=>{
   const chips=[{id:"all",name:"All tools"}].concat(CATS);
   openSheet("Filter by category","<p>Show tools from one category on the home screen.</p>",
     '<div class="chips">'+chips.map(c=>'<button class="chip" data-sheet-cat="'+c.id+'">'+esc(c.name)+'</button>').join("")+"</div>");
-  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;closeSheet();renderHome($("#searchInput").value)}));
+  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;expandedCats=new Set(homeCat==="all"?[]:[homeCat]);closeSheet();renderHome($("#searchInput").value)}));
 });
 
 /* navigation: tab views (home / tools / favourites / settings) + full-screen tool pages */
@@ -715,7 +780,7 @@ function showView(name){
   document.body.classList.remove("in-tool");
   VIEWS.forEach(v=>$("#"+v).classList.toggle("hidden",v!==name+"View"));
   $("#backBtn").classList.add("hidden");
-  $("#brandText").textContent="Toolbox";
+  $("#brandText").textContent="toolbox.";
   $("#toolBody").innerHTML="";
   if(name==="home")renderHome($("#searchInput").value);
   if(name==="tools")renderTools();
@@ -732,13 +797,22 @@ function renderTools(){
   const match=t=>(toolsCat==="all"||t.cat===toolsCat)&&(!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
   const ts=TOOLS.filter(match);
   $("#toolsCount").textContent=ts.length+" of "+TOOLS.length+" tools";
-  $("#toolsLists").innerHTML=ts.length?'<div class="grid">'+ts.map(cardHTML).join("")+'</div>'
-    :'<p class="empty-note">No tools match. Try a shorter word or another category.</p>';
+  if(!ts.length){$("#toolsLists").innerHTML='<p class="empty-note">No tools match. Try a shorter word or another category.</p>';return}
+  if(toolsCat==="all"&&!q){
+    let html="";
+    CATS.forEach(c=>{ const cts=ts.filter(x=>x.cat===c.id); if(cts.length) html+='<div class="section-label">'+esc(c.name)+'</div><div class="tool-list">'+cts.map(toolRowHTML).join("")+'</div>'; });
+    $("#toolsLists").innerHTML=html;
+  } else {
+    $("#toolsLists").innerHTML='<div class="tool-list" style="margin-top:10px">'+ts.map(toolRowHTML).join("")+'</div>';
+  }
 }
 function renderFavs(){
   const favs=getFavs().map(id=>TOOLMAP[id]).filter(Boolean);
-  $("#favsLists").innerHTML=favs.length?'<div class="grid">'+favs.map(cardHTML).join("")+'</div>'
-    :'<p class="empty-note">No favourites yet. Open any tool and tap its star, or tap the star on a tool card.</p>';
+  const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean).filter(x=>!getFavs().includes(x.id));
+  let html="";
+  if(favs.length) html+='<div class="section-label">Favourites</div><div class="tool-list">'+favs.map(toolRowHTML).join("")+'</div>';
+  if(rec.length) html+='<div class="section-label">Recent</div><div class="tool-list">'+rec.map(toolRowHTML).join("")+'</div>';
+  $("#favsLists").innerHTML=html||'<p class="empty-note">No favourites yet. Open any tool and tap its star, or tap the star on a tool row.</p>';
 }
 async function openTool(id,file){
   const t=TOOLMAP[id]; if(!t)return;
@@ -765,12 +839,14 @@ document.addEventListener("click",e=>{
     else if(currentView==="tools")renderTools();
     else if(currentView==="favs")renderFavs();
     return}
+  const ct=e.target.closest("[data-cat-toggle]"); if(ct){const cid=ct.dataset.catToggle; if(expandedCats.has(cid))expandedCats.delete(cid); else expandedCats.add(cid); renderHome($("#searchInput").value); return}
   const card=e.target.closest("[data-open]"); if(card){openTool(card.dataset.open);return}
 });
 document.addEventListener("keydown",e=>{
-  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".card[data-open]")){e.preventDefault();openTool(e.target.dataset.open)}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches){ if(e.target.matches("[data-cat-toggle]")){e.preventDefault();const cid=e.target.dataset.catToggle; if(expandedCats.has(cid))expandedCats.delete(cid); else expandedCats.add(cid); renderHome($("#searchInput").value)} else if(e.target.matches("[data-open]")){e.preventDefault();openTool(e.target.dataset.open)} }
 });
 $("#backBtn").addEventListener("click",()=>showView(currentView));
+const _hsb=$("#headerSettingsBtn"); if(_hsb)_hsb.addEventListener("click",()=>showView("settings"));
 $("#searchInput").addEventListener("input",e=>renderHome(e.target.value));
 $("#toolsSearch").addEventListener("input",()=>renderTools());
 $$("[data-nav]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.nav)));
@@ -783,7 +859,7 @@ function applyTheme(t){
   const dark=t==="dark";
   $$("[data-theme-icon]").forEach(el=>el.classList.toggle("hidden",el.dataset.themeIcon===(dark?"moon":"sun")));
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===t?"true":"false"));
-  const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#101012":"#ffffff");
+  const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#0a0a0b":"#ffffff");
 }
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
@@ -824,7 +900,7 @@ window.addEventListener("appinstalled",()=>{deferredInstall=null;updateInstallBt
 function updateInstallBtn(){const b=$("#installBtn");if(b)b.lastChild.textContent=deferredInstall?" Install app":" How to install"}
 $("#installBtn").addEventListener("click",async()=>{
   if(deferredInstall){
-    try{deferredInstall.prompt();await deferredInstall.userChoice}catch(e){}
+    try{deferredInstall["prompt"]();await deferredInstall.userChoice}catch(e){}
     deferredInstall=null;updateInstallBtn();return;
   }
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
