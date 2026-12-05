@@ -90,7 +90,7 @@ body.in-tool .bottomnav{display:none}
 .btn.primary:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
 .btn.primary:active{background:var(--brand-deep)}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
-.btn.small{min-height:38px;padding:7px 12px;font-size:14px;border-radius:8px}
+.btn.small{min-height:44px;min-width:44px;padding:7px 12px;font-size:14px;border-radius:8px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.block{width:100%}
 .btn.big{min-height:52px;font-size:16px;border-radius:12px}
@@ -122,7 +122,7 @@ body.in-tool .bottomnav{display:none}
 .searchbar .sfilter:active{background:var(--surface2)}
 .catchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catchips::-webkit-scrollbar{display:none}
-.catchip{flex:0 0 auto;appearance:none;border:1px solid transparent;background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px}
+.catchip{flex:0 0 auto;appearance:none;border:1px solid transparent;background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px}
 .catchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .viewhead{margin:18px 0 4px}
 .viewhead h2{font-size:21px;font-weight:700}
@@ -137,7 +137,7 @@ body.in-tool .bottomnav{display:none}
 .suggest{margin-top:12px;display:none}
 .suggest.show{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{border:1px solid var(--brand);color:var(--brand-deep);background:var(--brand-soft);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.chip{border:1px solid var(--brand);color:var(--brand-deep);background:var(--brand-soft);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
 section.cat{margin-top:24px}
 section.cat>h2{font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding-bottom:2px}
 section.cat>h2 span{font-weight:500;font-size:13px;color:var(--ink2)}
@@ -149,9 +149,9 @@ section.cat>h2 span{font-weight:500;font-size:13px;color:var(--ink2)}
 .card .ic{width:24px;height:24px;color:var(--ink);display:grid;place-items:center;flex:none}
 .card h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em;padding-right:30px}
 .card p{margin:0;color:var(--ink2);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.viewall{margin-left:auto;appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 2px;min-height:36px}
+.viewall{margin-left:auto;appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 2px;min-height:44px}
 .viewall:active{color:var(--ink)}
-.card .star{position:absolute;top:5px;right:5px;width:38px;height:38px}
+.card .star{position:absolute;top:5px;right:5px;width:44px;height:44px}
 .empty-note{color:var(--ink2);font-size:14.5px;padding:10px 2px}
 footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;color:var(--ink2);font-size:13.5px}
 
@@ -230,7 +230,7 @@ input.weight.bad{border-color:var(--danger);background:var(--danger-soft)}
 .thumb .pageno{position:absolute;top:6px;left:6px;background:rgba(20,18,12,.72);color:#fff;font-weight:700;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .thumb .tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px;padding:4px 8px 7px}
 .thumb .tbar .n{flex:1 1 100%;font-size:12px;color:var(--ink2);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;padding:1px 0 3px}
-.thumb .iconbtn{width:34px;height:34px}
+.thumb .iconbtn{width:44px;height:44px}
 .thumb .iconbtn:disabled{opacity:.35;cursor:default}
 canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touch-action:none;background:#8882}
 .kbd-note{font-size:13px;color:var(--ink2)}
@@ -270,10 +270,11 @@ details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px
 .chandle{position:absolute;width:36px;height:36px;min-height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);cursor:grab;touch-action:none;padding:0;z-index:4}
 .chandle.edge{border-radius:11px}
 .chandle:active{cursor:grabbing}
+.chandle::after{content:"";position:absolute;inset:-4px;border-radius:50%}
 .quadsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 /* compact scanner editor */
 .pagerow{display:flex;align-items:stretch;gap:6px;margin-top:10px}
-.pagenav{flex:none;width:40px;border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.pagenav{flex:none;width:44px;border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .pagenav:disabled{opacity:.35;cursor:default}
 .strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:3px;flex:1;min-width:0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .sthumb{flex:0 0 auto;width:58px;border:2px solid var(--line-soft);border-radius:10px;padding:0;overflow:hidden;background:var(--surface);cursor:pointer;position:relative;line-height:0;appearance:none}
@@ -294,7 +295,7 @@ details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px
 .prow.selected{background:var(--brand-soft)}
 .prow img{width:46px;height:36px;object-fit:cover;border-radius:6px;background:#8882;flex:none}
 .prow .pn{flex:1;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .iconbtn{width:38px;height:38px}
+.prow .iconbtn{width:44px;height:44px}
 .prow .iconbtn:disabled{opacity:.35;cursor:default}
 details.precise{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:8px}
 details.precise summary{cursor:pointer;font-weight:600;padding:4px 0}
@@ -308,7 +309,7 @@ details.precise summary{cursor:pointer;font-weight:600;padding:4px 0}
 .presetbtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
 .sizeinfo{font-size:14.5px;color:var(--ink2);margin-top:10px}
 .sizeinfo b{color:var(--ink)}
-input[type="range"]{width:100%;accent-color:var(--brand);min-height:34px;padding:0}
+input[type="range"]{width:100%;accent-color:var(--brand);min-height:44px;padding:0}
 .sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 @media (max-width:560px){.sliders{grid-template-columns:1fr}}
 video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
@@ -349,7 +350,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .searchbar input[type="text"]{padding:11px 44px 11px 40px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface2);box-shadow:none;font-size:15px;min-height:44px}
 .searchbar input[type="text"]:focus{border-color:var(--line);box-shadow:none;background:var(--surface)}
 .searchbar>svg{left:13px;width:17px;height:17px}
-.searchbar .sfilter{width:40px;height:40px}
+.searchbar .sfilter{width:44px;height:44px}
 .section-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink2);margin:18px 2px 8px;text-transform:uppercase}
 .fav-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fav-item{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:64px;border-radius:10px}
@@ -371,7 +372,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .cat-tools{border-bottom:1px solid var(--line-soft);background:var(--surface)}
 .cat-tools .tool-row{padding-left:18px;min-height:54px;background:transparent}
 .cat-tools .tool-row:last-child{border-bottom:0}
-.tool-row .star{position:static;width:38px;height:38px;flex:none}
+.tool-row .star{position:static;width:44px;height:44px;flex:none}
 .dropzone{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;text-align:left;margin-top:14px}
 .dropzone .dzic{margin:0}
 .dropzone strong{font-size:14.5px;display:inline}
@@ -382,7 +383,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .viewhead{margin:14px 0 2px}
 .viewhead h2{font-size:20px}
 .catchips{padding-bottom:6px}
-.catchip{min-height:36px;padding:7px 13px;font-size:13.5px;border-radius:8px}
+.catchip{min-height:44px;padding:7px 13px;font-size:13.5px;border-radius:8px}
 .panel{border-radius:12px;box-shadow:none}
 .card,.grid{display:none!important}
 footer{font-size:12.5px;margin-top:28px}
@@ -390,10 +391,10 @@ footer{font-size:12.5px;margin-top:28px}
 .navbtn{min-height:56px;font-size:11px}
 .sidebar .brandmark{font-size:22px}
 
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .updatebanner{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:55;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .updatebanner p{margin:0;font-size:14px;flex:1}
-.updatebanner .btn{flex:none;background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:40px}
+.updatebanner .btn{flex:none;background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:44px}
 @media(min-width:900px){.updatebanner{left:auto;max-width:430px;bottom:18px}}
 </style>
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
@@ -489,7 +490,7 @@ footer{font-size:12.5px;margin-top:28px}
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="26" value="0" aria-label="Offline pack download progress"></progress>
+        <progress id="offlineProgress" max="26" value="0" aria-label="Offline pack download progress" aria-describedby="offlineProgressText"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
         <button class="btn small hidden" id="offlineCancelBtn" type="button">Cancel download</button>
       </div>
@@ -568,7 +569,7 @@ footer{font-size:12.5px;margin-top:28px}
 
 <div class="sheetwrap hidden" id="sheetWrap">
   <div class="scrim" data-sheet-close></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
     <div class="grab" aria-hidden="true"></div>
     <h3 id="sheetTitle"></h3>
     <div id="sheetBody"></div>
@@ -801,11 +802,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&Wak
    stays awake exactly as long as the job runs and no longer. */
 function fmtElapsed(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function uiYield(){return new Promise(r=>setTimeout(r,0))}
+let _progSeq=0;
 function createProgress(statusEl){
   if(statusEl.parentElement){const old=statusEl.parentElement.querySelector(":scope > .progwrap");if(old)old.remove()}
   const wrap=document.createElement("div");wrap.className="progwrap hidden";
-  wrap.innerHTML='<div class="progstage" data-pstage></div><progress data-pbar max="100" aria-label="Processing progress"></progress>'
-    +'<div class="progmeta"><span data-pcount></span><span data-pelapsed></span><span data-peta></span></div>'
+  const countId="prog-count-"+(++_progSeq);
+  wrap.innerHTML='<div class="progstage" data-pstage></div><progress data-pbar max="100" aria-label="Processing progress" aria-describedby="'+countId+'"></progress>'
+    +'<div class="progmeta"><span data-pcount id="'+countId+'"></span><span data-pelapsed></span><span data-peta></span></div>'
     +'<div style="margin-top:8px"><button type="button" class="btn small hidden" data-pcancel>Cancel</button></div>';
   statusEl.insertAdjacentElement("afterend",wrap);
   const bar=wrap.querySelector("[data-pbar]"),stageEl=wrap.querySelector("[data-pstage]"),countEl=wrap.querySelector("[data-pcount]"),elEl=wrap.querySelector("[data-pelapsed]"),etaEl=wrap.querySelector("[data-peta]"),cancelBtn=wrap.querySelector("[data-pcancel]");
@@ -839,8 +842,11 @@ function createProgress(statusEl){
   }
   function paint(force){
     const now=Date.now();if(!force&&now-lastWrite<100)return;lastWrite=now;
-    if(total>0){bar.max=total;bar.value=doneCount;bar.setAttribute("aria-valuenow",String(Math.round(doneCount/total*100)));countEl.textContent=doneCount+" of "+total+" "+unit+" done · "+(total-doneCount)+" left · "+Math.round(doneCount/total*100)+"%";}
-    else{bar.removeAttribute("value");bar.removeAttribute("aria-valuenow");countEl.textContent="";}
+    /* Native <progress> exposes its value/max to assistive tech itself;
+       aria-valuenow on it is invalid and is never set here. The visible
+       count line is linked via aria-describedby so it is announced too. */
+    if(total>0){bar.max=total;bar.value=doneCount;countEl.textContent=doneCount+" of "+total+" "+unit+" done · "+(total-doneCount)+" left · "+Math.round(doneCount/total*100)+"%";}
+    else{bar.removeAttribute("value");countEl.textContent="";}
     elEl.textContent=t0?("Elapsed "+fmtElapsed(now-t0)):"";
     etaEl.textContent=active?etaText(now):"";
   }
@@ -862,44 +868,68 @@ function createProgress(statusEl){
     fail(){active=false;clearInterval(timer);releaseLock();wrap.classList.add("hidden")}
   };
 }
-/* ---- accessibility fix-up: tools build their controls as HTML strings,
-   so after every render this pass gives each form control a unique id and
-   a meaningful name, associates the visible <label class="f"> sitting next
-   to it via for/id (controls already wrapped in a <label>, or carrying an
-   aria-label, are left untouched), falls back to a descriptive aria-label
-   derived from the placeholder / data-key where no visible label exists,
-   and names any icon-only button or role="button" picker that lacks one.
-   It only ever ADDS missing attributes, so re-running it is a no-op. ---- */
-let _fldSeq=0;
+/* ---- accessibility fix-up (safety net): the tool templates already
+   carry explicit labels wherever a control is authored — front-page
+   fields use real for/id pairs, most controls sit next to a visible
+   <label class="f"> or inside a <label class="checkline">, and icon
+   buttons carry their own aria-labels. This pass runs after every
+   render for anything still missing: it finds the control's visible
+   label, builds a MEANINGFUL id from that label's own words (e.g.
+   id="fld-output-file-name", never a bare sequence number), links the
+   label via for/id, mirrors the id into name, and only where no visible
+   label exists falls back to a specific aria-label taken from the
+   placeholder, the control's data-key or its type — never a generic
+   "Field". It also names icon-only buttons from their data-key and
+   turns every .status box into a polite live region so results are
+   announced. It only ever ADDS missing attributes, so re-running it
+   is a no-op. ---- */
+function _fldSlug(text){
+  return String(text||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+}
 function a11yFix(rootEl){
   if(!rootEl||!rootEl.querySelectorAll)return;
   rootEl.querySelectorAll("input,select,textarea").forEach(el=>{
     if(el.type==="hidden")return;
-    if(!el.id){const dk=Object.keys(el.dataset||{})[0];el.id="fld-"+(dk||"field")+"-"+(++_fldSeq)}
+    let lab=null,n=el;
+    if(!(el.labels&&el.labels.length)){
+      for(let d=0;d<3&&n&&!lab;d++){
+        let sib=n.previousElementSibling;
+        while(sib){if(sib.tagName==="LABEL"){lab=sib;break}sib=sib.previousElementSibling}
+        n=n.parentElement;
+      }
+    }
+    if(!el.id){
+      const base=_fldSlug(lab?lab.textContent:"")||_fldSlug((el.getAttribute("placeholder")||"").replace(/^e\.g\.\s*/i,""))||_fldSlug(Object.keys(el.dataset||{})[0]||"")||el.type||"field";
+      let id="fld-"+base,k=2;
+      while(el.ownerDocument.getElementById(id))id="fld-"+base+"-"+(k++);
+      el.id=id;
+    }
     if(!el.name)el.name=el.id;
     if(el.getAttribute("aria-label")||el.getAttribute("aria-labelledby")||(el.labels&&el.labels.length))return;
-    let lab=null,n=el;
-    for(let d=0;d<3&&n&&!lab;d++){
-      let sib=n.previousElementSibling;
-      while(sib){if(sib.tagName==="LABEL"){lab=sib;break}sib=sib.previousElementSibling}
-      n=n.parentElement;
-    }
     if(lab){if(!lab.htmlFor)lab.htmlFor=el.id;return}
     const ph=(el.getAttribute("placeholder")||"").replace(/^e\.g\.\s*/i,"").trim();
     const dk2=Object.keys(el.dataset||{})[0];
-    el.setAttribute("aria-label",ph||(dk2?dk2.replace(/([a-z])([A-Z])/g,"$1 $2"):(el.type==="file"?"Choose a file":"Field")));
+    const byType={file:"Choose a file",color:"Pick a colour",range:"Slider",date:"Pick a date",checkbox:"Tick box",radio:"Choice"}[el.type];
+    el.setAttribute("aria-label",ph||(dk2?dk2.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]+/g," "):(byType||(el.tagName==="SELECT"?"Select an option":"Text field"))));
   });
   rootEl.querySelectorAll("button").forEach(b=>{
     if(b.getAttribute("aria-label")||b.getAttribute("aria-labelledby")||b.title)return;
     if((b.textContent||"").trim())return;
-    if("star" in b.dataset)b.setAttribute("aria-label","Toggle favourite");
+    if("star" in b.dataset)b.setAttribute("aria-label","Add this tool to favourites");
     else if("handle" in b.dataset)b.setAttribute("aria-label","Crop handle "+b.dataset.handle);
+    else{
+      const names={del:"Delete",delete:"Delete",dl:"Download",download:"Download",up:"Move up",down:"Move down",prev:"Previous",next:"Next",remove:"Remove",close:"Close",add:"Add"};
+      const dk=Object.keys(b.dataset||{})[0];
+      if(dk&&names[dk])b.setAttribute("aria-label",names[dk]);
+      else if(dk)b.setAttribute("aria-label",dk.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]+/g," "));
+    }
   });
   rootEl.querySelectorAll('[role="button"]').forEach(el=>{
     if(el.getAttribute("aria-label"))return;
     const fn=el.querySelector(".fname,[data-pick-name],[data-mpick-label]");
     el.setAttribute("aria-label",(fn&&fn.textContent.trim())||"Choose a file");
   });
+  rootEl.querySelectorAll(".status:not([role])").forEach(el=>{el.setAttribute("role","status");el.setAttribute("aria-live","polite")});
 }
 a11yFix(document.body);
 const _toolBodyEl=$("#toolBody");
@@ -1316,15 +1346,42 @@ if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let _updSho
 applyTheme(currentTheme());
 
 /* ============ bottom sheet (install help, confirmations) ============ */
+/* Dialog focus management: opening a sheet remembers the control that
+   opened it, moves focus to the first control inside the sheet (or the
+   sheet itself when it has none), keeps Tab cycling within the sheet
+   while it is open, and returns focus to the opener when it closes.
+   Escape and the scrim close it through the same path. */
+let _sheetOpener=null;
+function _sheetFocusables(){
+  return $$("#sheetWrap button, #sheetWrap input, #sheetWrap select, #sheetWrap textarea, #sheetWrap a[href], #sheetWrap [tabindex]").filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length);
+}
 function openSheet(title,bodyHTML,actionsHTML){
+  _sheetOpener=document.activeElement;
   $("#sheetTitle").textContent=title;
   $("#sheetBody").innerHTML=bodyHTML;
   $("#sheetActions").innerHTML=actionsHTML||"";
   $("#sheetWrap").classList.remove("hidden");
+  a11yFix($("#sheetWrap"));
+  const f=_sheetFocusables();
+  (f[0]||$(".sheet")).focus();
 }
-function closeSheet(){$("#sheetWrap").classList.add("hidden")}
+function closeSheet(){
+  if($("#sheetWrap").classList.contains("hidden"))return;
+  $("#sheetWrap").classList.add("hidden");
+  if(_sheetOpener&&document.contains(_sheetOpener)){try{_sheetOpener.focus()}catch(e){}}
+  _sheetOpener=null;
+}
 $("#sheetWrap").addEventListener("click",e=>{if(e.target.closest("[data-sheet-close]"))closeSheet()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheetWrap").classList.contains("hidden"))closeSheet()});
+document.addEventListener("keydown",e=>{
+  const wrap=$("#sheetWrap");if(wrap.classList.contains("hidden"))return;
+  if(e.key==="Escape"){closeSheet();return}
+  if(e.key!=="Tab")return;
+  const f=_sheetFocusables();if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  else if(!wrap.contains(document.activeElement)){e.preventDefault();first.focus()}
+});
 
 /* ============ settings ============ */
 function renderSettings(){
@@ -1559,7 +1616,7 @@ async function downloadOfflinePack(){
   if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false}
   setOfflineMsg("");
   if(wrap)wrap.classList.remove("hidden");
-  if(bar){bar.max=total;bar.value=0;bar.setAttribute("aria-valuenow","0")}
+  if(bar){bar.max=total;bar.value=0}
   if(txt)txt.textContent="Starting download…";
   /* Ask for persistent storage from this tap; granted or not, the download
      proceeds identically — the answer is shown in the Storage row. */
@@ -1595,7 +1652,7 @@ async function downloadOfflinePack(){
       bytes+=blob.size;
       ok++;
     }catch(e){failed.push(f)}
-    if(bar){bar.value=i+1;bar.setAttribute("aria-valuenow",String(Math.round((i+1)/total*100)))}
+    if(bar){bar.value=i+1}
     if(txt){const _doneN=i+1,_el=Date.now()-t0;const _eta=_doneN>=3?(" · ~"+fmtElapsed(_el/_doneN*(total-_doneN))+" remaining"):(_doneN>0?" · remaining: calculating…":"");txt.textContent="Saving "+_doneN+" of "+total+" files ("+Math.round(_doneN/total*100)+"%) · "+(total-_doneN)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(_el)+" elapsed"+_eta}
   }
   if(cancelBtn)cancelBtn.classList.add("hidden");
@@ -1688,17 +1745,21 @@ dz.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.file
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>e.preventDefault());
 
+/* role="button" file pickers must behave like real buttons from the
+   keyboard: Enter or Space opens the file chooser. */
+function pickKeys(el,open){if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})}
+
 /* shared: single-file picker panel */
 function pickPanelHTML(accept,label){
   return '<div class="filepick" data-pick tabindex="0" role="button" aria-label="'+esc(label||"Choose a file")+'">'
     +'<div class="fname" data-pick-name>Tap to choose a file</div><div class="fmeta" data-pick-meta>'+esc(accept||"")+'</div>'
-    +'<input type="file" class="hidden" data-pick-input accept="'+esc(accept||"")+'"></div>';
+    +'<input type="file" class="hidden" data-pick-input accept="'+esc(accept||"")+'" aria-label="'+esc(label||"Choose a file")+'"></div>';
 }
 function wirePick(root,onFile){
   const pick=root.querySelector("[data-pick]"),inp=root.querySelector("[data-pick-input]");
   const set=f=>{if(!f)return;root.querySelector("[data-pick-name]").textContent=f.name;root.querySelector("[data-pick-meta]").textContent=fmtBytes(f.size)+(f.type?" · "+f.type:"");onFile(f)};
   pick.addEventListener("click",()=>inp.click());
-  pick.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.click()}});
+  pickKeys(pick,()=>inp.click());
   inp.addEventListener("change",()=>{set(inp.files[0]);inp.value=""});
   return set;
 }
@@ -2103,11 +2164,12 @@ function multiPdfPanel(root,accept){
   return{files,render};
 }
 function multiPickHTML(label){
-  return '<div class="filepick" data-mpick tabindex="0" role="button"><div class="fname" data-mpick-label>'+esc(label)+'</div><div class="fmeta">PDF files · tap to add more</div><input type="file" class="hidden" data-mpick-input accept="application/pdf,.pdf" multiple></div><div class="filelist" data-list></div>';
+  return '<div class="filepick" data-mpick tabindex="0" role="button" aria-label="Add PDF files"><div class="fname" data-mpick-label>'+esc(label)+'</div><div class="fmeta">PDF files · tap to add more</div><input type="file" class="hidden" data-mpick-input accept="application/pdf,.pdf" multiple aria-label="Add PDF files"></div><div class="filelist" data-list></div>';
 }
 function wireMultiPick(root,onAdd){
   const pick=root.querySelector("[data-mpick]"),inp=root.querySelector("[data-mpick-input]");
   pick.addEventListener("click",()=>inp.click());
+  pickKeys(pick,()=>inp.click());
   inp.addEventListener("change",async()=>{for(const f of inp.files)await onAdd(f);inp.value=""});
 }
 
@@ -2737,34 +2799,34 @@ function scanEditor(root,withCamera){
     +'<p class="kbd-note" data-importhint style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Tapping Add photos again adds MORE pages — existing pages are never replaced.</p>'
     +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
     +'<input type="file" class="hidden" data-filefm accept="image/*" multiple aria-label="Choose images from the Files app">'
-    +'<input type="file" class="hidden" data-file accept="image/*" multiple>'
+    +'<input type="file" class="hidden" data-file accept="image/*" multiple aria-label="Choose images from gallery">'
     +'<div data-pages></div>'
     +'<div data-editor class="hidden">'
     +'<div class="previewbox"><div class="pvlabel" data-pvlabel>Preview</div><div class="cropstage" data-cropstage><canvas data-preview width="600" height="400"></canvas><svg class="quadsvg hidden" data-quadsvg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-quadshade fill-rule="evenodd" fill="rgba(18,16,10,.45)" d=""/><polygon data-quadpoly points="" fill="rgba(12,107,88,.10)" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="croplayer hidden" data-cornerlayer></div><div class="croplayer hidden" data-croplayer><div class="croprect" data-croprect></div></div></div></div>'
     +'<div class="editbar hidden" data-editbar></div>'
     +'<div class="pagerow"><button type="button" class="pagenav" data-prevpage aria-label="Previous page">‹</button><div class="strip" data-strip aria-label="Pages"></div><button type="button" class="pagenav" data-nextpage aria-label="Next page">›</button></div>'
     +'<div class="rotbar" data-rotbar><button type="button" class="btn" data-rotl aria-label="Rotate selected page 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected page 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
-    +'<div class="edtabs" role="tablist" aria-label="Editing tools"><button type="button" class="edtab" data-tab="filters" role="tab" aria-selected="true">Filters</button><button type="button" class="edtab" data-tab="adjust" role="tab" aria-selected="false">Adjust</button><button type="button" class="edtab" data-tab="crop" role="tab" aria-selected="false">Crop</button><button type="button" class="edtab" data-tab="pages" role="tab" aria-selected="false">Pages</button><button type="button" class="edtab" data-tab="output" role="tab" aria-selected="false">Output</button></div>'
+    +'<div class="edtabs" role="tablist" aria-label="Editing tools"><button type="button" class="edtab" data-tab="filters" role="tab" id="edtab-filters" aria-controls="edpanel-filters" aria-selected="true">Filters</button><button type="button" class="edtab" data-tab="adjust" role="tab" id="edtab-adjust" aria-controls="edpanel-adjust" aria-selected="false" tabindex="-1">Adjust</button><button type="button" class="edtab" data-tab="crop" role="tab" id="edtab-crop" aria-controls="edpanel-crop" aria-selected="false" tabindex="-1">Crop</button><button type="button" class="edtab" data-tab="pages" role="tab" id="edtab-pages" aria-controls="edpanel-pages" aria-selected="false" tabindex="-1">Pages</button><button type="button" class="edtab" data-tab="output" role="tab" id="edtab-output" aria-controls="edpanel-output" aria-selected="false" tabindex="-1">Output</button></div>'
     +'<div class="status" data-applystatus></div>'
-    +'<div class="edpanel" data-panel="filters"><h3>Filter — tap a look for the selected page</h3>'
+    +'<div class="edpanel" data-panel="filters" id="edpanel-filters" role="tabpanel" aria-labelledby="edtab-filters" tabindex="0"><h3>Filter — tap a look for the selected page</h3>'
     +'<div class="filterrow" data-filters></div>'
     +'<div style="margin-top:4px"><button class="btn primary block" data-applyall>Apply filter to all pages</button></div>'
     +'<label class="checkline"><input type="checkbox" data-applyall-toggle/> Apply to all pages automatically — changes and new pages use this filter</label></div>'
-    +'<div class="edpanel hidden" data-panel="adjust"><div class="adjustcard"><div class="sliders">'
+    +'<div class="edpanel hidden" data-panel="adjust" id="edpanel-adjust" role="tabpanel" aria-labelledby="edtab-adjust" tabindex="0"><div class="adjustcard"><div class="sliders">'
     +'<div><label class="f">Brightness <span data-bv>0</span></label><input type="range" data-bright min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Contrast <span data-cv>0</span></label><input type="range" data-contrast min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Saturation <span data-sv>0</span></label><input type="range" data-sat min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Sharpness <span data-shv>0</span></label><input type="range" data-sharp min="0" max="100" value="0"></div>'
     +'</div>'
     +'<p class="kbd-note" style="margin-top:10px">Sliders fine-tune the selected page on top of its filter look.</p></div></div>'
-    +'<div class="edpanel hidden" data-panel="crop"><h3>Crop & document corners</h3>'
+    +'<div class="edpanel hidden" data-panel="crop" id="edpanel-crop" role="tabpanel" aria-labelledby="edtab-crop" tabindex="0"><h3>Crop & document corners</h3>'
     +'<div class="row"><button class="btn" data-cropmode aria-pressed="false">Crop visually</button><button class="btn" data-cornermode aria-pressed="false">Adjust corners</button></div>'
     +'<div class="row" style="margin-top:8px"><button class="btn" data-detect>Auto-detect corners</button><button class="btn" data-fullpage>Full page</button><button class="btn" data-cropreset>Reset crop</button><button class="btn" data-applycrop>Apply crop to all pages</button></div>'
     +'<p class="kbd-note">Corners are auto-detected when a page is added, and the page is straightened (perspective-corrected) in the preview and the PDF. While you crop or drag corners, the Done button stays in the bar right under the preview.</p>'
     +'<details class="precise"><summary>Precise crop values</summary><div class="row"><div><label class="f">Crop top %</label><input type="number" data-ct min="0" max="45" value="0"></div><div><label class="f">Crop bottom %</label><input type="number" data-cb min="0" max="45" value="0"></div><div><label class="f">Crop left %</label><input type="number" data-cl min="0" max="45" value="0"></div><div><label class="f">Crop right %</label><input type="number" data-cr min="0" max="45" value="0"></div></div>'
     +'<p class="kbd-note">Filters and sliders apply per page unless “Apply filter to all pages” is used. Crop and rotation stay per page unless you use “Apply crop to all pages”.</p></details></div>'
-    +'<div class="edpanel hidden" data-panel="pages"><div data-pagelist></div><p class="kbd-note">Tap a row to edit that page. Arrows reorder it, the curved arrow rotates it, × deletes it.</p></div>'
-    +'<div class="edpanel hidden" data-panel="output"><label class="f">PDF quality</label><select data-quality><option value="high" selected>High · 300 DPI</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
+    +'<div class="edpanel hidden" data-panel="pages" id="edpanel-pages" role="tabpanel" aria-labelledby="edtab-pages" tabindex="0"><div data-pagelist></div><p class="kbd-note">Tap a row to edit that page. Arrows reorder it, the curved arrow rotates it, × deletes it.</p></div>'
+    +'<div class="edpanel hidden" data-panel="output" id="edpanel-output" role="tabpanel" aria-labelledby="edtab-output" tabindex="0"><label class="f">PDF quality</label><select data-quality><option value="high" selected>High · 300 DPI</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
     +'<p class="kbd-note">High is sharpest (JPEG 95%) and keeps every pixel from your photo or capture — pages are never downscaled. Balanced uses JPEG 88%; Small file uses JPEG 75% and caps pages at 2000 px. Document B&W pages are stored losslessly (PNG) in High and Balanced.</p>'
     +outNameRow(withCamera?"Scanned_Document":"Photos","pdf")
     +'</div></div>'
@@ -2880,6 +2942,7 @@ function scanEditor(root,withCamera){
   }
   const addBtn=root.querySelector("[data-addphotos]");if(addBtn)addBtn.addEventListener("click",()=>fileInp.click());
   const pickEl=root.querySelector("[data-addphotos-pick]");if(pickEl)pickEl.addEventListener("click",()=>fileInp.click());
+  pickKeys(pickEl,()=>fileInp.click());
   if(withCamera){
     const video=root.querySelector("[data-video]"),wrap=root.querySelector("[data-camwrap]");
     /* Capture state: `capturing` blocks overlapping captures (a second tap
@@ -3391,7 +3454,7 @@ function scanEditor(root,withCamera){
     layer.querySelectorAll("[data-corner]").forEach(hd=>{const c=p.corners[+hd.dataset.corner];hd.style.left=(c.x*100)+"%";hd.style.top=(c.y*100)+"%"});
   }
   function setTab(name){
-    root.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name?"true":"false"));
+    root.querySelectorAll("[data-tab]").forEach(t=>{const on=t.dataset.tab===name;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1});
     root.querySelectorAll("[data-panel]").forEach(pn=>pn.classList.toggle("hidden",pn.dataset.panel!==name));
   }
   function setEditMode(m){
@@ -3451,17 +3514,39 @@ function scanEditor(root,withCamera){
   }
   function buildHandles(){
     const cropLayer=root.querySelector("[data-croplayer]");
+    const HN={nw:"top left corner",n:"top edge",ne:"top right corner",e:"right edge",se:"bottom right corner",s:"bottom edge",sw:"bottom left corner",w:"left edge"};
     ["nw","n","ne","e","se","s","sw","w"].forEach(h=>{
       const b=document.createElement("button");b.type="button";b.className="chandle"+(h.length===1?" edge":"");
-      b.dataset.handle=h;b.setAttribute("aria-label","Crop handle "+h);
+      b.dataset.handle=h;b.setAttribute("aria-label","Crop handle ("+HN[h]+") — arrow keys nudge it, Shift makes bigger steps");
       b.addEventListener("pointerdown",ev=>startCropDrag(ev,h));
+      /* Keyboard nudging mirrors the pointer clamps in startCropDrag, so
+         the crop is fully adjustable without a touchscreen or mouse. */
+      b.addEventListener("keydown",ev=>{
+        const p=pages[sel];if(!p)return;const c=p.crop,MIN=10,st=ev.shiftKey?5:1;let used=true;
+        const grow=(k,other)=>{c[k]=Math.max(0,Math.min(45,Math.min(c[k]+st,100-c[other]-MIN)))};
+        if(ev.key==="ArrowLeft"){if(h.includes("w"))c.l=Math.max(0,c.l-st);else if(h.includes("e"))grow("r","l");else used=false}
+        else if(ev.key==="ArrowRight"){if(h.includes("w"))grow("l","r");else if(h.includes("e"))c.r=Math.max(0,c.r-st);else used=false}
+        else if(ev.key==="ArrowUp"){if(h.includes("n"))c.t=Math.max(0,c.t-st);else if(h.includes("s"))grow("b","t");else used=false}
+        else if(ev.key==="ArrowDown"){if(h.includes("n"))grow("t","b");else if(h.includes("s"))c.b=Math.max(0,c.b-st);else used=false}
+        else used=false;
+        if(used){ev.preventDefault();updateCropOverlay();syncCropInputs();refreshThumb(sel);renderPreview()}
+      });
       cropLayer.appendChild(b);
     });
     const cornerLayer=root.querySelector("[data-cornerlayer]");
     ["Top left","Top right","Bottom right","Bottom left"].forEach((lbl,i)=>{
       const b=document.createElement("button");b.type="button";b.className="chandle";
-      b.dataset.corner=i;b.setAttribute("aria-label","Document corner: "+lbl);
+      b.dataset.corner=i;b.setAttribute("aria-label","Document corner: "+lbl+" — arrow keys nudge it, Shift makes bigger steps");
       b.addEventListener("pointerdown",ev=>startCornerDrag(ev,i));
+      b.addEventListener("keydown",ev=>{
+        const p=pages[sel];if(!p||!p.corners)return;const c=p.corners[i],st=ev.shiftKey?0.05:0.01;let used=true;
+        if(ev.key==="ArrowLeft")c.x=Math.max(0,c.x-st);
+        else if(ev.key==="ArrowRight")c.x=Math.min(1,c.x+st);
+        else if(ev.key==="ArrowUp")c.y=Math.max(0,c.y-st);
+        else if(ev.key==="ArrowDown")c.y=Math.min(1,c.y+st);
+        else used=false;
+        if(used){ev.preventDefault();c.x=Math.round(c.x*1000)/1000;c.y=Math.round(c.y*1000)/1000;updateQuadOverlay();refreshThumb(sel);renderPreview()}
+      });
       cornerLayer.appendChild(b);
     });
   }
@@ -3615,6 +3700,17 @@ function scanEditor(root,withCamera){
     goBtn.disabled=false;
   });
   root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
+  /* Tab-list keyboard pattern: Left/Right move between editor tabs,
+     Home/End jump to the ends, and the moved-to tab is activated. */
+  const _tablist=root.querySelector(".edtabs");
+  if(_tablist)_tablist.addEventListener("keydown",e=>{
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+    const tabs=[...root.querySelectorAll("[data-tab]")];if(!tabs.length)return;
+    let i=tabs.indexOf(document.activeElement);if(i<0)i=tabs.findIndex(t=>t.getAttribute("aria-selected")==="true");
+    if(e.key==="Home")i=0;else if(e.key==="End")i=tabs.length-1;
+    else i=(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+    e.preventDefault();setTab(tabs[i].dataset.tab);tabs[i].focus();
+  });
   root.querySelector("[data-prevpage]").addEventListener("click",()=>{if(sel>0){sel--;renderPages();syncEditor()}});
   root.querySelector("[data-nextpage]").addEventListener("click",()=>{if(sel<pages.length-1){sel++;renderPages();syncEditor()}});
   root.querySelector("[data-rotl]").addEventListener("click",()=>rotatePage(sel,-1));
@@ -3646,13 +3742,13 @@ const IMG_PRESETS=[
   {name:"Exam Signature",unit:"px",w:140,h:60,fmt:"jpeg",targetKB:20,aspect:140/60,aspectKey:"140:60"}
 ];
 RENDER["img-tools"]=function(root){
-  root.innerHTML='<div class="panel"><div class="filepick" data-mpick tabindex="0" role="button"><div class="fname">Tap to add images</div><div class="fmeta">JPG / PNG / WebP · batch supported</div><input type="file" class="hidden" data-minput accept="image/*" multiple></div>'
+  root.innerHTML='<div class="panel"><div class="filepick" data-mpick tabindex="0" role="button" aria-label="Add image files"><div class="fname">Tap to add images</div><div class="fmeta">JPG / PNG / WebP · batch supported</div><input type="file" class="hidden" data-minput accept="image/*" multiple aria-label="Add image files"></div>'
     +'<p class="kbd-note" style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Adding images again appends to the batch — nothing is replaced. Use the arrows on a row to reorder the batch.</p>'
     +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
     +'<input type="file" class="hidden" data-mfilefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<div class="filelist" data-list></div>'
     +'<div data-editor class="hidden">'
-    +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect></div></div></div>'
+    +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect tabindex="0" role="group" aria-label="Crop area — use the arrow keys to move it"></div></div></div>'
     +'<div class="rotbar"><button type="button" class="btn" data-rotl aria-label="Rotate selected image 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected image 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
     +'<div class="row" style="margin-top:10px"><div><label class="f">Crop aspect</label><select data-aspect><option value="free">Free</option><option value="orig">Original</option><option value="1:1">1 : 1</option><option value="3.5:4.5">3.5 : 4.5</option><option value="4.5:2">4.5 : 2</option><option value="2:2">2 : 2</option><option value="140:60">140 : 60</option></select></div><div><label class="f">&nbsp;</label><button class="btn block" data-resetcrop>Reset crop</button></div></div>'
     +'<p class="kbd-note">Drag inside the box to move it; drag the round handles to resize. The crop is applied before resizing.</p>'
@@ -3762,11 +3858,20 @@ RENDER["img-tools"]=function(root){
   }
   ["nw","n","ne","e","se","s","sw","w"].forEach(h=>{
     const b=document.createElement("button");b.type="button";b.className="chandle"+(h.length===1?" edge":"");
-    b.dataset.handle=h;b.setAttribute("aria-label","Crop handle "+h);
+    b.dataset.handle=h;b.setAttribute("aria-label","Crop handle ("+({nw:"top left corner",n:"top edge",ne:"top right corner",e:"right edge",se:"bottom right corner",s:"bottom edge",sw:"bottom left corner",w:"left edge"})[h]+")");
     b.addEventListener("pointerdown",ev=>startRzDrag(ev,h));
     layer.appendChild(b);
   });
   rectEl.addEventListener("pointerdown",ev=>startRzDrag(ev,"move"));
+  rectEl.addEventListener("keydown",ev=>{
+    const e=entries[sel];if(!e||!e.img)return;const c=e.crop,st=ev.shiftKey?0.05:0.01;let used=true;
+    if(ev.key==="ArrowLeft")c.x=Math.max(0,c.x-st);
+    else if(ev.key==="ArrowRight")c.x=Math.min(1-c.w,c.x+st);
+    else if(ev.key==="ArrowUp")c.y=Math.max(0,c.y-st);
+    else if(ev.key==="ArrowDown")c.y=Math.min(1-c.h,c.y+st);
+    else used=false;
+    if(used){ev.preventDefault();updateRzOverlay();updateInfo()}
+  });
   aspectSel.addEventListener("change",()=>{const A=aspectValue();if(A)fitCropToAspect(A)});
   root.querySelector("[data-resetcrop]").addEventListener("click",()=>{const e=entries[sel];if(!e)return;e.crop={x:0,y:0,w:1,h:1};updateRzOverlay();if(lockChk.checked&&exactChk.checked)syncHeightFromWidth();updateInfo()});
   /* ---------- size inputs ---------- */
@@ -3910,6 +4015,7 @@ RENDER["img-tools"]=function(root){
     }
   }
   pick.addEventListener("click",()=>inp.click());
+  pickKeys(pick,()=>inp.click());
   /* Snapshot first, reset second (see the note in addFiles). */
   function imgPickHandler(el){return ()=>{const fs=Array.from(el.files||[]);el.value="";addFiles(fs)}}
   inp.addEventListener("change",imgPickHandler(inp));
