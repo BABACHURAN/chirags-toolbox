@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.2.5', /APP_VERSION\s*=\s*"1\.2\.5"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.5'));
+check('APP_VERSION 1.2.6', /APP_VERSION\s*=\s*"1\.2\.6"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.6'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -35,12 +35,12 @@ for (const icon of manifest.icons) check('icon exists ' + icon.src, exists(icon.
 // Offline resources: parse OFFLINE lists from index
 const libs = [...index.matchAll(/OFFLINE_LIBS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
 const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
-check('8 offline libs (ExcelJS removed)', libs.length === 8, String(libs.length));
+check('7 offline libs (ExcelJS removed, lib-9/qpdf.js deduped)', libs.length === 7, String(libs.length));
 check('ExcelJS lib-1 not in offline libs', !libs.includes('assets/lib-1.js'));
 check('pdf.js mjs in offline libs', libs.includes('assets/lib-6.mjs') && libs.includes('assets/lib-7.mjs'));
-check('11 offline tool modules', tools.length === 11, String(tools.length));
+check('16 offline tool modules', tools.length === 16, String(tools.length));
 for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
-for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/qpdf.wasm','assets/qpdf.js'])
+for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/app.css','assets/qpdf.wasm','assets/qpdf.js'])
   check('shell file exists ' + f, exists(f));
 
 // Tool registry count
@@ -53,7 +53,8 @@ for (const f of tools) {
   catch (e) { check('syntax ' + f, false, e.message); }
 }
 
-// Feature markers
+// Feature markers (index.html + lazy tool modules: scanner features moved to tool-scanner.js in v1.2.6)
+const featureHaystack = index + tools.map(f => read(f)).join('\n');
 for (const [name, needle] of [
   ['torch capability detection', 'getCapabilities'],
   ['torch applyConstraints', 'torch'],
@@ -64,7 +65,7 @@ for (const [name, needle] of [
   ['CSV formula guard', 'csvCellSafe'],
   ['CSP meta', 'Content-Security-Policy'],
   ['share button', 'Share Toolbox'],
-]) check('feature: ' + name, index.includes(needle));
+]) check('feature: ' + name, featureHaystack.includes(needle));
 
 // Graph regression maths (independent recomputation)
 function regress(xs, ys) {
@@ -106,10 +107,10 @@ if (PDFLib) {
   check('N-up one sheet', nupDoc.getPageCount() === 1);
 }
 
-// v1.2.5 dependency + cache consistency checks
+// v1.2.6 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
-check('25 offline hashes embedded', hashPairs.length === 25, String(hashPairs.length));
+check('30 offline hashes embedded', hashPairs.length === 30, String(hashPairs.length));
 for (const [, file, expected] of hashPairs) {
   const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
   check('sha256 ' + file, actual === expected);

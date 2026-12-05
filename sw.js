@@ -1,6 +1,6 @@
-// Chirag's Toolbox service worker v1.2.5 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.2.6 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.2.5.
+// - This worker owns exactly one cache: chirags-toolbox-v1.2.6.
 // - Versioned assets (?v=1.2.5) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
@@ -13,35 +13,40 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.2.5';
-const CACHE = 'chirags-toolbox-v1.2.5';
-const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const VERSION = '1.2.6';
+const CACHE = 'chirags-toolbox-v1.2.6';
+const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
-  "assets/qpdf.wasm": "69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
-  "assets/qpdf.js": "c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
-  "assets/lib-2.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
-  "assets/lib-3.js": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
-  "assets/lib-4.js": "e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54",
-  "assets/lib-5.js": "83dd8e5ae29436bd3d3ef4f4a915125b3951264994c25de0359d3fbd105abe15",
-  "assets/lib-6.mjs": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
-  "assets/lib-7.mjs": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
-  "assets/lib-8.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/lib-9.js": "c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
-  "assets/tool-scicalc.js": "e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
-  "assets/tool-qr.js": "c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
-  "assets/tool-receipt.js": "2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
-  "assets/tool-pdf-watermark.js": "e84dda890d9cf8723f30d6a5a50c55c332cd187eebaf109c4fec9cdf56fa34b7",
-  "assets/tool-pdf-sign.js": "9eab206f16976332d7cdd4181b1b3c26bfb10b3ec3a6277a0c4367fedd627ee2",
-  "assets/tool-pdf-organizer.js": "de8fbf0fcdb64b16f7b19b328913b52188240dae252168fb93b8bd14cfb8b437",
-  "assets/tool-pdf-nup.js": "adcf75b3215f2c4ac503948f230c4182da0cfc174f87cb5d5da7919bcd02fc42",
-  "assets/tool-frontpage.js": "7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
-  "assets/tool-unit-converter.js": "c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
-  "assets/tool-graph-plotter.js": "5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
-  "assets/tool-passport.js": "b1bffb44a34acc467c704cf8a219c54745f8ed4eb404a7676e7b95ced8c6dafc",
-  "manifest.webmanifest": "2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
-  "icon.svg": "1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
-  "icon-192.png": "557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
-  "icon-512.png": "d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
+  "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
+  "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
+  "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
+  "assets/app.css":"d9f16ac7c5bb5212858fd4e0d2fedc963a7e6cef01adbe8e81b1a145d7b5de17",
+  "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
+  "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
+  "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
+  "assets/lib-3.js":"0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+  "assets/lib-4.js":"e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54",
+  "assets/lib-5.js":"83dd8e5ae29436bd3d3ef4f4a915125b3951264994c25de0359d3fbd105abe15",
+  "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
+  "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
+  "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
+  "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
+  "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
+  "assets/tool-pdf-watermark.js":"e84dda890d9cf8723f30d6a5a50c55c332cd187eebaf109c4fec9cdf56fa34b7",
+  "assets/tool-pdf-sign.js":"9eab206f16976332d7cdd4181b1b3c26bfb10b3ec3a6277a0c4367fedd627ee2",
+  "assets/tool-pdf-organizer.js":"de8fbf0fcdb64b16f7b19b328913b52188240dae252168fb93b8bd14cfb8b437",
+  "assets/tool-pdf-nup.js":"adcf75b3215f2c4ac503948f230c4182da0cfc174f87cb5d5da7919bcd02fc42",
+  "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
+  "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
+  "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
+  "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
+  "assets/tool-passport.js":"beb3447fa65206708373420f37d66e25662d46d27d0047940dff4886f94c02dc",
+  "assets/tool-spreadsheet.js":"a12e96290e58050495e38e31b50bd4bd3fd87290338fd019d5d27406dbd4831b",
+  "assets/tool-pdf-tools.js":"50f8d1441c0c12b0d0c7964c0b188234943b556274067e0eab7f7ef5addff13f",
+  "assets/tool-scanner.js":"5fbabe54306ef8559a2974018bab3f60997179014b53b69281e727eb459fc5fa",
+  "assets/tool-image-tools.js":"169490f0a780b44b3cc8be1cf7a74ed85921f982d1650ab5d8cf9a8ef7a2058e"
 };
 
 function scopePath() { return new URL(self.registration.scope).pathname; }

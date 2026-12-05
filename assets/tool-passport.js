@@ -220,35 +220,11 @@ function ppPngDpi300(b){
 }
 /*PASSPORT-CORE-END*/
 
-/* v1.2.4: lazy loader for the official Turnstile script. It runs ONLY
-   when Remove Background is tapped in this tool — never at app load,
-   never for any other tool, never during offline editing or export —
-   and the script is never cached into the offline pack (it is not in
-   OFFLINE_FILES and the service worker never sees a request for it
-   from anywhere else). A failed or hung load clears the cached
-   promise so a later tap can try again, and rejects so the caller can
-   tell the user verification could not load — WITHOUT uploading
-   anything. The 20 s cap turns a blocked/hung script into that clear
-   error instead of an endless wait. */
-let _ppTsLoad=null;
-function ppLoadTurnstile(){
-  if(window.turnstile&&typeof window.turnstile.render==="function")return Promise.resolve(window.turnstile);
-  if(_ppTsLoad)return _ppTsLoad;
-  _ppTsLoad=new Promise((resolve,reject)=>{
-    const s=document.createElement("script");
-    s.src=PP_TURNSTILE_SRC;s.async=true;
-    const timer=setTimeout(()=>fail(new Error("Turnstile script load timed out")),20000);
-    function fail(e){clearTimeout(timer);_ppTsLoad=null;try{s.remove()}catch(err){}reject(e)}
-    s.onload=()=>{
-      clearTimeout(timer);
-      if(window.turnstile&&typeof window.turnstile.render==="function")resolve(window.turnstile);
-      else fail(new Error("Turnstile script loaded without its API"));
-    };
-    s.onerror=()=>fail(new Error("Turnstile script failed to load"));
-    document.head.appendChild(s);
-  });
-  return _ppTsLoad;
-}
+/* v1.2.6: the Turnstile script loader moved to the shared cloud
+   module (assets/cloud-api.js — cloudLoadTurnstile), which openTool()
+   loads before this module (TOOL_DEPS). Behaviour is unchanged:
+   lazy, only on the Remove Background tap, never in the offline
+   pack. */
 
 RENDER["passport-photo"]=function(root){
   const S={
@@ -601,64 +577,25 @@ RENDER["passport-photo"]=function(root){
     if(!blob||blob.size>PP_MAX_UPLOAD)throw new Error("This photo is too large to shrink under the 5 MB upload limit on this device. Keeping the original instead.");
     return {blob:blob,type:"image/jpeg",note:"Your photo was "+fmtBytes(S.snap.size)+", so a smaller copy ("+fmtBytes(blob.size)+") was made on this device to fit the 5 MB upload limit. Only that copy is sent."};
   }
-  /* ----- v1.2.4 Cloudflare Turnstile bot verification -----
+  /* ----- Cloudflare Turnstile bot verification (v1.2.4; v1.2.6: the
+     widget lifecycle now lives in the shared cloud module,
+     assets/cloud-api.js — cloudVerifySession) -----
      One fresh, single-use token per background-removal operation. The
-     widget is rendered explicitly into [data-turnstile] only for the
-     duration of the check and removed after every operation; the
-     token lives only in a local variable in the request handler, is
-     sent exactly once in the X-Turnstile-Token header, and is never
-     persisted (not localStorage, not IndexedDB, not the offline
-     pack). Expired, timed-out and error callbacks mark the token
-     dead — it is never reused, and no upload happens without a
-     token: there is deliberately no unverified fallback path. */
-  let tsWidgetId=null;
-  function tsCleanup(){
-    if(tsWidgetId!==null){
-      try{if(window.turnstile&&typeof window.turnstile.remove==="function")window.turnstile.remove(tsWidgetId)}catch(e){}
-      tsWidgetId=null;
-    }
-    const box=q("turnstile");
-    if(box){box.innerHTML="";box.classList.add("hidden")}
-  }
-  function tsError(code){const e=new Error("turnstile-"+code);e.tsCode=code;return e}
-  /* Resolves with the fresh token; rejects with a tsError whose
-     tsCode is "blocked" (script could not load — ad-blocker, no
-     internet, CSP), "failed" (widget error / verification did not
-     pass), "expired", "timeout" (challenge or overall wait cap) or
-     "cancelled" (Cancel button / tool closed / superseded). The
-     Cancel path reaches the pending wait through S.verifyReject. */
-  function runTurnstile(stale){
-    return new Promise((resolve,reject)=>{
-      let settled=false;
-      const cancel=()=>finish(reject,tsError("cancelled"));
-      const finish=(fn,val)=>{if(settled)return;settled=true;S.verifyReject=null;fn(val)};
-      S.verifyReject=cancel;
-      (async()=>{
-        let ts;
-        try{ts=await ppLoadTurnstile()}
-        catch(e){finish(reject,tsError("blocked"));return}
-        if(settled)return;
-        if(stale()){finish(reject,tsError("cancelled"));return}
-        const box=q("turnstile");
-        box.innerHTML="";box.classList.remove("hidden");
-        /* A challenge the user walks away from must not hold the
-           processing lock (or a half-open widget) forever. */
-        const waitTimer=setTimeout(()=>finish(reject,tsError("timeout")),120000);
-        const done=(fn,val)=>{clearTimeout(waitTimer);finish(fn,val)};
-        S.verifyReject=()=>{clearTimeout(waitTimer);finish(reject,tsError("cancelled"))};
-        try{
-          tsWidgetId=ts.render(box,{
-            sitekey:PP_TURNSTILE_KEY,
-            action:PP_TURNSTILE_ACTION,
-            callback:t=>done(resolve,t),
-            "expired-callback":()=>done(reject,tsError("expired")),
-            "error-callback":()=>done(reject,tsError("failed")),
-            "timeout-callback":()=>done(reject,tsError("timeout"))
-          });
-        }catch(e){clearTimeout(waitTimer);finish(reject,tsError("failed"))}
-      })();
-    });
-  }
+     session renders the widget explicitly into [data-turnstile] only
+     for the duration of the check and removes it after every
+     operation; the token lives only in a local variable in the
+     request handler, is sent exactly once in the X-Turnstile-Token
+     header, and is never persisted (not localStorage, not IndexedDB,
+     not the offline pack). Verification failures reject with a
+     cloudError whose cloudCode is "blocked" (script could not load —
+     ad-blocker, no internet, CSP), "failed" (widget error /
+     verification did not pass), "expired", "verify-timeout"
+     (challenge or overall wait cap) or "cancelled" (Cancel button /
+     tool closed / superseded). The Cancel path reaches the pending
+     wait through S.verifyReject, which the session's cancel hook
+     keeps up to date. No upload ever happens without a token. */
+  const tsSession=cloudVerifySession();
+  function tsCleanup(){tsSession.cleanup()}
   q("remove-bg").addEventListener("click",async()=>{
     if(!S.snap||S.busy)return;
     /* AUD-003: this request owns (reqGen, photoGen). The generation is
@@ -686,23 +623,22 @@ RENDER["passport-photo"]=function(root){
          Turnstile token is obtained for this one operation, and the
          photo leaves the device only after verification passes. If
          the script is blocked, verification fails/expires/times out
-         or the user cancels, runTurnstile rejects and NO upload
+         or the user cancels, the verification rejects and NO upload
          happens — there is no unverified fallback. */
       statusBox(s1,"info",(prep.note?esc(prep.note)+" ":"")+"Verifying you&rsquo;re human&hellip; a short challenge may appear below.");
-      let token=await runTurnstile(stale);
+      let token=await tsSession.acquire(q("turnstile"),stale,fn=>{S.verifyReject=fn});
       tsCleanup(); /* the token is captured — the widget's job is done, remove it now */
       if(stale()){token=null;return}
       statusBox(s1,"info","Removing background — this can take up to a minute…");
       const ctrl=new AbortController();S.aborter=ctrl;
-      const timer=setTimeout(()=>{S.timeoutFlag=true;ctrl.abort()},60000);
-      let res;
-      try{
-        res=await fetch(PP_API,{method:"POST",headers:{"Content-Type":prep.type,"X-Turnstile-Token":token},body:prep.blob,signal:ctrl.signal});
-      }finally{clearTimeout(timer);token=null} /* single-use token: dropped as soon as the request settles — never stored, never reused, and a failed upload is never retried with it */
+      /* v1.2.6: the POST itself — X-Turnstile-Token header, raw body,
+         the 60 s timeout, abort passthrough and HTTP status
+         validation — lives in the shared cloud module
+         (cloudPostImage). It never retries a failed upload. */
+      let outBuf;
+      try{outBuf=new Uint8Array(await cloudPostImage({url:PP_API,blob:prep.blob,type:prep.type,token:token,signal:ctrl.signal}))}
+      finally{token=null} /* single-use token: dropped as soon as the request settles — never stored, never reused, and a failed upload is never retried with it */
       if(stale())return;
-      if(res.status===429)throw new Error("The background service is receiving too many requests right now (rate limit, HTTP 429). Your original photo is unchanged — wait a moment, then try again.");
-      if(!res.ok)throw new Error("The background service replied with an error (HTTP "+res.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
-      const outBuf=new Uint8Array(await res.arrayBuffer());
       if(stale())return;
       if(ppSniffImage(outBuf)!=="png")throw new Error("The background service did not return a PNG image. Your original photo is unchanged.");
       const blob=new Blob([outBuf],{type:"image/png"});
@@ -724,14 +660,16 @@ RENDER["passport-photo"]=function(root){
     }catch(e){
       if(stale())return; /* a newer photo/request owns the UI now — stay silent */
       if(S.cancelFlag)statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
-      else if(S.timeoutFlag)statusBox(s1,"err","Background removal timed out after 60 seconds. Check your connection and try again — your original photo is unchanged.");
-      else if(e&&e.name==="AbortError")statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
+      else if(S.timeoutFlag||(e&&e.cloudCode==="timeout"))statusBox(s1,"err","Background removal timed out after 60 seconds. Check your connection and try again — your original photo is unchanged.");
+      else if(e&&e.name==="AbortError"||(e&&e.cloudCode==="cancelled"))statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
       /* v1.2.4: verification failures — in every one of these the
          photo was NOT uploaded and the original is unchanged. */
-      else if(e&&e.tsCode==="blocked")statusBox(s1,"err","Bot verification couldn&rsquo;t load — check your connection, or disable any content blocker for this site, then try again. Your photo was not uploaded, and your original photo is unchanged.");
-      else if(e&&e.tsCode==="expired")statusBox(s1,"err","Bot verification expired before it completed. Your photo was not uploaded — tap Remove background to verify again. Your original photo is unchanged.");
-      else if(e&&e.tsCode==="timeout")statusBox(s1,"err","Bot verification timed out. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
-      else if(e&&e.tsCode==="failed")statusBox(s1,"err","Bot verification didn&rsquo;t pass. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
+      else if(e&&e.cloudCode==="rate-limit")statusBox(s1,"err","The background service is receiving too many requests right now (rate limit, HTTP 429). Your original photo is unchanged — wait a moment, then try again.");
+      else if(e&&e.cloudCode==="http")statusBox(s1,"err","The background service replied with an error (HTTP "+e.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
+      else if(e&&e.cloudCode==="blocked")statusBox(s1,"err","Bot verification couldn&rsquo;t load — check your connection, or disable any content blocker for this site, then try again. Your photo was not uploaded, and your original photo is unchanged.");
+      else if(e&&e.cloudCode==="expired")statusBox(s1,"err","Bot verification expired before it completed. Your photo was not uploaded — tap Remove background to verify again. Your original photo is unchanged.");
+      else if(e&&e.cloudCode==="verify-timeout")statusBox(s1,"err","Bot verification timed out. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
+      else if(e&&e.cloudCode==="failed")statusBox(s1,"err","Bot verification didn&rsquo;t pass. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
       else statusBox(s1,"err",esc((e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection."));
     }finally{
       /* Only the CURRENT request may reset the busy/button state — a
