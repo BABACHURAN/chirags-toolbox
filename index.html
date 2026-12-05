@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.3","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -211,11 +211,23 @@ textarea{resize:vertical}
 .filepick:hover{border-color:var(--brand)}
 .filepick .fname{font-weight:600;word-break:break-all}
 .filepick .fmeta{color:var(--ink2);font-size:13px}
+/* v1.2.3: a picker panel locked by an in-progress operation (Passport
+   Photo Studio's AI processing lock) is visibly dimmed and inert. */
+.filepick[aria-disabled="true"]{opacity:.55;pointer-events:none}
 .filelist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .filerow{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:8px 8px 8px 14px;font-size:14.5px;cursor:pointer}
 .filerow .nm{flex:1;word-break:break-all}
 .filerow .meta{color:var(--ink2);font-size:12.5px;white-space:nowrap}
 .filerow.selected{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
+/* v1.2.3 (Image Tools file cards): the filename sits on ONE line with
+   an ellipsis and the dimensions/size on the line below, inside a
+   min-width:0 flex column — the old break-all name wrapped into a
+   narrow vertical column beside the three 44px action buttons and
+   made the card needlessly tall. Scoped to .imgrow so the PDF file
+   rows that share .filerow are untouched. */
+.filerow.imgrow .fmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.filerow.imgrow .nm{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+.filerow.imgrow .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status{border-radius:11px;padding:12px 14px;font-size:14.5px;margin-top:12px;display:none}
 .status.show{display:block}
 .status.ok{background:var(--ok-soft);color:var(--ok)}
@@ -324,6 +336,20 @@ details.precise summary{cursor:pointer;font-weight:600;padding:4px 0}
 .rz-stage{position:relative;line-height:0;width:fit-content;max-width:100%;margin:0 auto}
 .rz-stage img{max-width:100%;max-height:38vh;width:auto;height:auto;display:block;border:1px solid var(--line-soft);border-radius:11px;background:#8882}
 .rzrect{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(18,16,10,.45);border-radius:2px;cursor:move;touch-action:none;z-index:3}
+/* v1.2.3 (Image Tools crop editor): the rect's dim layer is clipped
+   to the preview area, so the 9999px crop shadow can no longer darken
+   the whole page; the handles live in their own unclipped layer above
+   it (pointer-events only on the handles themselves, so dragging the
+   rect still works). Visible handles shrink to 18px corners / 14px
+   edges while the transparent ::after halo keeps a full 44 × 44px
+   touch target. Scoped to .rz-stage — the scanner's .chandle crop and
+   corner handles keep their existing size. */
+.rz-stage .croplayer[data-rzlayer]{overflow:hidden;border-radius:11px}
+.rz-stage .rz-hlayer{pointer-events:none;z-index:4}
+.rz-stage .rz-hlayer .chandle{pointer-events:auto;width:18px;height:18px;min-height:18px;margin:-9px 0 0 -9px;border-width:2px}
+.rz-stage .rz-hlayer .chandle::after{inset:-13px}
+.rz-stage .rz-hlayer .chandle.edge{width:14px;height:14px;min-height:14px;margin:-7px 0 0 -7px;border-radius:5px}
+.rz-stage .rz-hlayer .chandle.edge::after{inset:-15px}
 .presetrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .presetbtn{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 13px;font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:left}
 .presetbtn small{display:block;font-weight:500;color:var(--ink2);font-size:12px;margin-top:2px}
@@ -389,7 +415,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .fav-item{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:64px;border-radius:10px}
 .fav-item:active{background:var(--surface2)}
 .fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
-.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;text-align:center;line-height:1.3;word-break:break-word}
+.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);max-width:100%;text-align:center;line-height:1.3;word-break:normal;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
 .cat-row,.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:11px 12px;cursor:pointer;font:inherit;color:inherit;min-height:58px}
 .cat-list>.cat-row:last-child,.tool-list>.tool-row:last-child{border-bottom:0}
@@ -574,14 +600,14 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>About</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.2</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.3</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Offline packs are per-version: after an update, download the new version&rsquo;s pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="panel">
       <h2>Licenses &amp; dependencies</h2>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.2; versions are read from the bundled files themselves.</p>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.3; versions are read from the bundled files themselves.</p>
       <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
       <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
@@ -1073,7 +1099,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.2";
+const APP_VERSION="1.2.3";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1283,7 +1309,7 @@ const TOOLS=[
   {id:"pdf-nup",cat:"pdf",icon:"nup",name:"PDF N-up",desc:"Put 2, 4, 6, 8, 9 or 16 pages on one sheet — paper size, margins, spacing, borders and live layout preview.",kw:"nup n-up multiple pages per sheet impose handout booklet"},
   {id:"protect",cat:"pdf",icon:"lock",name:"Protect PDF",desc:"Add a password with 256-bit AES encryption.",kw:"password encrypt lock secure"},
   {id:"unlock",cat:"pdf",icon:"unlock",name:"Unlock PDF",desc:"Remove copy/edit restrictions, or unlock with a password you know.",kw:"decrypt remove password restrictions"},
-  {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
+  {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",short:"Image Tools",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
   {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
   {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
   {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",desc:"Make exact-size passport & ID photos: optional AI background removal, white/blue/red backgrounds, crop & align, and print-ready sheets (PDF/JPG/PNG) at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
@@ -1305,9 +1331,13 @@ function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.sl
 function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc"};
-const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph"};
+const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo"};
 let expandedCats=new Set();
-function shortLabel(t){return SHORT[t.id]||t.name.split(" ")[0].slice(0,7)}
+/* v1.2.3: the fallback no longer slices the first word to 7 chars —
+   that is what rendered "Passport Photo Studio" as "Passpor". It now
+   keeps the first two whole words, and the tile CSS wraps labels to
+   two lines without splitting a word. */
+function shortLabel(t){return SHORT[t.id]||t.name.split(" ").slice(0,2).join(" ")}
 function toolRowHTML(t){
   return '<div class="tool-row" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+'"><span class="tile">'+icon(t.icon,20)+'</span><span class="rowmeta"><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span>'+starBtn(t.id)+'<span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
 }
@@ -1407,7 +1437,7 @@ async function openTool(id,file){
   currentTool=id; pushRecent(id);
   document.body.classList.add("in-tool"); /* bottom nav hides: camera, crop and Create PDF controls stay reachable */
   VIEWS.forEach(v=>$("#"+v).classList.toggle("hidden",v!=="toolView"));
-  $("#backBtn").classList.remove("hidden"); $("#brandText").textContent=t.name;
+  $("#backBtn").classList.remove("hidden"); $("#brandText").textContent=t.short||t.name; /* v1.2.3: compact header title where a tool defines one (Image Tools) — the full name stays in the catalogue and search */
   $("#toolDesc").textContent=t.desc;
   $("#toolStar").outerHTML=starBtn(id).replace('class="iconbtn star','id="toolStar" class="iconbtn star');
   setNavActive();
@@ -1723,7 +1753,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.2.2 files. */
+   file. Hashes below were computed from the bundled v1.2.3 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1745,7 +1775,7 @@ const OFFLINE_HASHES={
   "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
-  "assets/tool-passport.js":"bd1155cd06a75bde5b463344d643eccd592076c238e057e7f192650f61e0a362","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-passport.js":"7f35c4f57c644717dbb4150b023881bd571f95907b35d461c4087cd8d32bda25","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -3585,8 +3615,10 @@ function scanEditor(root,withCamera){
        passed the input's LIVE FileList and then immediately reset
        input.value="" — on Android Chrome/WebView that empties the live
        list while this async loop is still decoding image 1, so every
-       later file vanished. Callers now snapshot Array.from(files)
-       BEFORE resetting, and this function only ever sees a plain array.
+       later file vanished. Callers snapshot Array.from(files) first
+       and reset the input only after this import settles (v1.2.3 —
+       the reset itself can revoke the picked Files on Android), and
+       this function only ever sees a plain array.
        Import is strictly sequential: one image is decoded at a time
        (never all at once), the original File is kept as a Blob, and in
        low-memory mode the working copy is capped at 2560px — full
@@ -3600,7 +3632,7 @@ function scanEditor(root,withCamera){
     if(!files.length)return;
     if(importing){statusBox(s,"info","An import is already running — wait for it to finish, then add more photos.");return}
     importing=true;
-    const total=files.length,failed=[];let done=0,added=0,cancelled=false;
+    const total=files.length,failed=[];let done=0,added=0,cancelled=false,notReadable=0;
     const prog=createProgress(s);
     prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
     statusBox(s,"info","Importing <b>"+total+" selected image"+(total===1?"":"s")+"</b> — one at a time to keep memory low. New pages are added after your existing "+pages.length+" page(s); nothing is replaced.");
@@ -3617,11 +3649,11 @@ function scanEditor(root,withCamera){
            flight at a time; if the snapshot read itself fails, the
            original file is used and the decode below reports the file
            by name exactly as before. */
-        let src=f;
-        try{src=await snapshotFile(f)}catch(e){}
+        let src=f,snapNR=false;
+        try{src=await snapshotFile(f)}catch(e){snapNR=!!(e&&e.name==="NotReadableError")}
         const url=URL.createObjectURL(src);const img=new Image();
         try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}
-        catch(e){URL.revokeObjectURL(url);failed.push(f.name);done++;prog.update(done,"Importing images…");continue}
+        catch(e){URL.revokeObjectURL(url);failed.push(f.name);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
         addImage(img,url,src,total>1);
         added++;
         const pg=pages[pages.length-1];
@@ -3642,15 +3674,29 @@ function scanEditor(root,withCamera){
         prog.done();
         let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+pages.length+" page(s) total now.";
         if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(notReadable)msg+=" Your phone withdrew access to "+(notReadable===1?"one of the picked files":"some picked files")+" before it could be read — pick it again, or choose it through the Files app instead of the gallery.";
         if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and tap Add photos again — new photos are always appended.";
         statusBox(s,failed.length?"info":"ok",msg);
       }
     }
   }
-  /* Snapshot FIRST, reset SECOND: resetting value="" clears the live
-     FileList on Android, so the array copy must exist before the reset.
-     Resetting also means picking the same photos again re-fires change. */
-  function pickHandler(inp){return ()=>{const fs=Array.from(inp.files||[]);inp.value="";loadFiles(fs)}}
+  /* Snapshot the FileList into a plain array FIRST — but (v1.2.3,
+     AUD-001 remainder) do NOT reset the input yet. Earlier handlers
+     reset value="" immediately, before loadFiles' asynchronous loop
+     had read a single file: the array copy fixed the emptied live
+     FileList, but on Android the reset itself can revoke access to
+     the picked Files before their per-file snapshot read runs
+     (NotReadableError). The input is now reset only after the import
+     settles — the same pattern wirePick adopted in v1.2.1 — which
+     still preserves same-file reselection, because picking the same
+     photos again after the reset fires change as usual. */
+  function pickHandler(inp){return ()=>{
+    const fs=Array.from(inp.files||[]);
+    const reset=()=>{try{inp.value=""}catch(e){}};
+    if(!fs.length){reset();return}
+    let r;try{r=loadFiles(fs)}catch(e){reset();return}
+    if(r&&typeof r.then==="function")r.then(reset,reset);else reset();
+  }}
   fileInp.addEventListener("change",pickHandler(fileInp));
   const fmInp=root.querySelector("[data-filefm]");
   if(fmInp)fmInp.addEventListener("change",pickHandler(fmInp));
@@ -4479,7 +4525,7 @@ RENDER["img-tools"]=function(root){
     +'<input type="file" class="hidden" data-mfilefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<div class="filelist" data-list></div>'
     +'<div data-editor class="hidden">'
-    +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect tabindex="0" role="group" aria-label="Crop area — use the arrow keys to move it"></div></div></div>'
+    +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect tabindex="0" role="group" aria-label="Crop area — use the arrow keys to move it"></div></div><div class="croplayer rz-hlayer" data-rzhlayer></div></div>'
     +'<div class="rotbar"><button type="button" class="btn" data-rotl aria-label="Rotate selected image 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected image 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
     +'<div class="row" style="margin-top:10px"><div><label class="f">Crop aspect</label><select data-aspect><option value="free">Free</option><option value="orig">Original</option><option value="1:1">1 : 1</option><option value="3.5:4.5">3.5 : 4.5</option><option value="4.5:2">4.5 : 2</option><option value="2:2">2 : 2</option><option value="140:60">140 : 60</option></select></div><div><label class="f">&nbsp;</label><button class="btn block" data-resetcrop>Reset crop</button></div></div>'
     +'<p class="kbd-note">Drag inside the box to move it; drag the round handles to resize. The crop is applied before resizing.</p>'
@@ -4502,7 +4548,7 @@ RENDER["img-tools"]=function(root){
   const entries=[];let sel=0;const resultUrls=[];
   const pick=root.querySelector("[data-mpick]"),inp=root.querySelector("[data-minput]");
   const listEl=root.querySelector("[data-list]"),editorEl=root.querySelector("[data-editor]");
-  const stage=root.querySelector("[data-stage]"),pvimg=root.querySelector("[data-pvimg]"),layer=root.querySelector("[data-rzlayer]"),rectEl=root.querySelector("[data-rzrect]");
+  const stage=root.querySelector("[data-stage]"),pvimg=root.querySelector("[data-pvimg]"),layer=root.querySelector("[data-rzlayer]"),hlayer=root.querySelector("[data-rzhlayer]"),rectEl=root.querySelector("[data-rzrect]");
   const aspectSel=root.querySelector("[data-aspect]"),exactChk=root.querySelector("[data-exact]"),lockChk=root.querySelector("[data-lock]");
   const wInp=root.querySelector("[data-w]"),hInp=root.querySelector("[data-h]"),unitSel=root.querySelector("[data-unit]"),dpiInp=root.querySelector("[data-dpi]");
   const fmtSel=root.querySelector("[data-fmt]"),qInp=root.querySelector("[data-q]"),targetChk=root.querySelector("[data-target-on]"),targetKbInp=root.querySelector("[data-targetkb]");
@@ -4535,7 +4581,13 @@ RENDER["img-tools"]=function(root){
     rectEl.style.left=(c.x*100)+"%";rectEl.style.top=(c.y*100)+"%";rectEl.style.width=(c.w*100)+"%";rectEl.style.height=(c.h*100)+"%";
     const l=c.x*100,t=c.y*100,r=(c.x+c.w)*100,b=(c.y+c.h)*100;
     const pos={nw:[l,t],n:[(l+r)/2,t],ne:[r,t],e:[r,(t+b)/2],se:[r,b],s:[(l+r)/2,b],sw:[l,b],w:[l,(t+b)/2]};
-    layer.querySelectorAll("[data-handle]").forEach(hd=>{const pt=pos[hd.dataset.handle];if(pt){hd.style.left=pt[0]+"%";hd.style.top=pt[1]+"%"}});
+    /* v1.2.3: handles render in the unclipped handle layer, clamped so
+       the visible dot always stays inside the stage's bounds (a corner
+       at 0%/100% would otherwise spill half the dot over the rotation
+       bar and file cards below). Only the DOT is clamped — dragging
+       still works from pointer fractions over the stage, so the crop
+       coordinates themselves stay exact. */
+    hlayer.querySelectorAll("[data-handle]").forEach(hd=>{const pt=pos[hd.dataset.handle];if(pt){hd.style.left="clamp(9px,"+pt[0]+"%,calc(100% - 9px))";hd.style.top="clamp(9px,"+pt[1]+"%,calc(100% - 9px))"}});
   }
   function fitCropToAspect(A){
     const e=entries[sel];if(!e||!e.img||!(A>0))return;
@@ -4591,7 +4643,7 @@ RENDER["img-tools"]=function(root){
     const b=document.createElement("button");b.type="button";b.className="chandle"+(h.length===1?" edge":"");
     b.dataset.handle=h;b.setAttribute("aria-label","Crop handle ("+({nw:"top left corner",n:"top edge",ne:"top right corner",e:"right edge",se:"bottom right corner",s:"bottom edge",sw:"bottom left corner",w:"left edge"})[h]+")");
     b.addEventListener("pointerdown",ev=>startRzDrag(ev,h));
-    layer.appendChild(b);
+    hlayer.appendChild(b);
   });
   rectEl.addEventListener("pointerdown",ev=>startRzDrag(ev,"move"));
   rectEl.addEventListener("keydown",ev=>{
@@ -4654,7 +4706,7 @@ RENDER["img-tools"]=function(root){
   });
   /* ---------- file list / selection ---------- */
   function renderList(){
-    listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-mvup="'+i+'" aria-label="Move image earlier" '+(i===0?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="iconbtn" data-mvdn="'+i+'" aria-label="Move image later" '+(i===entries.length-1?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
+    listEl.innerHTML=entries.map((e,i)=>'<div class="filerow imgrow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="fmain"><span class="nm" title="'+esc(e.name)+'">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span></span><button class="iconbtn" data-mvup="'+i+'" aria-label="Move image earlier" '+(i===0?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="iconbtn" data-mvdn="'+i+'" aria-label="Move image later" '+(i===entries.length-1?"disabled":"")+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
     listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm],[data-mvup],[data-mvdn]"))return;select(+r.dataset.row)}));
     listEl.querySelectorAll("[data-mvup]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.mvup;if(i<1)return;const t=entries[i-1];entries[i-1]=entries[i];entries[i]=t;if(sel===i)sel=i-1;else if(sel===i-1)sel=i;select(sel)}));
     listEl.querySelectorAll("[data-mvdn]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.mvdn;if(i>=entries.length-1)return;const t=entries[i+1];entries[i+1]=entries[i];entries[i]=t;if(sel===i)sel=i+1;else if(sel===i+1)sel=i;select(sel)}));
@@ -4698,9 +4750,11 @@ RENDER["img-tools"]=function(root){
   let importingImgs=false;
   async function addFiles(fileList){
     /* Same live-FileList root cause as the scanner: callers snapshot
-       Array.from(files) BEFORE resetting the input, because resetting
-       value="" empties the live list on Android mid-import and only the
-       first image survived. Sequential decode: originals stay as Blobs
+       Array.from(files) first and reset the input only after the
+       import settles (v1.2.3), because resetting value="" empties the
+       live list on Android mid-import and only the first image
+       survived — and the reset itself can revoke the picked Files.
+       Sequential decode: originals stay as Blobs
        (the File itself) and only one image is decoded at a time;
        previews stay small and full resolution is touched at process
        time. A corrupted/unsupported file is skipped and reported by
@@ -4712,7 +4766,7 @@ RENDER["img-tools"]=function(root){
     if(!files.length)return;
     if(importingImgs){statusBox(s,"info","An import is already running — wait for it to finish, then add more images.");return}
     importingImgs=true;
-    const startIdx=entries.length,total=files.length,failed=[];let done=0,added=0,cancelled=false;
+    const startIdx=entries.length,total=files.length,failed=[];let done=0,added=0,cancelled=false,notReadable=0;
     const prog=createProgress(s);
     prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
     try{
@@ -4720,17 +4774,18 @@ RENDER["img-tools"]=function(root){
         if(prog.cancelled()){cancelled=true;break}
         if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
         /* AUD-001: snapshot the bytes into memory BEFORE creating the
-           object URL — the picker input was already reset by the caller,
-           and Android can revoke the original File before this decode
-           (or a later re-decode) runs. Sequential, one file at a time,
-           exactly like the scanner's import loop. */
-        let src=f;
-        try{src=await snapshotFile(f)}catch(e2){}
+           object URL — Android can revoke the original File before
+           this decode (or a later re-decode) runs (an app switch, or
+           the input reset the caller performs once this import
+           settles). Sequential, one file at a time, exactly like the
+           scanner's import loop. */
+        let src=f,snapNR=false;
+        try{src=await snapshotFile(f)}catch(e2){snapNR=!!(e2&&e2.name==="NotReadableError")}
         const e={file:src,name:f.name,url:URL.createObjectURL(src),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
         const img=new Image();
         try{
           await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
-        }catch(err){URL.revokeObjectURL(e.url);failed.push(f.name);done++;prog.update(done,"Importing images…");continue}
+        }catch(err){URL.revokeObjectURL(e.url);failed.push(f.name);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
         e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;entries.push(e);added++;
         if(total===1&&lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+", "+fmtBytes(f.size)+") in Low Memory Mode — processing still works at full quality, but work on one photo at a time.");
         else if(total===1&&lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");
@@ -4745,6 +4800,7 @@ RENDER["img-tools"]=function(root){
         prog.done();
         let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+entries.length+" in the batch now.";
         if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(notReadable)msg+=" Your phone withdrew access to "+(notReadable===1?"one of the picked files":"some picked files")+" before it could be read — pick it again, or choose it through the Files app instead of the gallery.";
         if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and add again — images are always appended.";
         statusBox(s,failed.length?"info":"ok",msg);
       }
@@ -4754,8 +4810,22 @@ RENDER["img-tools"]=function(root){
   }
   pick.addEventListener("click",()=>inp.click());
   pickKeys(pick,()=>inp.click());
-  /* Snapshot first, reset second (see the note in addFiles). */
-  function imgPickHandler(el){return ()=>{const fs=Array.from(el.files||[]);el.value="";addFiles(fs)}}
+  /* v1.2.3 (AUD-001 remainder): snapshot the FileList into a plain
+     array, but do NOT reset the input yet. The old handler reset
+     value="" BEFORE addFiles' asynchronous loop had read a single
+     file — on Android that reset can revoke access to every picked
+     File in the array before its snapshot read runs
+     (NotReadableError). The input is now reset only after the import
+     settles (success, partial failure or cancellation alike), which
+     still preserves same-file reselection: picking the same images
+     again afterwards fires change as usual. */
+  function imgPickHandler(el){return ()=>{
+    const fs=Array.from(el.files||[]);
+    const reset=()=>{try{el.value=""}catch(e){}};
+    if(!fs.length){reset();return}
+    let r;try{r=addFiles(fs)}catch(e){reset();return}
+    if(r&&typeof r.then==="function")r.then(reset,reset);else reset();
+  }}
   inp.addEventListener("change",imgPickHandler(inp));
   const fmInp2=root.querySelector("[data-mfilefm]"),fmBtn2=root.querySelector("[data-addfiles]");
   if(fmInp2)fmInp2.addEventListener("change",imgPickHandler(fmInp2));

@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.2.2 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.2.3 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.2.2.
-// - Versioned assets (?v=1.2.2) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.2.3.
+// - Versioned assets (?v=1.2.3) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -13,8 +13,8 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.2.2';
-const CACHE = 'chirags-toolbox-v1.2.2';
+const VERSION = '1.2.3';
+const CACHE = 'chirags-toolbox-v1.2.3';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const ASSET_HASHES = {
   "assets/qpdf.wasm": "69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
@@ -37,7 +37,7 @@ const ASSET_HASHES = {
   "assets/tool-frontpage.js": "7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js": "c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
   "assets/tool-graph-plotter.js": "5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
-  "assets/tool-passport.js": "bd1155cd06a75bde5b463344d643eccd592076c238e057e7f192650f61e0a362",
+  "assets/tool-passport.js": "7f35c4f57c644717dbb4150b023881bd571f95907b35d461c4087cd8d32bda25",
   "manifest.webmanifest": "2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg": "1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png": "557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",

@@ -78,3 +78,52 @@ test('offline pack clear removes qpdf resources', async ({ page }) => {
   });
   expect(Array.isArray(keys)).toBe(true);
 });
+
+async function syntheticPng(page, w = 800, h = 600) {
+  const dataUrl = await page.evaluate(([w, h]) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#88aaff'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#ffcc88'; x.beginPath(); x.arc(w/2, h/2, 120, 0, 7); x.fill();
+    return c.toDataURL('image/png');
+  }, [w, h]);
+  return Buffer.from(dataUrl.split(',')[1], 'base64');
+}
+
+test('passport processing lock disables photo change, cancel restores', async ({ page }) => {
+  let release; const gate = new Promise(r => { release = r; });
+  await page.route('**/remove-background', async route => {
+    await gate;
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
+    await route.fulfill({ status: 200, contentType: 'image/png', body: png }).catch(() => {});
+  });
+  await openTool(page, 'Passport Photo Studio');
+  const png = await syntheticPng(page);
+  await page.locator('main input[type=file][accept*="image/jpeg"]').first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: /^Remove background$/ }).click();
+  await expect(page.locator('[data-change-photo]')).toBeDisabled();
+  await expect(page.locator('[data-camera]')).toBeDisabled();
+  await expect(page.locator('[data-cancel-bg]')).toBeEnabled();
+  await page.locator('[data-cancel-bg]').click();
+  await expect(page.locator('[data-change-photo]')).toBeEnabled({ timeout: 10000 });
+  release();
+});
+
+test('image tools: header, long filename ellipsis, same-file reselection', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTool(page, 'Compress, Resize');
+  await expect(page.locator('h1')).toContainText('Image Tools');
+  const png = await syntheticPng(page);
+  const file = { name: 'IMG_20261206_very_long_numeric_filename_1234567890.png', mimeType: 'image/png', buffer: png };
+  const input = page.locator('main input[type=file][accept*="image"]').first();
+  await input.setInputFiles(file);
+  await expect(page.locator('.filerow.imgrow')).toHaveCount(1);
+  const style = await page.locator('.filerow.imgrow .nm').first().evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { whiteSpace: cs.whiteSpace, textOverflow: cs.textOverflow, height: el.getBoundingClientRect().height };
+  });
+  expect(style.whiteSpace).toBe('nowrap');
+  expect(style.textOverflow).toBe('ellipsis');
+  expect(style.height).toBeLessThan(30);
+  await input.setInputFiles(file);
+  await expect(page.locator('.filerow.imgrow')).toHaveCount(2);
+});

@@ -1,5 +1,8 @@
 "use strict";
-/* Lazy tool module — Passport Photo Studio (v1.2.1: Android file
+/* Lazy tool module — Passport Photo Studio (v1.2.3: AI processing
+   lock — while background removal runs, every route that could
+   replace the photo is disabled and setFile() refuses to run, so a
+   photo can no longer be changed mid-request; v1.2.1: Android file
    handling hotfix — the picked photo is snapshotted into memory at
    selection time and the original picker File is never re-read).
    Loaded on demand by openTool() via TOOL_MODULES. Everything runs
@@ -304,6 +307,30 @@ RENDER["passport-photo"]=function(root){
   function curImg(){return S.useCut&&S.cutImg?S.cutImg:S.origImg}
   function hasPhoto(){return !!S.origImg}
 
+  /* ----- v1.2.3 AI processing lock -----
+     While a background-removal request runs (S.busy — set
+     synchronously at request start, BEFORE upload preparation), every
+     route that could replace the photo is locked: Change Photo, the
+     gallery picker panel + its hidden input (which also covers
+     keyboard activation via pickKeys, since a disabled input cannot
+     be opened), the camera button + camera input, and drag & drop
+     onto the editor. Cancel and the status/processing messages stay
+     live. As a backstop, setFile() itself refuses to run while
+     S.busy, so no indirect event handler can bypass the lock. The
+     lock is released by the request's own finally-block (guarded by
+     the AUD-003 generation check, so a stale request can never
+     unlock a newer one) and by the Cancel handler. */
+  function setProcessingLock(on){
+    const pickInp=root.querySelector("[data-pick-input]");
+    const pickEl=root.querySelector("[data-pick]");
+    q("change-photo").disabled=on||!S.snap;
+    q("camera").disabled=on;
+    q("camera-input").disabled=on;
+    if(pickInp)pickInp.disabled=on;
+    if(pickEl)pickEl.setAttribute("aria-disabled",on?"true":"false");
+    editor.setAttribute("aria-disabled",on?"true":"false");
+  }
+
   /* ----- decoding (EXIF orientation honoured where supported) ----- */
   async function decodeBlob(blob){
     if(typeof createImageBitmap==="function"){
@@ -434,6 +461,12 @@ RENDER["passport-photo"]=function(root){
      undecodable image leaves the previous photo (if any) untouched. */
   async function setFile(f){
     if(!f)return;
+    /* v1.2.3 processing-lock backstop: while background removal is
+       running, NO route may replace the photo — not the gallery
+       picker, camera, Change Photo, drag & drop, or any indirect
+       handler that reaches this function. The visible controls are
+       disabled by setProcessingLock(); this guard covers the rest. */
+    if(S.busy){statusBox(s1,"info","Background removal is still running — tap Cancel, or wait for it to finish, before changing the photo. Your current photo is unchanged.");return}
     /* AUD-003: a new photo supersedes everything in flight. Bump the
        photo generation, invalidate any running background-removal
        request and abort its fetch — its late response must never land
@@ -444,6 +477,7 @@ RENDER["passport-photo"]=function(root){
     S.reqGen++;
     if(S.aborter){try{S.aborter.abort()}catch(e){}S.aborter=null}
     S.busy=false;S.cancelFlag=false;S.timeoutFlag=false;
+    setProcessingLock(false); /* not busy (guard above): make sure no stale lock state survives into the new selection */
     q("cancel-bg").classList.add("hidden");
     q("remove-bg").disabled=true; /* until the new photo has loaded — a tap mid-load would upload the previous photo */
     let snap;
@@ -485,9 +519,9 @@ RENDER["passport-photo"]=function(root){
        Resetting afterwards still lets the same photo be picked again. */
     try{await setFile(f)}finally{inp.value=""}
   });
-  q("camera").addEventListener("click",()=>q("camera-input").click());
-  q("change-photo").addEventListener("click",()=>{const inp=root.querySelector("[data-pick-input]");if(inp)inp.click()});
-  ["dragover","dragleave","drop"].forEach(ev=>editor.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"&&e.dataTransfer&&e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}));
+  q("camera").addEventListener("click",()=>{if(S.busy)return;q("camera-input").click()});
+  q("change-photo").addEventListener("click",()=>{if(S.busy)return;const inp=root.querySelector("[data-pick-input]");if(inp)inp.click()});
+  ["dragover","dragleave","drop"].forEach(ev=>editor.addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"&&!S.busy&&e.dataTransfer&&e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}));
 
   /* ----- background removal (the one cloud step) ----- */
   async function prepareUpload(){
@@ -527,6 +561,13 @@ RENDER["passport-photo"]=function(root){
     const stale=()=>reqGen!==S.reqGen||photoGen!==S.photoGen;
     S.busy=true;S.cancelFlag=false;S.timeoutFlag=false;
     q("remove-bg").disabled=true;q("cancel-bg").classList.remove("hidden");
+    /* v1.2.3: apply the processing lock NOW — synchronously, before
+       prepareUpload() or any other await — so there is no window in
+       which the photo can still be changed. It is released in this
+       request's finally-block below (success, network failure, API
+       error, rate limit and timeout all pass through it) or by the
+       Cancel handler. */
+    setProcessingLock(true);
     statusBox(s1,"info","Preparing your photo…");
     try{
       const prep=await prepareUpload();
@@ -573,6 +614,7 @@ RENDER["passport-photo"]=function(root){
       if(!stale()){
         S.busy=false;S.aborter=null;
         q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
+        setProcessingLock(false); /* v1.2.3: release the processing lock with the rest of this request's UI state */
       }
     }
   });
@@ -584,6 +626,7 @@ RENDER["passport-photo"]=function(root){
     if(S.aborter){try{S.aborter.abort()}catch(e){}S.aborter=null}
     S.busy=false;
     q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
+    setProcessingLock(false); /* v1.2.3: cancelling releases the processing lock immediately; the stale request's finally-block will not touch the UI again */
     statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
   });
   root.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{

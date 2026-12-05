@@ -5,7 +5,7 @@ and student tools. Files are processed privately on your device — no account,
 no mandatory server upload.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Version:** 1.2.2
+**Version:** 1.2.3
 
 Made with ❤️ Chirag (baba_churan)
 
@@ -62,7 +62,7 @@ Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
 several tools are lazy-loaded modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.2.2`) ; offline packs are per-version, so after an update the new version
+(`chirags-toolbox-v1.2.3`) ; offline packs are per-version, so after an update the new version
 needs its own offline download before it is offline-ready.
 
 Dependencies and licenses: see [DEPENDENCIES.md](DEPENDENCIES.md).
@@ -107,7 +107,7 @@ documents.
 
 ## Release history
 
-- **v1.2.2** — Comprehensive Stability & Reliability Update: PDF Compressor
+- **v1.2.3** — Comprehensive Stability & Reliability Update: PDF Compressor
   cold-start + transparent-raster fixes, complete Android file handling,
   Passport request-race protection, offline lifecycle honesty, Passport
   mobile/export fixes (real 300 DPI metadata), rotated page numbers,
