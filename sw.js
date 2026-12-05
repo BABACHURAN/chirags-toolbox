@@ -17,8 +17,8 @@ const VERSION = '1.3.0';
 const CACHE = 'chirags-toolbox-v1.3.0';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
-  "assets/tool-resume.js":"792c684d0f42873f48fe21357de6db8364f107efd3b3c0110f25569896beba82",
-  "assets/tool-background-remover.js":"9cc4db7ca320fa015b69fb7c8825836b71714f42f4343f37e4f5ef2a7dd7f8c2",
+  "assets/tool-resume.js":"2ad89ed71e6cb3b6ba477a9651cecb3c978065cb4af59d7cc5ea3f2690750c7c",
+  "assets/tool-background-remover.js":"50149fe7f0196a17a47ad99dd111259c8654c6ad48033681e74f5c857849dc09",
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
