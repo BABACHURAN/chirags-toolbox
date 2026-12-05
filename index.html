@@ -135,7 +135,7 @@ canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touc
 /* filter chips: one horizontally scrollable row */
 .filterrow{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 10px;margin:2px -2px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .fchip{flex:0 0 96px;border:2px solid var(--line-soft);background:var(--surface);border-radius:13px;padding:5px;cursor:pointer;font:600 12.5px/1.25 system-ui,sans-serif;color:var(--ink);text-align:center;transition:border-color .12s,background .12s}
-.fchip canvas{width:100%;height:auto;border-radius:8px;display:block;background:#8882}
+.fchip canvas{width:100%;height:62px;object-fit:cover;border-radius:8px;display:block;background:#8882}
 .fchip span{display:block;padding:6px 2px 3px}
 .fchip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand-soft)}
 .adjustcard{background:var(--surface2);border-radius:13px;padding:6px 14px 12px;margin-top:4px}
@@ -147,16 +147,54 @@ canvas.stage{max-width:100%;border:1px solid var(--line);border-radius:11px;touc
 .stickybar .btn{flex:1}
 .scanpanel{margin-bottom:104px}
 .scanpanel .btn{white-space:nowrap}
-.previewbox{margin-top:14px}
+.previewbox{margin-top:10px}
 .previewbox .pvlabel{font-size:13px;color:var(--ink2);margin-bottom:7px;font-weight:600}
-.previewbox canvas{width:100%;height:auto;border:1px solid var(--line-soft);border-radius:13px;background:#8882;display:block;box-shadow:var(--shadow-card)}
-.cropstage{position:relative;line-height:0}
+.previewbox canvas{width:auto;height:auto;max-width:100%;max-height:44vh;border:1px solid var(--line-soft);border-radius:13px;background:#8882;display:block;box-shadow:var(--shadow-card)}
+.cropstage{position:relative;line-height:0;width:fit-content;max-width:100%;margin:0 auto}
 .croplayer{position:absolute;inset:0;z-index:3}
 .croprect{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(18,16,10,.48);border-radius:2px;pointer-events:none}
 .chandle{position:absolute;width:36px;height:36px;min-height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);cursor:grab;touch-action:none;padding:0;z-index:4}
 .chandle.edge{border-radius:11px}
 .chandle:active{cursor:grabbing}
 .quadsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* compact scanner editor: bounded preview + thumbnail strip + tabbed panels,
+   so selecting a page, changing its filter and cropping it need no page scroll */
+.pagerow{display:flex;align-items:stretch;gap:6px;margin-top:10px}
+.pagenav{flex:none;width:40px;border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.pagenav:disabled{opacity:.35;cursor:default}
+.strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:3px;flex:1;min-width:0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sthumb{flex:0 0 auto;width:58px;border:2px solid var(--line-soft);border-radius:10px;padding:0;overflow:hidden;background:var(--surface);cursor:pointer;position:relative;line-height:0;appearance:none}
+.sthumb img{width:100%;height:46px;object-fit:cover;display:block;background:#8882}
+.sthumb .pageno{position:absolute;left:4px;bottom:4px;background:rgba(20,18,12,.72);color:#fff;font:700 11px/1 system-ui;padding:3px 6px;border-radius:999px}
+.sthumb.selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.editbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:12px;padding:8px}
+.editbar .btn{flex:1 1 auto;padding:9px 8px;font-size:14px;min-height:42px}
+.edtabs{display:flex;gap:6px;margin-top:12px}
+.edtab{flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:10px;padding:9px 4px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.edtab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand)}
+.edpanel{padding-top:12px}
+.edpanel h3{margin-top:2px}
+.prow{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;cursor:pointer}
+.prow+.prow{border-top:1px solid var(--line-soft)}
+.prow.selected{background:var(--brand-soft)}
+.prow img{width:46px;height:36px;object-fit:cover;border-radius:6px;background:#8882;flex:none}
+.prow .pn{flex:1;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .iconbtn{width:38px;height:38px}
+.prow .iconbtn:disabled{opacity:.35;cursor:default}
+details.precise{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:8px}
+details.precise summary{cursor:pointer;font-weight:600;padding:4px 0}
+/* image resize tool: compact stage + crop overlay + preset chips */
+.rz-stage{position:relative;line-height:0;width:fit-content;max-width:100%;margin:0 auto}
+.rz-stage img{max-width:100%;max-height:38vh;width:auto;height:auto;display:block;border:1px solid var(--line-soft);border-radius:11px;background:#8882}
+.rzrect{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(18,16,10,.45);border-radius:2px;cursor:move;touch-action:none;z-index:3}
+.presetrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.presetbtn{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 13px;font:600 13.5px system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.presetbtn small{display:block;font-weight:500;color:var(--ink2);font-size:12px;margin-top:2px}
+.presetbtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.filerow{cursor:pointer}
+.filerow.selected{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.sizeinfo{font-size:14.5px;color:var(--ink2);margin-top:10px}
+.sizeinfo b{color:var(--ink)}
 input[type="range"]{width:100%;accent-color:var(--brand);min-height:34px;padding:0}
 .sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 @media (max-width:560px){.sliders{grid-template-columns:1fr}}
@@ -1133,13 +1171,14 @@ const SCAN_FILTERS=[
 const SCAN_FILTERMAP={};SCAN_FILTERS.forEach(f=>SCAN_FILTERMAP[f.id]=f);
 /* Draw an image rotated into a plain (unfiltered) canvas at a max dimension (0 = full size). */
 function scanBaseCanvas(img,rot,maxDim){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height; /* Image or ImageBitmap */
   const swap=rot%180!==0;
-  let W=swap?img.naturalHeight:img.naturalWidth,H=swap?img.naturalWidth:img.naturalHeight;
+  let W=swap?ih:iw,H=swap?iw:ih;
   let sc=1;if(maxDim&&Math.max(W,H)>maxDim)sc=maxDim/Math.max(W,H);
   const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));
   const cx=cv.getContext("2d");cx.imageSmoothingEnabled=true;try{cx.imageSmoothingQuality="high"}catch(e){}
   cx.translate(cv.width/2,cv.height/2);cx.rotate(rot*Math.PI/180);cx.scale(sc,sc);
-  cx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+  cx.drawImage(img,-iw/2,-ih/2);
   return cv;
 }
 function cropCanvas(cv,crop){
@@ -1178,10 +1217,11 @@ function adaptiveBW(idata,w,h){
     }
   }
 }
-function sharpenCanvas(cv,amount){
-  if(amount<=0)return;
-  const w=cv.width,h=cv.height;if(w<3||h<3)return;
-  const ctx=cv.getContext("2d");const src=ctx.getImageData(0,0,w,h),out=ctx.createImageData(w,h);
+/* Pure ImageData sharpen — shared by the main thread and the preview worker. */
+function sharpenImageData(src,amount){
+  const w=src.width,h=src.height;
+  if(amount<=0||w<3||h<3)return src;
+  const out=new ImageData(w,h);
   const sd=src.data,od=out.data;const a=Math.min(1,amount/100)*0.55; /* gentle: strong unsharp halos around text */
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=(y*w+x)*4;
@@ -1197,18 +1237,22 @@ function sharpenCanvas(cv,amount){
     od[i+2]=Math.max(0,Math.min(255,sd[i+2]+delta));
     od[i+3]=sd[i+3];
   }
-  ctx.putImageData(out,0,0);
+  return out;
 }
-/* Apply a filter preset + user sliders to a base canvas; returns a new canvas. */
-function applyScanFilter(base,settings){
+function sharpenCanvas(cv,amount){
+  if(amount<=0)return;
+  const ctx=cv.getContext("2d");
+  ctx.putImageData(sharpenImageData(ctx.getImageData(0,0,cv.width,cv.height),amount),0,0);
+}
+/* Pure ImageData filter core (preset + user sliders) — shared by the main
+   thread and the preview worker, so both paths produce identical pixels. */
+function applyFilterImageData(srcData,settings){
   const preset=SCAN_FILTERMAP[settings.filter]||SCAN_FILTERS[0];
-  const out=document.createElement("canvas");out.width=base.width;out.height=base.height;
-  const ctx=out.getContext("2d");ctx.drawImage(base,0,0);
   const bright=(preset.b||0)+(settings.bright||0);
   const contrast=(preset.c||0)+(settings.contrast||0);
   const sat=(preset.s||0)+(settings.sat||0);
   const white=preset.white||0,gamma=preset.gamma||1,lift=preset.lift||0;
-  const idata=ctx.getImageData(0,0,out.width,out.height),d=idata.data;
+  const idata=new ImageData(new Uint8ClampedArray(srcData.data),srcData.width,srcData.height),d=idata.data;
   /* Paper-white / ink-black stretch: sample the luminance histogram and map the
      paper level (99th percentile) towards white and the ink level (2nd percentile)
      towards black, blended by the preset's white strength. This cleans grey/yellow
@@ -1248,9 +1292,14 @@ function applyScanFilter(base,settings){
     if(doGray){const lum=0.299*r+0.587*g+0.114*b;r=g=b=lum}
     d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=b<0?0:b>255?255:b;
   }
-  ctx.putImageData(idata,0,0);
-  if(preset.bw) {const bw=ctx.getImageData(0,0,out.width,out.height);adaptiveBW(bw,out.width,out.height);ctx.putImageData(bw,0,0)}
-  sharpenCanvas(out,(preset.sharp||0)+(settings.sharp||0));
+  if(preset.bw)adaptiveBW(idata,idata.width,idata.height);
+  return sharpenImageData(idata,(preset.sharp||0)+(settings.sharp||0));
+}
+/* Apply a filter preset + user sliders to a base canvas; returns a new canvas. */
+function applyScanFilter(base,settings){
+  const res=applyFilterImageData(base.getContext("2d").getImageData(0,0,base.width,base.height),settings);
+  const out=document.createElement("canvas");out.width=base.width;out.height=base.height;
+  out.getContext("2d").putImageData(res,0,0);
   return out;
 }
 /* Solve the 8x8 homography mapping dst points -> src points (arrays of 4 {x,y}). */
@@ -1268,9 +1317,10 @@ function homography(dst,src){
   }
   return A.map((row,i)=>b[i]/row[i]);
 }
-/* Perspective-warp the quadrilateral (fractions of the source, TL,TR,BR,BL) into a rectangle, sampling the full source. */
-function warpCanvas(src,quad){
-  const sw=src.width,sh=src.height;
+/* Pure ImageData perspective warp — shared by the main thread and the worker.
+   Returns null when the homography cannot be solved. */
+function warpImageData(srcData,quad){
+  const sw=srcData.width,sh=srcData.height;
   const q=quad.map(p=>({x:p.x*sw,y:p.y*sh}));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   let W=Math.max(2,Math.round(Math.max(dist(q[0],q[1]),dist(q[3],q[2]))));
@@ -1278,10 +1328,9 @@ function warpCanvas(src,quad){
   const cap=4200,sc=Math.min(1,cap/Math.max(W,H)); /* keep full-res pages: 4200px ≈ A4 at ~360 DPI */
   W=Math.max(2,Math.round(W*sc));H=Math.max(2,Math.round(H*sc));
   const dst=[{x:0,y:0},{x:W-1,y:0},{x:W-1,y:H-1},{x:0,y:H-1}];
-  const hm=homography(dst,q);if(!hm)return src;
-  const sd=src.getContext("2d").getImageData(0,0,sw,sh).data;
-  const out=document.createElement("canvas");out.width=W;out.height=H;
-  const octx=out.getContext("2d");const oid=octx.createImageData(W,H),od=oid.data;
+  const hm=homography(dst,q);if(!hm)return null;
+  const sd=srcData.data;
+  const oid=new ImageData(W,H),od=oid.data;
   const a=hm[0],b=hm[1],c=hm[2],d=hm[3],e=hm[4],f=hm[5],g=hm[6],hh=hm[7];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const den=g*x+hh*y+1,sx=(a*x+b*y+c)/den,sy=(d*x+e*y+f)/den;
@@ -1293,7 +1342,15 @@ function warpCanvas(src,quad){
       od[oi+ch]=(v00*(1-fx)+v10*fx)*(1-fy)+(v01*(1-fx)+v11*fx)*fy;
     }
   }
-  octx.putImageData(oid,0,0);return out;
+  return oid;
+}
+/* Perspective-warp the quadrilateral (fractions of the source, TL,TR,BR,BL) into a rectangle, sampling the full source. */
+function warpCanvas(src,quad){
+  const res=warpImageData(src.getContext("2d").getImageData(0,0,src.width,src.height),quad);
+  if(!res)return src;
+  const out=document.createElement("canvas");out.width=res.width;out.height=res.height;
+  out.getContext("2d").putImageData(res,0,0);
+  return out;
 }
 /* Lightweight document corner detection on a downscaled copy: blur, Otsu threshold,
    then the mask's diagonal extremes give the four corners. Returns fractions or null. */
@@ -1341,6 +1398,26 @@ function detectCorners(img,rot){
   }
   return tryMask(false)||tryMask(true);
 }
+/* Inline preview worker: the heavy per-pixel work (perspective warp, adaptive
+   B&W threshold, shadow removal / paper-white stretch, sharpening) runs off the
+   main thread. The worker code is assembled from the SAME pure functions the
+   main thread uses (via Function.prototype.toString) plus the filter table, and
+   loaded from a Blob URL — no external script, no network, works offline and
+   on GitHub Pages. If Worker/Blob is unavailable or the worker fails, the
+   editor transparently falls back to the identical main-thread functions. */
+let _scanWorkerSrc=null;
+function scanWorkerSource(){
+  if(_scanWorkerSrc)return _scanWorkerSrc;
+  _scanWorkerSrc="const SCAN_FILTERS="+JSON.stringify(SCAN_FILTERS)+";\n"
+    +"const SCAN_FILTERMAP={};SCAN_FILTERS.forEach(function(f){SCAN_FILTERMAP[f.id]=f});\n"
+    +adaptiveBW.toString()+"\n"
+    +sharpenImageData.toString()+"\n"
+    +applyFilterImageData.toString()+"\n"
+    +homography.toString()+"\n"
+    +warpImageData.toString()+"\n"
+    +"onmessage=function(e){var m=e.data;try{var d=m.data;if(m.corners)d=warpImageData(d,m.corners);if(!d)throw new Error('warp failed');d=applyFilterImageData(d,m.settings);postMessage({id:m.id,ok:true,data:d},[d.data.buffer]);}catch(err){postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};";
+  return _scanWorkerSrc;
+}
 function scanEditor(root,withCamera){
   root.innerHTML='<div class="panel scanpanel">'
     +'<div class="steps" data-steps><div class="step on" data-step="1"><b>1</b><span>Add</span></div><div class="step" data-step="2"><b>2</b><span>Adjust</span></div><div class="step" data-step="3"><b>3</b><span>Create</span></div></div>'
@@ -1351,29 +1428,33 @@ function scanEditor(root,withCamera){
     +'<div data-pages></div>'
     +'<div data-editor class="hidden">'
     +'<div class="previewbox"><div class="pvlabel" data-pvlabel>Preview</div><div class="cropstage" data-cropstage><canvas data-preview width="600" height="400"></canvas><svg class="quadsvg hidden" data-quadsvg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-quadshade fill-rule="evenodd" fill="rgba(18,16,10,.45)" d=""/><polygon data-quadpoly points="" fill="rgba(12,107,88,.10)" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="croplayer hidden" data-cornerlayer></div><div class="croplayer hidden" data-croplayer><div class="croprect" data-croprect></div></div></div></div>'
-    +'<h3 style="margin-top:20px">Filter — tap a look for the selected page</h3>'
+    +'<div class="editbar hidden" data-editbar></div>'
+    +'<div class="pagerow"><button type="button" class="pagenav" data-prevpage aria-label="Previous page">‹</button><div class="strip" data-strip aria-label="Pages"></div><button type="button" class="pagenav" data-nextpage aria-label="Next page">›</button></div>'
+    +'<div class="edtabs" role="tablist" aria-label="Editing tools"><button type="button" class="edtab" data-tab="filters" role="tab" aria-selected="true">Filters</button><button type="button" class="edtab" data-tab="adjust" role="tab" aria-selected="false">Adjust</button><button type="button" class="edtab" data-tab="crop" role="tab" aria-selected="false">Crop</button><button type="button" class="edtab" data-tab="pages" role="tab" aria-selected="false">Pages</button><button type="button" class="edtab" data-tab="output" role="tab" aria-selected="false">Output</button></div>'
+    +'<div class="status" data-applystatus></div>'
+    +'<div class="edpanel" data-panel="filters"><h3>Filter — tap a look for the selected page</h3>'
     +'<div class="filterrow" data-filters></div>'
-    +'<div class="adjustcard"><div class="sliders">'
+    +'<div style="margin-top:4px"><button class="btn primary block" data-applyall>Apply filter to all pages</button></div>'
+    +'<label class="checkline"><input type="checkbox" data-applyall-toggle/> Apply to all pages automatically — changes and new pages use this filter</label></div>'
+    +'<div class="edpanel hidden" data-panel="adjust"><div class="adjustcard"><div class="sliders">'
     +'<div><label class="f">Brightness <span data-bv>0</span></label><input type="range" data-bright min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Contrast <span data-cv>0</span></label><input type="range" data-contrast min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Saturation <span data-sv>0</span></label><input type="range" data-sat min="-60" max="60" value="0"></div>'
     +'<div><label class="f">Sharpness <span data-shv>0</span></label><input type="range" data-sharp min="0" max="100" value="0"></div>'
     +'</div>'
-    +'<div style="margin-top:10px"><button class="btn primary block" data-applyall>Apply filter to all pages</button></div>'
-    +'<label class="checkline"><input type="checkbox" data-applyall-toggle/> Apply to all pages automatically — changes and new pages use this filter</label>'
-    +'<div class="status" data-applystatus></div></div>'
-    +'<div class="subcard"><h3>Document corners</h3>'
-    +'<div class="row"><button class="btn" data-cornermode aria-pressed="false">Adjust corners</button><button class="btn" data-detect>Auto-detect corners</button><button class="btn" data-fullpage>Full page</button></div>'
-    +'<p class="kbd-note">Corners are detected automatically when a page is added, and the page is straightened (perspective-corrected) in the preview and the PDF. Drag corners to fix a detection; “Full page” turns straightening off for this page.</p></div>'
-    +'<div class="subcard"><h3>Crop selected page</h3>'
-    +'<div class="row"><button class="btn" data-cropmode aria-pressed="false">Crop visually</button><button class="btn" data-cropreset>Reset crop</button><button class="btn" data-applycrop>Apply crop to all pages</button></div>'
-    +'<p class="kbd-note">Tap “Crop visually”, then drag the round handles on the preview to frame the page. The fields below stay in sync for precise values.</p>'
-    +'<div class="row"><div><label class="f">Crop top %</label><input type="number" data-ct min="0" max="45" value="0"></div><div><label class="f">Crop bottom %</label><input type="number" data-cb min="0" max="45" value="0"></div><div><label class="f">Crop left %</label><input type="number" data-cl min="0" max="45" value="0"></div><div><label class="f">Crop right %</label><input type="number" data-cr min="0" max="45" value="0"></div></div>'
-    +'<p class="kbd-note">Filters and sliders apply per page unless “Apply filter to all pages” is used. Crop and rotation stay per page unless you use “Apply crop to all pages”.</p></div></div>'
-    +'<div class="subcard" style="margin-top:18px"><h3 style="margin-top:0">Output</h3><label class="f">PDF quality</label><select data-quality><option value="high" selected>High · 300 DPI</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
+    +'<p class="kbd-note" style="margin-top:10px">Sliders fine-tune the selected page on top of its filter look.</p></div></div>'
+    +'<div class="edpanel hidden" data-panel="crop"><h3>Crop & document corners</h3>'
+    +'<div class="row"><button class="btn" data-cropmode aria-pressed="false">Crop visually</button><button class="btn" data-cornermode aria-pressed="false">Adjust corners</button></div>'
+    +'<div class="row" style="margin-top:8px"><button class="btn" data-detect>Auto-detect corners</button><button class="btn" data-fullpage>Full page</button><button class="btn" data-cropreset>Reset crop</button><button class="btn" data-applycrop>Apply crop to all pages</button></div>'
+    +'<p class="kbd-note">Corners are auto-detected when a page is added, and the page is straightened (perspective-corrected) in the preview and the PDF. While you crop or drag corners, the Done button stays in the bar right under the preview.</p>'
+    +'<details class="precise"><summary>Precise crop values</summary><div class="row"><div><label class="f">Crop top %</label><input type="number" data-ct min="0" max="45" value="0"></div><div><label class="f">Crop bottom %</label><input type="number" data-cb min="0" max="45" value="0"></div><div><label class="f">Crop left %</label><input type="number" data-cl min="0" max="45" value="0"></div><div><label class="f">Crop right %</label><input type="number" data-cr min="0" max="45" value="0"></div></div>'
+    +'<p class="kbd-note">Filters and sliders apply per page unless “Apply filter to all pages” is used. Crop and rotation stay per page unless you use “Apply crop to all pages”.</p></details></div>'
+    +'<div class="edpanel hidden" data-panel="pages"><div data-pagelist></div><p class="kbd-note">Tap a row to edit that page. Arrows reorder it, the curved arrow rotates it, × deletes it.</p></div>'
+    +'<div class="edpanel hidden" data-panel="output"><label class="f">PDF quality</label><select data-quality><option value="high" selected>High · 300 DPI</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
     +'<p class="kbd-note">High is sharpest (JPEG 95%) and keeps every pixel from your photo or capture — pages are never downscaled. Balanced uses JPEG 88%; Small file uses JPEG 75% and caps pages at 2000 px. Document B&W pages are stored losslessly (PNG) in High and Balanced.</p>'
     +outNameRow(withCamera?"Scanned_Document":"Photos","pdf")
-    +'<div class="status" data-status></div></div>'
+    +'</div></div>'
+    +'<div class="status" data-status></div>'
     +'<div class="stickybar"><div class="stickybar-in"><span class="sbcount" data-pagecount>No pages</span><button class="btn primary big" data-go>Create PDF</button></div></div></div>';
   const s=root.querySelector("[data-status]");
   const cs=root.querySelector("[data-camstatus]");
@@ -1453,8 +1534,23 @@ function scanEditor(root,withCamera){
      corners), so unchanged pages are never re-processed. */
   const PREVIEW_MAX=900, THUMB_MAX=168;
   function pageKey(p){return [p.rot,p.filter,p.bright,p.contrast,p.sat,p.sharp,p.crop.t,p.crop.b,p.crop.l,p.crop.r,p.corners?JSON.stringify(p.corners):""].join("|")}
+  /* Downscaled base bitmaps are cached per page+rotation+size, so slider drags
+     never re-decode/re-scale the source photo. Only preview-sized bases
+     (<=1000px) are cached; full-resolution export bases are used once and
+     released, so export memory stays flat. */
+  function baseCanvasCached(p,maxDim){
+    if(maxDim>0&&maxDim<=1000){
+      if(!p._bases)p._bases={};
+      const key=p.rot+"|"+maxDim;
+      if(p._bases[key])return p._bases[key];
+      const cv=scanBaseCanvas(p.img,p.rot,maxDim);
+      p._bases[key]=cv;
+      return cv;
+    }
+    return scanBaseCanvas(p.img,p.rot,maxDim);
+  }
   function processPage(p,maxDim){
-    const base=scanBaseCanvas(p.img,p.rot,maxDim);
+    const base=baseCanvasCached(p,maxDim);
     if(p.corners)return applyScanFilter(warpCanvas(base,p.corners),settingsOf(p));
     return cropCanvas(applyScanFilter(base,settingsOf(p)),p.crop);
   }
@@ -1464,9 +1560,14 @@ function scanEditor(root,withCamera){
     const key=pageKey(p)+(editPlain?":edit":"");
     const hit=p._cache[ck];
     if(hit&&hit.key===key)return hit.cv;
-    const cv=editPlain?applyScanFilter(scanBaseCanvas(p.img,p.rot,maxDim),settingsOf(p)):processPage(p,maxDim);
+    const cv=editPlain?applyScanFilter(baseCanvasCached(p,maxDim),settingsOf(p)):processPage(p,maxDim);
     p._cache[ck]={key,cv};
     return cv;
+  }
+  function cachePeek(p,maxDim,editPlain){
+    if(!p._cache)return null;
+    const hit=p._cache[maxDim+(editPlain?":e":":n")];
+    return hit&&hit.key===pageKey(p)+(editPlain?":edit":"")?hit.cv:null;
   }
   function thumbURL(p){
     const key=pageKey(p);
@@ -1477,10 +1578,12 @@ function scanEditor(root,withCamera){
   }
   let thumbOrder=null; /* page refs in current DOM order; null = DOM needs rebuild */
   function refreshThumb(i){
-    const box=root.querySelector("[data-pages]");if(!box)return;
-    const node=box.querySelectorAll(".thumb")[i];if(!node)return;
-    const img=node.querySelector("img");const url=thumbURL(pages[i]);
-    if(img.getAttribute("src")!==url)img.src=url;
+    if(!pages[i])return;
+    const url=thumbURL(pages[i]);
+    [root.querySelectorAll("[data-strip] .sthumb")[i],root.querySelectorAll("[data-pagelist] .prow")[i]].forEach(node=>{
+      if(!node)return;const img=node.querySelector("img");
+      if(img&&img.getAttribute("src")!==url)img.src=url;
+    });
   }
   let thumbBatchTimer=null;
   function queueThumbRefresh(){
@@ -1508,36 +1611,137 @@ function scanEditor(root,withCamera){
   }
   function renderPages(){
     const box=root.querySelector("[data-pages]");
-    if(!pages.length){box.innerHTML='<p class="empty-note">No pages yet — add a page above to start.</p>';root.querySelector("[data-editor]").classList.add("hidden");thumbOrder=null;updateSteps();return}
+    const strip=root.querySelector("[data-strip]");
+    if(!pages.length){box.innerHTML='<p class="empty-note">No pages yet — add a page above to start.</p>';root.querySelector("[data-editor]").classList.add("hidden");thumbOrder=null;listOrder=null;updateSteps();return}
+    box.innerHTML="";
     root.querySelector("[data-editor]").classList.remove("hidden");
     updateSteps();
-    const sameOrder=thumbOrder&&thumbOrder.length===pages.length&&thumbOrder.every((p,i)=>p===pages[i])&&box.querySelector(".thumbs");
+    const sameOrder=thumbOrder&&thumbOrder.length===pages.length&&thumbOrder.every((p,i)=>p===pages[i])&&strip.querySelector(".sthumb");
     if(sameOrder){
-      /* Structure unchanged: only selection outline + any stale thumbnail. */
-      box.querySelectorAll(".thumb").forEach((n,i)=>n.classList.toggle("selected",i===sel));
-      return;
+      /* Structure unchanged: only the selection outline moves. */
+      strip.querySelectorAll(".sthumb").forEach((n,i)=>n.classList.toggle("selected",i===sel));
+    }else{
+      strip.innerHTML=pages.map((p,i)=>'<button type="button" class="sthumb'+(i===sel?" selected":"")+'" data-spick="'+i+'" aria-label="Edit page '+(i+1)+'"><img src="'+thumbURL(p)+'" alt=""><span class="pageno">'+(i+1)+'</span></button>').join("");
+      thumbOrder=pages.slice();
+      strip.querySelectorAll("[data-spick]").forEach(b=>b.addEventListener("click",()=>{sel=+b.dataset.spick;renderPages();syncEditor()}));
     }
-    box.innerHTML='<div class="thumbs">'+pages.map((p,i)=>'<div class="thumb'+(i===sel?" selected":"")+'"><img src="'+thumbURL(p)+'" alt="Page '+(i+1)+'"><span class="pageno">Page '+(i+1)+'</span><div class="tbar">'
-        +'<button class="iconbtn" data-mv="-1" data-i="'+i+'" aria-label="Move page left" '+(i===0?"disabled":"")+'>‹</button>'
-        +'<span class="n">'+(i+1)+' / '+pages.length+'</span>'
-        +'<button class="iconbtn" data-mv="1" data-i="'+i+'" aria-label="Move page right" '+(i===pages.length-1?"disabled":"")+'>›</button>'
+    /* Keep the selected thumbnail in view inside the strip — the page itself never scrolls. */
+    const selEl=strip.querySelectorAll(".sthumb")[sel];
+    if(selEl)strip.scrollLeft=Math.max(0,selEl.offsetLeft-(strip.clientWidth-selEl.offsetWidth)/2);
+    const pvB=root.querySelector("[data-prevpage]"),nxB=root.querySelector("[data-nextpage]");
+    if(pvB)pvB.disabled=sel<=0;if(nxB)nxB.disabled=sel>=pages.length-1;
+    renderPageList();
+    if(sameOrder)return;
+  }
+  let listOrder=null; /* page refs in current Pages-list order; null = list needs rebuild */
+  function renderPageList(){
+    const list=root.querySelector("[data-pagelist]");if(!list)return;
+    const sameOrder=listOrder&&listOrder.length===pages.length&&listOrder.every((p,i)=>p===pages[i])&&list.querySelector(".prow");
+    if(sameOrder){list.querySelectorAll(".prow").forEach((n,i)=>n.classList.toggle("selected",i===sel));return}
+    list.innerHTML=pages.map((p,i)=>'<div class="prow'+(i===sel?" selected":"")+'" data-prow="'+i+'"><img src="'+thumbURL(p)+'" alt=""><span class="pn">Page '+(i+1)+' of '+pages.length+'</span>'
+        +'<button class="iconbtn" data-mv="-1" data-i="'+i+'" aria-label="Move page earlier" '+(i===0?"disabled":"")+'>‹</button>'
+        +'<button class="iconbtn" data-mv="1" data-i="'+i+'" aria-label="Move page later" '+(i===pages.length-1?"disabled":"")+'>›</button>'
         +'<button class="iconbtn" data-rot="'+i+'" aria-label="Rotate page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 4v5h-5"/></svg></button>'
-        +'<button class="iconbtn" data-del="'+i+'" aria-label="Delete page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>').join("")+'</div>';
-    thumbOrder=pages.slice();
-    box.querySelectorAll(".thumb img").forEach((im,i)=>im.addEventListener("click",()=>{sel=i;renderPages();syncEditor()}));
-    box.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
-    box.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{const p=pages[+b.dataset.rot];p.rot=(p.rot+90)%360;p.corners=null;const det=detectCorners(p.img,p.rot);if(det)p.corners=det;statusBox(s,"info","Page "+(+b.dataset.rot+1)+" rotated — corners "+(det?"re-detected automatically.":"reset to full page."));refreshThumb(+b.dataset.rot);renderPages();if(+b.dataset.rot===sel)syncEditor()}));
-    box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{pages.splice(+b.dataset.del,1);sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
+        +'<button class="iconbtn" data-del="'+i+'" aria-label="Delete page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
+    listOrder=pages.slice();
+    list.querySelectorAll("[data-prow]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("button"))return;sel=+r.dataset.prow;renderPages();syncEditor()}));
+    list.querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;[pages[i],pages[j]]=[pages[j],pages[i]];sel=j;renderPages();syncEditor()}));
+    list.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{const p=pages[+b.dataset.rot];p.rot=(p.rot+90)%360;p.corners=null;const det=detectCorners(p.img,p.rot);if(det)p.corners=det;statusBox(s,"info","Page "+(+b.dataset.rot+1)+" rotated — corners "+(det?"re-detected automatically.":"reset to full page."));refreshThumb(+b.dataset.rot);renderPages();if(+b.dataset.rot===sel)syncEditor()}));
+    list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{pages.splice(+b.dataset.del,1);sel=Math.max(0,Math.min(sel,pages.length-1));renderPages();syncEditor()}));
+  }
+  /* ---- worker-accelerated preview path (with main-thread fallback) ----
+     Every preview request gets a sequence number; a worker result whose
+     sequence is no longer current is discarded, so rapid slider/filter
+     changes can never be overwritten by a stale, slower job. */
+  let wk=null,wkState="idle",wkSeq=0,wkMsgId=0,wkTimer=null;const wkPending={};
+  function wkKill(){
+    try{wk&&wk.terminate()}catch(e){}
+    wk=null;wkState="dead";root.dataset.worker="off";
+    Object.keys(wkPending).forEach(k=>delete wkPending[k]);
+  }
+  function wkInit(){
+    if(wk||wkState==="dead"||wkState==="starting"||wkState==="on")return;
+    try{
+      if(typeof Worker==="undefined")throw new Error("Worker unavailable");
+      wk=new Worker(URL.createObjectURL(new Blob([scanWorkerSource()],{type:"text/javascript"})));
+      wkState="starting";root.dataset.worker="starting";
+      wk.onmessage=e=>{
+        const m=e.data,pend=wkPending[m.id];if(!pend)return;delete wkPending[m.id];
+        if(wkState==="starting"){wkState="on";root.dataset.worker="on";if(wkTimer){clearTimeout(wkTimer);wkTimer=null}}
+        if(!m.ok){pend.fail();return}
+        if(pend.seq!==wkSeq)return; /* stale job — a newer request owns the preview */
+        pend.done(m.data);
+      };
+      wk.onerror=()=>{wkKill();renderPreview()};
+      /* If the worker never answers its first job (blocked blob worker, etc.),
+         give up on it and render on the main thread instead of waiting. */
+      wkTimer=setTimeout(()=>{if(wkState==="starting"){wkKill();renderPreview()}},4000);
+    }catch(e){wkState="dead";root.dataset.worker="off"}
+  }
+  /* Preview base via createImageBitmap resize where supported (hardware
+     decoded + scaled in one step); the bitmap is closed right after use.
+     Falls back to the plain canvas downscale, and caches either way. */
+  async function getPreviewBase(p){
+    if(!p._bases)p._bases={};
+    const key=p.rot+"|"+PREVIEW_MAX;
+    if(p._bases[key])return p._bases[key];
+    let cv=null;
+    if(typeof createImageBitmap==="function"){
+      try{
+        const sc=Math.min(1,PREVIEW_MAX/Math.max(p.img.naturalWidth,p.img.naturalHeight));
+        const bmp=await createImageBitmap(p.img,{resizeWidth:Math.max(1,Math.round(p.img.naturalWidth*sc)),resizeHeight:Math.max(1,Math.round(p.img.naturalHeight*sc)),resizeQuality:"high"});
+        cv=scanBaseCanvas(bmp,p.rot,PREVIEW_MAX);
+        if(bmp.close)bmp.close();
+      }catch(e){cv=null}
+    }
+    if(!cv)cv=scanBaseCanvas(p.img,p.rot,PREVIEW_MAX);
+    p._bases[key]=cv;
+    return cv;
+  }
+  function drawPreview(cv){
+    const pv=root.querySelector("[data-preview]");pv.width=cv.width;pv.height=cv.height;
+    pv.getContext("2d").drawImage(cv,0,0);
+  }
+  async function requestWorkerPreview(p,plain){
+    const seq=++wkSeq;
+    const ck=PREVIEW_MAX+(plain?":e":":n"),key=pageKey(p)+(plain?":edit":"");
+    try{
+      const base=await getPreviewBase(p);
+      if(seq!==wkSeq||pages[sel]!==p||!wk)return;
+      const srcData=base.getContext("2d").getImageData(0,0,base.width,base.height);
+      const copy=new ImageData(new Uint8ClampedArray(srcData.data),srcData.width,srcData.height);
+      const id=++wkMsgId;
+      wkPending[id]={
+        seq:seq,
+        done:function(resData){
+          let cv=document.createElement("canvas");cv.width=resData.width;cv.height=resData.height;
+          cv.getContext("2d").putImageData(resData,0,0);
+          if(!plain&&!p.corners)cv=cropCanvas(cv,p.crop); /* warp ran in the worker; crop is a cheap drawImage here */
+          if(!p._cache)p._cache={};
+          p._cache[ck]={key:key,cv:cv};
+          if(pages[sel]===p)drawPreview(cv);
+        },
+        fail:function(){
+          if(seq===wkSeq&&pages[sel]===p)drawPreview(processCached(p,PREVIEW_MAX,plain));
+        }
+      };
+      wk.postMessage({id:id,data:copy,corners:(!plain&&p.corners)?p.corners:null,settings:settingsOf(p)},[copy.data.buffer]);
+    }catch(e){
+      if(seq===wkSeq&&pages[sel]===p)drawPreview(processCached(p,PREVIEW_MAX,plain));
+    }
   }
   function renderPreview(){
     const p=pages[sel];if(!p)return;
-    const shown=processCached(p,PREVIEW_MAX,!!editMode);
-    const pv=root.querySelector("[data-preview]");pv.width=shown.width;pv.height=shown.height;
-    pv.getContext("2d").drawImage(shown,0,0);
+    const plain=!!editMode;
     root.querySelector("[data-pvlabel]").textContent="Preview — page "+(sel+1)+" of "+pages.length+" · "+(SCAN_FILTERMAP[p.filter]?SCAN_FILTERMAP[p.filter].name:p.filter)
       +(p.srcW?" · source "+p.srcW+"×"+p.srcH:"")
       +(p.corners&&!editMode?" · corners straightened":"")+(editMode==="corners"?" · drag the corners":editMode==="crop"?" · drag to crop":"")
       +" · PDF uses full resolution";
+    const hit=cachePeek(p,PREVIEW_MAX,plain);
+    if(hit){drawPreview(hit);updateCropOverlay();updateQuadOverlay();return}
+    wkInit();
+    if(wk){requestWorkerPreview(p,plain);updateCropOverlay();updateQuadOverlay();return}
+    drawPreview(processCached(p,PREVIEW_MAX,plain));
     updateCropOverlay();updateQuadOverlay();
   }
   function syncCropInputs(){
@@ -1566,10 +1770,32 @@ function scanEditor(root,withCamera){
     svg.querySelector("[data-quadshade]").setAttribute("d","M0 0H100V100H0Z M"+p.corners.map(c=>(c.x*100).toFixed(2)+" "+(c.y*100).toFixed(2)).join("L")+"Z");
     layer.querySelectorAll("[data-corner]").forEach(hd=>{const c=p.corners[+hd.dataset.corner];hd.style.left=(c.x*100)+"%";hd.style.top=(c.y*100)+"%"});
   }
+  function setTab(name){
+    root.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name?"true":"false"));
+    root.querySelectorAll("[data-panel]").forEach(pn=>pn.classList.toggle("hidden",pn.dataset.panel!==name));
+  }
   function setEditMode(m){
     editMode=m;
     const cb=root.querySelector("[data-cropmode]");cb.textContent=m==="crop"?"Done cropping":"Crop visually";cb.setAttribute("aria-pressed",m==="crop"?"true":"false");
     const qb=root.querySelector("[data-cornermode]");qb.textContent=m==="corners"?"Done with corners":"Adjust corners";qb.setAttribute("aria-pressed",m==="corners"?"true":"false");
+    /* While cropping, the actions live in a bar directly under the preview,
+       so Done is always on screen — no scrolling away from the handles. */
+    const bar=root.querySelector("[data-editbar]");
+    if(m==="crop")bar.innerHTML='<button type="button" class="btn primary" data-eb="done">Done cropping</button><button type="button" class="btn" data-eb="reset">Reset crop</button><button type="button" class="btn" data-eb="apply">Apply crop to all</button>';
+    else if(m==="corners")bar.innerHTML='<button type="button" class="btn primary" data-eb="done">Done with corners</button><button type="button" class="btn" data-eb="detect">Auto-detect</button><button type="button" class="btn" data-eb="full">Full page</button>';
+    else bar.innerHTML="";
+    bar.classList.toggle("hidden",!m);
+    if(m){
+      setTab("crop");
+      bar.querySelectorAll("[data-eb]").forEach(b=>b.addEventListener("click",()=>{
+        const act=b.dataset.eb;
+        if(act==="done")setEditMode(null);
+        else if(act==="reset")root.querySelector("[data-cropreset]").click();
+        else if(act==="apply")root.querySelector("[data-applycrop]").click();
+        else if(act==="detect")root.querySelector("[data-detect]").click();
+        else if(act==="full")root.querySelector("[data-fullpage]").click();
+      }));
+    }
     if(m==="corners"&&pages[sel]&&!pages[sel].corners)pages[sel].corners=frameCorners();
     renderPreview();
   }
@@ -1747,6 +1973,9 @@ function scanEditor(root,withCamera){
     }catch(e){statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
     goBtn.disabled=false;
   });
+  root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
+  root.querySelector("[data-prevpage]").addEventListener("click",()=>{if(sel>0){sel--;renderPages();syncEditor()}});
+  root.querySelector("[data-nextpage]").addEventListener("click",()=>{if(sel<pages.length-1){sel++;renderPages();syncEditor()}});
   buildHandles();
   renderPages();
   return{loadFiles};
@@ -1755,52 +1984,252 @@ RENDER["scanner"]=function(root){const ed=scanEditor(root,true);const hf=takeHan
 RENDER["photo-pdf"]=function(root){const ed=scanEditor(root,false);const hf=takeHandoff("photo-pdf");if(hf)ed.loadFiles([hf])};
 
 /* ============ Image compress / resize / convert ============ */
+const IMG_ASPECTS={"1:1":1,"3.5:4.5":3.5/4.5,"4.5:2":4.5/2,"2:2":1,"140:60":140/60};
+const IMG_PRESETS=[
+  {name:"PAN Card Photo",unit:"cm",w:3.5,h:4.5,dpi:200,fmt:"jpeg",targetKB:50,aspect:3.5/4.5,aspectKey:"3.5:4.5"},
+  {name:"PAN Card Signature",unit:"cm",w:4.5,h:2,dpi:200,fmt:"jpeg",targetKB:30,aspect:4.5/2,aspectKey:"4.5:2"},
+  {name:"PAN Photo (UTI square)",unit:"px",w:213,h:213,fmt:"jpeg",targetKB:30,aspect:1,aspectKey:"1:1"},
+  {name:"Passport / ID Photo",unit:"mm",w:35,h:45,dpi:300,fmt:"jpeg",targetKB:0,aspect:35/45,aspectKey:"3.5:4.5"},
+  {name:"Passport Square 2×2 in",unit:"inch",w:2,h:2,dpi:300,fmt:"jpeg",targetKB:240,aspect:1,aspectKey:"1:1"},
+  {name:"Exam Photo (SSC/IBPS)",unit:"px",w:200,h:230,fmt:"jpeg",targetKB:50,aspect:200/230,aspectKey:""},
+  {name:"Exam Signature",unit:"px",w:140,h:60,fmt:"jpeg",targetKB:20,aspect:140/60,aspectKey:"140:60"}
+];
 RENDER["img-tools"]=function(root){
   root.innerHTML='<div class="panel"><div class="filepick" data-mpick tabindex="0" role="button"><div class="fname">Tap to add images</div><div class="fmeta">JPG / PNG / WebP · batch supported</div><input type="file" class="hidden" data-minput accept="image/*" multiple></div>'
     +'<div class="filelist" data-list></div>'
-    +'<div class="row"><div><label class="f">Output format</label><select data-fmt><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="same">Keep original</option></select></div>'
-    +'<div><label class="f">Resize</label><select data-resize><option value="100">Original size</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option><option value="w1920">Max width 1920px</option><option value="w1280">Max width 1280px</option><option value="w800">Max width 800px</option></select></div>'
-    +'<div><label class="f">Quality %</label><input type="number" data-q min="5" max="100" value="82"></div></div>'
-    +'<label class="checkline"><input type="checkbox" data-target-on/> Target size instead: fit each image under</label>'
-    +'<div class="row"><div><label class="f">Target</label><select data-target><option value="204800">200 KB</option><option value="512000">500 KB</option><option value="1048576">1 MB</option><option value="2097152">2 MB</option></select></div></div>'
+    +'<div data-editor class="hidden">'
+    +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect></div></div></div>'
+    +'<div class="row" style="margin-top:10px"><div><label class="f">Crop aspect</label><select data-aspect><option value="free">Free</option><option value="orig">Original</option><option value="1:1">1 : 1</option><option value="3.5:4.5">3.5 : 4.5</option><option value="4.5:2">4.5 : 2</option><option value="2:2">2 : 2</option><option value="140:60">140 : 60</option></select></div><div><label class="f">&nbsp;</label><button class="btn block" data-resetcrop>Reset crop</button></div></div>'
+    +'<p class="kbd-note">Drag inside the box to move it; drag the round handles to resize. The crop is applied before resizing.</p>'
+    +'<h3 style="margin-top:18px">Presets for forms &amp; ID photos</h3><div class="presetrow" data-presets></div>'
+    +'<p class="kbd-note">One tap sets the crop shape, exact size, DPI, JPG format and max file size — everything stays editable afterwards. <b>Check your portal/form — specs change.</b></p>'
+    +'<div class="subcard"><h3>Output size</h3>'
+    +'<label class="checkline"><input type="checkbox" data-exact/> Set exact output size</label>'
+    +'<div class="row"><div><label class="f">Width</label><input type="number" data-w step="any" min="0"></div><div><label class="f">Height</label><input type="number" data-h step="any" min="0"></div><div><label class="f">Unit</label><select data-unit><option value="px">px</option><option value="cm">cm</option><option value="mm">mm</option><option value="inch">inch</option></select></div><div><label class="f">DPI</label><input type="number" data-dpi value="300" min="1" max="1200"></div></div>'
+    +'<label class="checkline"><input type="checkbox" data-lock checked/> Lock aspect ratio (follows the crop shape)</label>'
+    +'<p class="sizeinfo" data-sizeinfo></p></div>'
+    +'<div class="subcard"><h3>Format &amp; file size</h3>'
+    +'<div class="row"><div><label class="f">Output format</label><select data-fmt><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="same">Keep original</option></select></div><div><label class="f">Quality %</label><input type="number" data-q min="5" max="100" value="82"></div></div>'
+    +'<label class="checkline"><input type="checkbox" data-target-on/> Fit under target size (JPG / WebP)</label>'
+    +'<div class="row"><div><label class="f">Target size (KB)</label><input type="number" data-targetkb min="1" value="50"></div></div>'
+    +'<p class="kbd-note" data-originfo></p></div>'
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Process images</button></div>'
+    +'</div>'
     +'<div class="status" data-status></div><div data-results></div></div>';
-  const s=root.querySelector("[data-status]");const files=[];
+  const s=root.querySelector("[data-status]");
+  const entries=[];let sel=0;
   const pick=root.querySelector("[data-mpick]"),inp=root.querySelector("[data-minput]");
-  function renderList(){root.querySelector("[data-list]").innerHTML=files.map((f,i)=>'<div class="filerow"><span class="nm">'+esc(f.name)+'</span><span class="meta">'+fmtBytes(f.size)+'</span><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
-    root.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{files.splice(+b.dataset.rm,1);renderList()}))}
+  const listEl=root.querySelector("[data-list]"),editorEl=root.querySelector("[data-editor]");
+  const stage=root.querySelector("[data-stage]"),pvimg=root.querySelector("[data-pvimg]"),layer=root.querySelector("[data-rzlayer]"),rectEl=root.querySelector("[data-rzrect]");
+  const aspectSel=root.querySelector("[data-aspect]"),exactChk=root.querySelector("[data-exact]"),lockChk=root.querySelector("[data-lock]");
+  const wInp=root.querySelector("[data-w]"),hInp=root.querySelector("[data-h]"),unitSel=root.querySelector("[data-unit]"),dpiInp=root.querySelector("[data-dpi]");
+  const fmtSel=root.querySelector("[data-fmt]"),qInp=root.querySelector("[data-q]"),targetChk=root.querySelector("[data-target-on]"),targetKbInp=root.querySelector("[data-targetkb]");
+  const sizeInfo=root.querySelector("[data-sizeinfo]"),origInfo=root.querySelector("[data-originfo]");
+  let outPx={w:0,h:0};
+  /* ---------- size / unit math ---------- */
+  const dpiVal=()=>Math.min(1200,Math.max(1,parseFloat(dpiInp.value)||300));
+  function perInch(unit){return unit==="cm"?2.54:unit==="mm"?25.4:1}
+  function toPx(v,unit){if(!(v>0))return 0;if(unit==="px")return Math.round(v);return Math.round(v/perInch(unit)*dpiVal())}
+  function fromPx(px,unit){if(unit==="px")return px;return Math.round(px/dpiVal()*perInch(unit)*100)/100}
+  function cropAspectPx(){const e=entries[sel];if(!e||!e.img||!(e.crop.h>0))return 1;return (e.crop.w*e.w)/(e.crop.h*e.h)}
+  function refreshSizeInputs(){wInp.value=outPx.w?fromPx(outPx.w,unitSel.value):"";hInp.value=outPx.h?fromPx(outPx.h,unitSel.value):""}
+  function syncHeightFromWidth(){if(!outPx.w)return;outPx.h=Math.min(8000,Math.max(1,Math.round(outPx.w/cropAspectPx())));hInp.value=fromPx(outPx.h,unitSel.value)}
+  function updateInfo(){
+    const e=entries[sel];
+    if(e&&e.img)origInfo.textContent="Original: "+e.w+" × "+e.h+" px · "+fmtBytes(e.file.size)+" · crop region "+Math.max(1,Math.round(e.crop.w*e.w))+" × "+Math.max(1,Math.round(e.crop.h*e.h))+" px";
+    else origInfo.textContent="";
+    if(exactChk.checked){
+      sizeInfo.innerHTML=(outPx.w>0&&outPx.h>0)?"Output size: <b>"+outPx.w+" × "+outPx.h+" px</b> · "+dpiVal()+" DPI":"<span style=\"color:var(--danger);font-weight:600\">Enter a valid width and height (1–8000 px each).</span>";
+    }else sizeInfo.innerHTML="Output size: <b>the crop region at full resolution</b> — tick “Set exact output size” to type an exact width &amp; height.";
+  }
+  /* ---------- crop ---------- */
+  function aspectValue(){
+    const v=aspectSel.value;if(v==="free")return null;
+    const e=entries[sel];if(v==="orig")return e&&e.h?e.w/e.h:null;
+    return IMG_ASPECTS[v]||null;
+  }
+  function updateRzOverlay(){
+    const e=entries[sel];if(!e)return;const c=e.crop;
+    rectEl.style.left=(c.x*100)+"%";rectEl.style.top=(c.y*100)+"%";rectEl.style.width=(c.w*100)+"%";rectEl.style.height=(c.h*100)+"%";
+    const l=c.x*100,t=c.y*100,r=(c.x+c.w)*100,b=(c.y+c.h)*100;
+    const pos={nw:[l,t],n:[(l+r)/2,t],ne:[r,t],e:[r,(t+b)/2],se:[r,b],s:[(l+r)/2,b],sw:[l,b],w:[l,(t+b)/2]};
+    layer.querySelectorAll("[data-handle]").forEach(hd=>{const pt=pos[hd.dataset.handle];if(pt){hd.style.left=pt[0]+"%";hd.style.top=pt[1]+"%"}});
+  }
+  function fitCropToAspect(A){
+    const e=entries[sel];if(!e||!e.img||!(A>0))return;
+    const k=e.w/(A*e.h); /* crop height fraction per unit of crop width fraction */
+    let w=e.crop.w,h=w*k;
+    if(h>1){h=1;w=h/k}
+    if(w>1){w=1;h=w*k}
+    const cx=e.crop.x+e.crop.w/2,cy=e.crop.y+e.crop.h/2;
+    e.crop={x:Math.min(1-w,Math.max(0,cx-w/2)),y:Math.min(1-h,Math.max(0,cy-h/2)),w:w,h:h};
+    updateRzOverlay();if(lockChk.checked&&exactChk.checked)syncHeightFromWidth();updateInfo();
+  }
+  function rzFraction(ev){
+    const r=stage.getBoundingClientRect();if(!r.width||!r.height)return null;
+    return{x:Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))};
+  }
+  function startRzDrag(ev,mode){
+    ev.preventDefault();const e=entries[sel];if(!e||!e.img)return;
+    const el=ev.currentTarget;try{el.setPointerCapture(ev.pointerId)}catch(err){}
+    const startF=rzFraction(ev);if(!startF)return;
+    const orig={x:e.crop.x,y:e.crop.y,w:e.crop.w,h:e.crop.h};
+    const A=aspectValue(),MIN=0.04;
+    const move=e2=>{
+      const f=rzFraction(e2);if(!f)return;const c=e.crop;
+      if(mode==="move"){
+        c.x=Math.min(1-c.w,Math.max(0,orig.x+(f.x-startF.x)));
+        c.y=Math.min(1-c.h,Math.max(0,orig.y+(f.y-startF.y)));
+      }else{
+        let x0=orig.x,y0=orig.y,x1=orig.x+orig.w,y1=orig.y+orig.h;
+        if(mode.indexOf("w")>=0)x0=Math.min(f.x,x1-MIN);
+        if(mode.indexOf("e")>=0)x1=Math.max(f.x,x0+MIN);
+        if(mode.indexOf("n")>=0)y0=Math.min(f.y,y1-MIN);
+        if(mode.indexOf("s")>=0)y1=Math.max(f.y,y0+MIN);
+        x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1,x1);y1=Math.min(1,y1);
+        if(A){
+          const k=e.w/(A*e.h);
+          let h=(x1-x0)*k;
+          if(mode.indexOf("n")>=0)y0=y1-h;else if(mode.indexOf("s")>=0)y1=y0+h;else{const cy=(y0+y1)/2;y0=cy-h/2;y1=cy+h/2}
+          if(y0<0||y1>1){ /* vertical space ran out: shrink width to fit instead */
+            const avail=(mode.indexOf("n")>=0)?y1:(mode.indexOf("s")>=0)?1-y0:1;
+            h=Math.min(h,avail);const w2=h/k;
+            if(mode.indexOf("w")>=0)x0=x1-w2;else x1=x0+w2;
+            if(mode.indexOf("n")>=0)y0=y1-h;else if(mode.indexOf("s")>=0)y1=y0+h;else{const cy=(orig.y+orig.h/2);y0=Math.max(0,cy-h/2);y1=y0+h}
+          }
+        }
+        c.x=x0;c.y=y0;c.w=Math.max(MIN,x1-x0);c.h=Math.max(MIN,y1-y0);
+      }
+      updateRzOverlay();updateInfo();
+    };
+    const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);if(lockChk.checked&&exactChk.checked)syncHeightFromWidth();updateInfo()};
+    el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  }
+  ["nw","n","ne","e","se","s","sw","w"].forEach(h=>{
+    const b=document.createElement("button");b.type="button";b.className="chandle"+(h.length===1?" edge":"");
+    b.dataset.handle=h;b.setAttribute("aria-label","Crop handle "+h);
+    b.addEventListener("pointerdown",ev=>startRzDrag(ev,h));
+    layer.appendChild(b);
+  });
+  rectEl.addEventListener("pointerdown",ev=>startRzDrag(ev,"move"));
+  aspectSel.addEventListener("change",()=>{const A=aspectValue();if(A)fitCropToAspect(A)});
+  root.querySelector("[data-resetcrop]").addEventListener("click",()=>{const e=entries[sel];if(!e)return;e.crop={x:0,y:0,w:1,h:1};updateRzOverlay();if(lockChk.checked&&exactChk.checked)syncHeightFromWidth();updateInfo()});
+  /* ---------- size inputs ---------- */
+  wInp.addEventListener("input",()=>{
+    const v=parseFloat(wInp.value);if(!(v>0))return;
+    outPx.w=Math.min(8000,Math.max(1,toPx(v,unitSel.value)));
+    if(lockChk.checked){outPx.h=Math.min(8000,Math.max(1,Math.round(outPx.w/cropAspectPx())));hInp.value=fromPx(outPx.h,unitSel.value)}
+    updateInfo();
+  });
+  hInp.addEventListener("input",()=>{
+    const v=parseFloat(hInp.value);if(!(v>0))return;
+    outPx.h=Math.min(8000,Math.max(1,toPx(v,unitSel.value)));
+    if(lockChk.checked){outPx.w=Math.min(8000,Math.max(1,Math.round(outPx.h*cropAspectPx())));wInp.value=fromPx(outPx.w,unitSel.value)}
+    updateInfo();
+  });
+  unitSel.addEventListener("change",()=>{refreshSizeInputs();updateInfo()});
+  dpiInp.addEventListener("input",()=>{
+    if(unitSel.value!=="px"){ /* physical sizes stay the same, pixel size follows DPI */
+      const wv=parseFloat(wInp.value),hv=parseFloat(hInp.value);
+      if(wv>0)outPx.w=Math.min(8000,Math.max(1,toPx(wv,unitSel.value)));
+      if(hv>0)outPx.h=Math.min(8000,Math.max(1,toPx(hv,unitSel.value)));
+    }
+    updateInfo();
+  });
+  exactChk.addEventListener("change",()=>{
+    if(exactChk.checked&&!(outPx.w>0)){const e=entries[sel];if(e&&e.img){outPx.w=Math.max(1,Math.round(e.crop.w*e.w));outPx.h=Math.max(1,Math.round(e.crop.h*e.h));refreshSizeInputs()}}
+    updateInfo();
+  });
+  lockChk.addEventListener("change",()=>{if(lockChk.checked&&exactChk.checked){syncHeightFromWidth();updateInfo()}});
+  /* ---------- presets ---------- */
+  const presetWrap=root.querySelector("[data-presets]");
+  IMG_PRESETS.forEach(p=>{
+    const b=document.createElement("button");b.type="button";b.className="presetbtn";b.setAttribute("aria-pressed","false");
+    const sizeTxt=p.unit==="px"?p.w+" × "+p.h+" px":p.w+" × "+p.h+" "+p.unit;
+    b.innerHTML=esc(p.name)+"<small>"+sizeTxt+(p.dpi?" · "+p.dpi+" DPI":"")+(p.targetKB?" · ≤ "+p.targetKB+" KB":"")+"</small>";
+    b.addEventListener("click",()=>{
+      presetWrap.querySelectorAll(".presetbtn").forEach(x=>x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");
+      fmtSel.value=p.fmt;exactChk.checked=true;unitSel.value=p.unit;
+      if(p.dpi)dpiInp.value=p.dpi;
+      targetChk.checked=!!p.targetKB;if(p.targetKB)targetKbInp.value=p.targetKB;
+      aspectSel.value=p.aspectKey||"free";
+      fitCropToAspect(p.aspect); /* fit the crop first… */
+      outPx.w=toPx(p.w,p.unit);outPx.h=toPx(p.h,p.unit); /* …then set the exact preset pixels (no lock rounding) */
+      refreshSizeInputs();updateInfo();
+      statusBox(s,"ok","Preset applied: <b>"+esc(p.name)+"</b> — output "+outPx.w+" × "+outPx.h+" px"+(p.targetKB?", target ≤ "+p.targetKB+" KB":"")+". Everything stays editable — and check your portal/form, specs change.");
+    });
+    presetWrap.appendChild(b);
+  });
+  /* ---------- file list / selection ---------- */
+  function renderList(){
+    listEl.innerHTML=entries.map((e,i)=>'<div class="filerow'+(i===sel?" selected":"")+'" data-row="'+i+'"><span class="nm">'+esc(e.name)+'</span><span class="meta">'+(e.img?e.w+" × "+e.h+" · "+fmtBytes(e.file.size):"loading…")+'</span><button class="iconbtn" data-rm="'+i+'" aria-label="Remove"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join("");
+    listEl.querySelectorAll("[data-row]").forEach(r=>r.addEventListener("click",ev=>{if(ev.target.closest("[data-rm]"))return;select(+r.dataset.row)}));
+    listEl.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{
+      entries.splice(+b.dataset.rm,1);
+      if(sel>=entries.length)sel=Math.max(0,entries.length-1);
+      if(!entries.length){editorEl.classList.add("hidden");renderList();return}
+      select(sel);
+    }));
+  }
+  function select(i){
+    sel=i;const e=entries[i];if(!e)return;
+    editorEl.classList.remove("hidden");
+    pvimg.src=e.url;
+    renderList();updateRzOverlay();updateInfo();
+  }
+  function addFiles(files){
+    [...files].forEach(f=>{
+      const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,crop:{x:0,y:0,w:1,h:1}};
+      entries.push(e);
+      const img=new Image();
+      img.onload=()=>{e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;if(entries[sel]===e){updateRzOverlay();updateInfo()}renderList()};
+      img.src=e.url;
+    });
+    if(entries.length)select(entries.length-[...files].length);
+    renderList();
+  }
   pick.addEventListener("click",()=>inp.click());
-  inp.addEventListener("change",()=>{[...inp.files].forEach(f=>files.push(f));renderList();inp.value=""});
-  async function processOne(f){
-    const url=URL.createObjectURL(f);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-    let fmt=root.querySelector("[data-fmt]").value;
-    if(fmt==="same")fmt=f.type.includes("png")?"png":f.type.includes("webp")?"webp":"jpeg";
-    const rz=root.querySelector("[data-resize]").value;
-    let scale=1;if(rz.startsWith("w")){const mw=Number(rz.slice(1));if(img.naturalWidth>mw)scale=mw/img.naturalWidth}else scale=Number(rz)/100;
-    const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const cx=cv.getContext("2d");if(fmt==="jpeg"){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height)}cx.drawImage(img,0,0,cv.width,cv.height);
-    const ext=fmt==="jpeg"?"jpg":fmt;const mime="image/"+fmt;
-    let blob;
-    if(root.querySelector("[data-target-on]").checked&&fmt!=="png"){
-      const target=Number(root.querySelector("[data-target]").value);let lo=0.05,hi=0.95,best=null;
-      for(let i=0;i<7;i++){const q=(lo+hi)/2;const b=await new Promise(r=>cv.toBlob(r,mime,q));if(b.size<=target){best=b;lo=q}else hi=q}
-      blob=best||await new Promise(r=>cv.toBlob(r,mime,0.05));
-    }else blob=await new Promise(r=>cv.toBlob(r,mime,Math.min(100,Math.max(5,Number(root.querySelector("[data-q]").value)||82))/100));
-    return{blob,name:f.name.replace(/\.[^.]+$/,"")+"."+ext};
+  inp.addEventListener("change",()=>{addFiles(inp.files);inp.value=""});
+  /* ---------- processing ---------- */
+  async function processOne(e){
+    let fmt=fmtSel.value;
+    if(fmt==="same")fmt=e.file.type.includes("png")?"png":e.file.type.includes("webp")?"webp":"jpeg";
+    const sx=e.crop.x*e.w,sy=e.crop.y*e.h,sw=Math.max(1,e.crop.w*e.w),sh=Math.max(1,e.crop.h*e.h);
+    let ow,oh;
+    if(exactChk.checked&&outPx.w>0&&outPx.h>0){ow=outPx.w;oh=outPx.h}else{ow=Math.round(sw);oh=Math.round(sh)}
+    const cv=document.createElement("canvas");cv.width=ow;cv.height=oh;
+    const cx=cv.getContext("2d");if(fmt==="jpeg"){cx.fillStyle="#fff";cx.fillRect(0,0,ow,oh)}
+    cx.drawImage(e.img,sx,sy,sw,sh,0,0,ow,oh);
+    const mime="image/"+fmt,ext=fmt==="jpeg"?"jpg":fmt;
+    let blob,unmet=false;const targetKB=parseFloat(targetKbInp.value)||0;
+    if(targetChk.checked&&targetKB>0&&(fmt==="jpeg"||fmt==="webp")){
+      const targetBytes=targetKB*1024;let lo=0.05,hi=0.95,best=null;
+      for(let i=0;i<7;i++){const q=(lo+hi)/2;const b=await new Promise(r=>cv.toBlob(r,mime,q));if(b&&b.size<=targetBytes){best=b;lo=q}else hi=q}
+      if(best)blob=best;else{blob=await new Promise(r=>cv.toBlob(r,mime,0.05));unmet=true}
+    }else{
+      blob=await new Promise(r=>cv.toBlob(r,mime,Math.min(100,Math.max(5,parseFloat(qInp.value)||82))/100));
+    }
+    return{blob:blob,name:e.name.replace(/\.[^.]+$/,"")+"."+ext,ow:ow,oh:oh,unmet:unmet,targetKB:targetKB};
   }
   root.querySelector("[data-go]").addEventListener("click",async()=>{
-    if(!files.length){statusBox(s,"err","Add at least one image.");return}
+    if(!entries.length){statusBox(s,"err","Add at least one image.");return}
+    if(exactChk.checked&&!(outPx.w>0&&outPx.h>0)){statusBox(s,"err","Enter a valid output width and height first (or untick exact size).");return}
     const res=root.querySelector("[data-results]");res.innerHTML="";statusBox(s,"info","Processing…");
     try{
-      const zip=new MiniZip();let html='<div class="thumbs">';
-      for(const f of files){const r=await processOne(f);zip.file(r.name,r.blob);const u=URL.createObjectURL(r.blob);
-        html+='<div class="thumb"><img src="'+u+'" alt=""><div class="tbar"><span class="n">'+esc(r.name)+'<br>'+fmtBytes(r.blob.size)+'</span><a class="btn small" href="'+u+'" download="'+esc(r.name)+'">Save</a></div></div>'}
-      html+='</div>';if(files.length>1)html+='<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>';
+      const zip=new MiniZip();let html='<div class="thumbs">';let unmetCount=0;
+      for(const e of entries){
+        if(!e.img)continue;
+        const r=await processOne(e);zip.file(r.name,r.blob);const u=URL.createObjectURL(r.blob);
+        if(r.unmet)unmetCount++;
+        html+='<div class="thumb"><img src="'+u+'" alt=""><div class="tbar"><span class="n">'+esc(r.name)+'<br>'+r.ow+' × '+r.oh+' px · '+fmtBytes(r.blob.size)+(r.unmet?'<br><span style="color:var(--danger);font-weight:700">Could not fit under '+r.targetKB+' KB — smallest possible at this size &amp; dimensions.</span>':"")+'</span><a class="btn small" href="'+u+'" download="'+esc(r.name)+'">Save</a></div></div>';
+      }
+      html+='</div>';if(entries.length>1)html+='<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>';
       res.innerHTML=html;const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>download(await zip.generateAsync(),smartName("Images","zip")));
-      statusBox(s,"ok","Done — "+files.length+" image(s) processed.");
+      statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warning on those results; the dimensions are exact, only the file size is over.":""));
     }catch(e){statusBox(s,"err","Processing failed: "+esc(e.message||e))}
   });
-  const hf=takeHandoff("img-tools");if(hf){files.push(hf);renderList()}
+  const hf=takeHandoff("img-tools");if(hf)addFiles([hf]);
 };
 
 /* ============ Redact image ============ */
