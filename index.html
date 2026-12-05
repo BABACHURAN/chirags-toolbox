@@ -486,6 +486,7 @@ footer{font-size:12.5px;margin-top:28px}
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
+      <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
         <progress id="offlineProgress" max="26" value="0" aria-label="Offline pack download progress"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
@@ -510,7 +511,8 @@ footer{font-size:12.5px;margin-top:28px}
         <button data-lowmem-set="on" aria-pressed="false">On</button>
       </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
-      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. A downloaded offline pack is never deleted by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.1.1</p></div></div>
+      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
       <h2>Privacy</h2>
@@ -816,7 +818,11 @@ function lowEndDevice(){
    low-memory behaviour is ON when the user turned the toggle on OR the
    device was auto-detected as low-end; the toggle itself only ever
    reflects the manual choice. ---- */
-const APP_VERSION="2026.12.05-batchimport-r1";
+/* Central application version (v1.1.1 Reliability & Security Update). This
+   one constant drives the versioned offline cache name, the Settings
+   version display and the Check for Updates comparison — bump it in
+   exactly one place per release. */
+const APP_VERSION="1.1.1";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1151,7 +1157,24 @@ function applyTheme(t){
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
 $$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.dataset.lowmemSet==="on");renderSettings()}));
-const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{const st=$("#updateStatus");if(!st)return;if(!("serviceWorker" in navigator)){st.textContent="Service workers are not available in this browser, so there is no update channel to check here.";return}try{const reg=await navigator.serviceWorker.getRegistration();if(!reg){st.textContent="No installed-app registration found on this copy — updates apply on the published site, and your offline pack is kept.";return}st.textContent="Checking for updates…";await reg.update();st.textContent="Checked — if a new version was found, an Update ready notice will appear."}catch(e){st.textContent="Could not check for updates on this device."}});
+/* Check for Updates: (1) ask the service worker to re-check its script, then
+   (2) fetch the published page fresh (cache:"reload") and read its embedded
+   APP_VERSION marker — the page and its version travel together, so this is
+   the reliable signal for "a newer version exists". Installed version is
+   APP_VERSION; the fetched one is reported as the available version. */
+const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{const st=$("#updateStatus");if(!st)return;st.textContent="Checking for updates… You have version "+APP_VERSION+".";
+  if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}}
+  try{
+    const res=await fetch("index.html",{credentials:"same-origin",cache:"reload"});
+    if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
+    const html=await res.text();
+    const m=html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+    if(!m){st.textContent="Checked — the published copy has no readable version marker, so no update can be confirmed. You have version "+APP_VERSION+".";return}
+    const avail=m[1];
+    if(avail===APP_VERSION){st.textContent="You're up to date — version "+APP_VERSION+" is the latest published version."}
+    else{st.textContent="Update available: version "+avail+" (you have "+APP_VERSION+"). Reload to switch to it — your current offline pack keeps working until the new pack is downloaded.";const b=$("#updateBanner");if(b){const p=b.querySelector("p");if(p)p.innerHTML="<b>Update available.</b> Version "+esc(avail)+" is published — you have "+esc(APP_VERSION)+".";b.classList.remove("hidden")}}
+  }catch(e){st.textContent="Could not check for updates — check your connection and try again. You have version "+APP_VERSION+"."}
+});
 const _urb=$("#updateReloadBtn");if(_urb)_urb.addEventListener("click",()=>location.reload());
 /* Service-worker update notice: when a new service worker takes control of
    an already-controlled page, offer a reload instead of silently swapping
@@ -1176,6 +1199,7 @@ function renderSettings(){
   $$("[data-lowmem-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lowmemSet===(getLowMem()?"on":"off")?"true":"false"));
   const pi=$("#perfInfo");if(pi)pi.textContent="This device: "+(navigator.deviceMemory?("about "+navigator.deviceMemory+" GB RAM reported"):"RAM size not reported by this browser")+" · "+(navigator.hardwareConcurrency||"?")+" CPU cores · Automatic low-end protection: "+(lowEndDevice()?"on":"off")+" · Low-memory behaviour currently: "+(lowMemEffective()?"ON":"off")+".";
   const av=$("#appVersionLine");if(av)av.textContent="Version "+APP_VERSION;
+  const iv=$("#installedVersionLine");if(iv)iv.textContent="Installed version: "+APP_VERSION;
   $("#favCountLine").textContent=f?f+" tool"+(f===1?"":"s")+" starred":"No favourites yet";
   $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
@@ -1252,17 +1276,40 @@ function initServiceWorker(){
 }
 initServiceWorker();
 
-/* ============ offline pack: save shell + every tool library into the service-worker cache ============
+/* ============ offline pack: versioned cache, validated downloads, safe migration ============
    The GitHub Pages deployment loads its tool libraries as assets/lib-1.js … lib-9.js and only
    runtime-caches each one after its tool is first opened online — so a home-screen shortcut
    (which never runs the full install) has nothing cached for unopened tools. This pack fetches
-   and stores all of them up front. The shortcut and the installed app share the same Cache
-   Storage on this device, and the service worker answers fetches with caches.match(), which
-   searches every cache — so files saved here are found whichever cache they landed in. */
+   and stores all of them up front, into the CURRENT version's cache.
+   Version-aware rules (v1.1.1):
+   - The current release owns exactly one cache: "chirags-toolbox-v" + APP_VERSION.
+   - Every download is fetched fresh (cache:"reload") and validated (HTTP ok,
+     non-empty body, WASM magic bytes for qpdf.wasm) BEFORE it is stored —
+     unsuccessful responses are never cached.
+   - The previous version's caches are preserved untouched while a new pack
+     downloads; they are deleted only after the new pack completes in full
+     (migration), together with resources of tools deleted in past versions.
+   - A failed or cancelled download changes nothing about the old pack.
+   - "Offline Ready" requires every manifest file present in the CURRENT
+     cache (freshness) AND the service worker controlling this page. Files
+     found only in an older cache still serve tools via the worker's
+     all-caches fallback, but are reported as a previous version's pack.
+   - Favourites, recents, preferences and saved profiles live in
+     localStorage, which cache migration never touches. */
 const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
 const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
-const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline";
+const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
+const LEGACY_CACHE_PREFIX="chirags-toolbox-";
+/* Resources of tools removed in earlier versions (Lab Calculator): purged
+   from every cache during migration so deleted tools never linger. */
+const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js"];
+/* Manifest consistency: every lazy-loaded tool module (TOOL_MODULES) must
+   appear in OFFLINE_FILES, otherwise that tool would silently fail offline.
+   Any drift is surfaced in the Settings offline status line. */
+function manifestMissingModules(){
+  try{return Object.keys(TOOL_MODULES).map(k=>TOOL_MODULES[k]).filter(src=>OFFLINE_FILES.indexOf(src)<0)}catch(e){return[]}
+}
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
 function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
 function setOfflineMsg(text,kind){
@@ -1270,15 +1317,20 @@ function setOfflineMsg(text,kind){
   if(!text){el.className="status";el.textContent="";return}
   el.className="status show "+(kind||"info"); el.textContent=text;
 }
-async function offlineTargetCache(){
+async function countInCache(cacheName){
+  let n=0;
   try{
-    const keys=await caches.keys();
-    const hit=keys.find(k=>k.indexOf("chirags-toolbox-")===0);
-    if(hit)return await caches.open(hit);
+    const c=await caches.open(cacheName);
+    for(const f of OFFLINE_FILES){
+      if(await c.match(f,{ignoreSearch:true})){n++;continue}
+      const abs=new URL(f,document.baseURI).href;
+      if(abs!==f&&await c.match(abs,{ignoreSearch:true}))n++;
+    }
   }catch(e){}
-  return await caches.open(OFFLINE_FALLBACK_CACHE);
+  return n;
 }
 async function countOfflineCached(){
+  /* Count across ALL caches — used only to detect a previous version's pack. */
   let n=0;
   for(const f of OFFLINE_FILES){
     try{
@@ -1289,6 +1341,43 @@ async function countOfflineCached(){
   }
   return n;
 }
+async function offlinePackBytes(){
+  /* Actual size of the current version's pack: sum of the stored response
+     bodies in the current cache (not a catalogue estimate). */
+  let bytes=0;
+  try{
+    const c=await caches.open(APP_CACHE_NAME);
+    const reqs=await c.keys();
+    for(const r of reqs){
+      try{const res=await c.match(r);if(res){const b=await res.clone().blob();bytes+=b.size}}catch(e){}
+    }
+  }catch(e){}
+  return bytes;
+}
+async function refreshStorageStatus(){
+  const el=$("#storageStatus"); if(!el)return;
+  if(!("storage" in navigator)){el.textContent="Storage details aren't reported by this browser.";return}
+  try{
+    let txt="";
+    if(navigator.storage.persisted)txt="Persistent storage: "+(await navigator.storage.persisted()?"granted — the browser won't evict the offline pack just to free space.":"not granted — the browser may evict cached files if the device runs very low on space.");
+    if(navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      if(est&&est.usage!=null)txt+=(txt?" ":"")+"This app is using "+fmtBytes(est.usage)+(est.quota?" of about "+fmtBytes(est.quota)+" available on this device.":" on this device.");
+    }
+    el.textContent=txt||"Storage details aren't reported by this browser.";
+  }catch(e){el.textContent="Couldn't read storage details on this device."}
+}
+async function requestPersistentStorage(){
+  /* Called from the Download tap (a user gesture). Persistence is requested,
+     never assumed: denial or absence of the API changes nothing else. */
+  try{
+    if(navigator.storage&&navigator.storage.persist){
+      if(navigator.storage.persisted&&await navigator.storage.persisted())return true;
+      return await navigator.storage.persist();
+    }
+  }catch(e){}
+  return false;
+}
 async function refreshOfflineStatus(){
   const line=$("#offlineStatus"); if(!line)return;
   if(!offlineSupported()){
@@ -1296,15 +1385,32 @@ async function refreshOfflineStatus(){
     return;
   }
   try{
-    const n=await countOfflineCached(), total=OFFLINE_FILES.length;
+    const total=OFFLINE_FILES.length;
+    const cur=await countInCache(APP_CACHE_NAME);
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-    if(n>=total&&controlling)line.textContent="Offline Ready — all "+total+" files saved and the service worker is controlling this page. Every tool works offline.";
-    else if(n>=total)line.textContent="All "+total+" files saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline.";
-    else if(n>0)line.textContent=n+" of "+total+" offline files saved on this device — "+(total-n)+" missing. Download the pack to save the rest.";
-    else line.textContent="Not downloaded yet — no offline files saved on this device.";
+    let sizeNote="";
+    if(cur>0){const b=await offlinePackBytes();if(b>0)sizeNote=" Pack size on this device: "+fmtBytes(b)+"."}
+    if(cur>=total&&controlling){
+      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved in the current cache and the service worker is controlling this page. Every tool works offline."+sizeNote;
+    }else if(cur>=total){
+      line.textContent="All "+total+" files for version "+APP_VERSION+" saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline."+sizeNote;
+    }else{
+      const anywhere=await countOfflineCached();
+      if(anywhere>=total){
+        line.textContent="A previous version's pack is saved — tools still work offline, but it isn't the version "+APP_VERSION+" pack yet. Download the updated pack to refresh it."+sizeNote;
+      }else if(cur>0||anywhere>0){
+        const have=Math.max(cur,anywhere);
+        line.textContent=have+" of "+total+" offline files saved on this device — "+(total-have)+" missing. Download the pack to save the rest."+sizeNote;
+      }else{
+        line.textContent="Not downloaded yet — no offline files saved on this device.";
+      }
+    }
+    const missing=manifestMissingModules();
+    if(missing.length)line.textContent+=" Manifest warning: these tool modules are missing from the offline list: "+missing.join(", ")+".";
   }catch(e){
     line.textContent="Couldn't check the offline cache on this device.";
   }
+  refreshStorageStatus();
 }
 let offlineBusy=false, offlineCancel=false;
 async function downloadOfflinePack(){
@@ -1320,8 +1426,11 @@ async function downloadOfflinePack(){
   if(wrap)wrap.classList.remove("hidden");
   if(bar){bar.max=total;bar.value=0;bar.setAttribute("aria-valuenow","0")}
   if(txt)txt.textContent="Starting download…";
-  let cache=null, ok=0; const failed=[];
-  try{cache=await offlineTargetCache()}catch(e){cache=null}
+  /* Ask for persistent storage from this tap; granted or not, the download
+     proceeds identically — the answer is shown in the Storage row. */
+  requestPersistentStorage().then(()=>refreshStorageStatus());
+  let cache=null, ok=0, bytes=0; const failed=[];
+  try{cache=await caches.open(APP_CACHE_NAME)}catch(e){cache=null}
   if(!cache){
     if(txt)txt.textContent="";
     if(wrap)wrap.classList.add("hidden");
@@ -1337,30 +1446,55 @@ async function downloadOfflinePack(){
     try{
       const res=await fetch(f,{credentials:"same-origin",cache:"reload"});
       if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
-      await cache.put(f,res);
+      /* Validate BEFORE storing: body must be non-empty, and the QPDF engine
+         must carry the real WASM magic bytes (\0asm) — an error page or a
+         truncated download is never cached as if it were a resource. */
+      const blob=await res.blob();
+      if(!blob.size)throw new Error("empty response");
+      if(f.slice(-5)===".wasm"){
+        const head=new Uint8Array(await blob.slice(0,4).arrayBuffer());
+        if(!(head[0]===0&&head[1]===0x61&&head[2]===0x73&&head[3]===0x6d))throw new Error("invalid WASM header");
+      }
+      await cache.put(f,new Response(blob,{headers:{"Content-Type":res.headers.get("Content-Type")||"application/octet-stream"}}));
+      bytes+=blob.size;
       ok++;
     }catch(e){failed.push(f)}
     if(bar){bar.value=i+1;bar.setAttribute("aria-valuenow",String(Math.round((i+1)/total*100)))}
-    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files ("+Math.round((i+1)/total*100)+"%) · "+(total-i-1)+" left · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
+    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files ("+Math.round((i+1)/total*100)+"%) · "+(total-i-1)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
   }
   if(cancelBtn)cancelBtn.classList.add("hidden");
   if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files saved in "+fmtElapsed(Date.now()-t0)+".";
   if(cancelled){
-    setOfflineMsg("Download cancelled — "+ok+" of "+total+" files saved so far are kept on this device. Tap Download again to save the rest.","info");
+    setOfflineMsg("Download cancelled — "+ok+" of "+total+" new files were saved into the version "+APP_VERSION+" cache, and any previous version's pack is untouched and still works. Tap Download again to finish.","info");
     if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
     offlineBusy=false;
     refreshOfflineStatus();
     return;
   }
   if(!failed.length){
+    /* Migration — only now, with the new pack complete and validated:
+       delete obsolete chirags-toolbox-* caches from older versions and any
+       resources of deleted tools. A failed or cancelled download never
+       reaches this point, so the previous working pack survives it.
+       localStorage (favourites, recents, preferences, profiles) is untouched. */
+    try{
+      const keys=await caches.keys();
+      for(const k of keys){
+        if(k.indexOf(LEGACY_CACHE_PREFIX)===0&&k!==APP_CACHE_NAME){try{await caches.delete(k)}catch(e){}}
+      }
+      for(const r of OBSOLETE_RESOURCES){
+        try{await cache.delete(r)}catch(e){}
+        try{await cache.delete(new URL(r,document.baseURI).href)}catch(e){}
+      }
+    }catch(e){}
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     setOfflineMsg(controlling
-      ?"Offline Ready — all "+total+" files saved and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
-      :"All "+total+" files saved. The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
+      ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") saved for version "+APP_VERSION+" and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
+      :"All "+total+" files ("+fmtBytes(bytes)+") saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
   }else if(ok){
-    setOfflineMsg("Saved "+ok+" of "+total+" files. Couldn't save: "+failed.join(", ")+". Check your connection and tap Download again — already-saved files are kept.","err");
+    setOfflineMsg("Saved "+ok+" of "+total+" files into the version "+APP_VERSION+" cache. Couldn't save: "+failed.join(", ")+". Any previous version's pack is untouched and still works — check your connection and tap Download again to finish.","err");
   }else{
-    setOfflineMsg("Nothing could be saved — all "+total+" files failed. Check your connection and try again from the published site.","err");
+    setOfflineMsg("Nothing could be saved — all "+total+" files failed. Any previous version's pack is untouched and still works. Check your connection and try again from the published site.","err");
   }
   if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
   offlineBusy=false;
@@ -1373,7 +1507,7 @@ async function clearOfflinePack(){
     const keys=await caches.keys();
     for(const k of keys){
       const c=await caches.open(k);
-      for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS)){
+      for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS).concat(OBSOLETE_RESOURCES)){
         try{if(await c.delete(f))removed++}catch(e){}
         try{if(await c.delete(new URL(f,document.baseURI).href))removed++}catch(e){}
       }

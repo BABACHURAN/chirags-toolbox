@@ -1,6 +1,6 @@
 // Chirag's Toolbox service worker — GitHub Pages subdirectory safe (all paths relative to this file).
-const VERSION = '2026-12-05-offline-fix';
-const CACHE = 'chirags-toolbox-offline';
+const VERSION = '1.1.1';
+const CACHE = 'chirags-toolbox-v1.1.1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -12,7 +12,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  // Preserve the offline pack cache across updates; only claim clients.
+  // Preserve previous offline packs until the app verifies the new pack and migrates; only claim clients.
   event.waitUntil(self.clients.claim());
 });
 
