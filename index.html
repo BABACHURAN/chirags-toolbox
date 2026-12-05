@@ -74,6 +74,7 @@ body.in-tool .bottomnav{display:none}
   .sidenav .navbtn:hover{background:var(--surface2)}
   .sidenav .navbtn[aria-current="page"]{background:var(--brand-soft)}
   .sidebar .sidefoot{margin-top:auto;border-top:1px solid var(--line-soft);padding:14px 8px 0;color:var(--ink2);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  .sidebar .sidecredit{padding:8px 8px 0;color:var(--ink2);font-size:12.5px;font-weight:600}
 }
 
 /* ============ buttons & controls ============ */
@@ -320,7 +321,9 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 .topbar-in{max-width:560px;padding:4px 8px 4px 14px;min-height:52px}
 @media(min-width:900px){.topbar-in{max-width:620px}}
 .brandmark{font-size:22px;font-weight:800;letter-spacing:-.04em;text-transform:lowercase}
-.brandmark .box{display:none!important}
+.brandmark .box{display:grid;place-items:center}
+.brandmark .box svg{width:25px;height:25px}
+body.in-tool .brandmark .box svg{width:21px;height:21px}
 .brandmark .bname{font-weight:800}
 body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none}
 .searchbar{margin:10px 0 6px}
@@ -379,6 +382,7 @@ footer{font-size:12.5px;margin-top:28px}
     <button class="navbtn" data-nav="home" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-nav="tools" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tools</span></button><button class="navbtn" data-nav="favs" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span>Saved</span></button><button class="navbtn" data-nav="settings" aria-current="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span></button>
   </nav>
   <div class="sidefoot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Files stay on this device — nothing is uploaded.</span></div>
+  <div class="sidecredit">Made by Chirag (baba_churan)</div>
 </aside>
 
 <header class="topbar">
@@ -418,6 +422,7 @@ footer{font-size:12.5px;margin-top:28px}
     <footer>
       <p><strong>Private by design.</strong> Every tool runs inside your browser. Files, passwords and data you enter are never uploaded, and file contents are never stored — only your favourite tools and recent tool names are remembered on this device.</p>
       <p>Known limits: Excel→PDF reproduces values and basic layout, not charts or macros. PDF compression to an exact target size re-renders pages as images, which can reduce text sharpness. Password protection uses standard 256-bit AES (qpdf engine, runs locally).</p>
+      <p style="margin-top:10px;font-weight:600;color:var(--ink)">Made by Chirag (baba_churan)</p>
     </footer>
   </div>
 
@@ -477,6 +482,10 @@ footer{font-size:12.5px;margin-top:28px}
     <div class="panel">
       <h2>Privacy</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
+    </div>
+    <div class="panel">
+      <h2>About</h2>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Made by Chirag (baba_churan)</p>
     </div>
   </div>
 
