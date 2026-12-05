@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.1.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.1.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -541,7 +541,7 @@ footer{font-size:12.5px;margin-top:28px}
         <button data-wakelock-set="on" aria-pressed="true">On</button>
       </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.1.1</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.1.2</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
@@ -569,17 +569,17 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Licenses &amp; dependencies</h2>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for v1.1.1 (Stage 2 security audit); versions are read from the bundled files themselves.</p>
-      <div class="setrow"><div class="grow"><b>ExcelJS</b><p>Build 19 Oct 2023 (no semver embedded in the bundle) · MIT · Writes .xlsx exports (TAG_BAG, cleaned sheets).</p></div></div>
-      <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.18.5 (codepage table 1.15.0) · Apache-2.0 · Reads .xlsx / .xls / .csv spreadsheets.</p></div></div>
-      <div class="setrow"><div class="grow"><b>pdf-lib</b><p>Version not embedded in the minified bundle · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
-      <div class="setrow"><div class="grow"><b>jsPDF</b><p>2.5.1 (built 28 Jan 2022) · MIT · Builds simple generated PDFs (receipts, Excel-to-PDF, front pages fallback). Older release — kept because it is stable here; its known issues are in optional plugins this app does not use.</p></div></div>
-      <div class="setrow"><div class="grow"><b>jsPDF-AutoTable</b><p>3.8.2 · MIT · Table layout plugin for jsPDF (companion to jsPDF, not a duplicate).</p></div></div>
-      <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>3.11.174 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates.</p></div></div>
-      <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>Kazuhiko Arase, version not numbered in source · MIT · QR code generation.</p></div></div>
-      <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES.</p></div></div>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for v1.1.2 (dependency security update); versions are read from the bundled files themselves.</p>
+      <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
+      <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
+      <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
+      <div class="setrow"><div class="grow"><b>jsPDF</b><p>4.2.1 · MIT · Builds simple generated PDFs (receipts, Excel-to-PDF, front pages fallback).</p></div></div>
+      <div class="setrow"><div class="grow"><b>jsPDF-AutoTable</b><p>5.0.9 · MIT · Table layout plugin for jsPDF (companion to jsPDF, not a duplicate).</p></div></div>
+      <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>6.5.438 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates. Updated from 3.11.174 (CVE-2024-4367 and later fixes); it always runs with PDF script evaluation disabled.</p></div></div>
+      <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>2.0.4 · Kazuhiko Arase · MIT · QR code generation.</p></div></div>
+      <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES. No known advisory matches this build, so the exact verified files are kept.</p></div></div>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why two PDF engines?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot, so none is a removable duplicate. jsPDF is kept for the simple generated documents it already produces reliably.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed, and pdf.js renders with script evaluation switched off. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere. Every library file is loaded with the app version in its address, and the offline pack verifies each file's SHA-256 fingerprint before saving it, so files from different versions can never be mixed.</p>
     </div>
     <div class="panel">
       <h2>Help &amp; limits</h2>
@@ -628,28 +628,98 @@ async function shareOrDownload(blob,name){
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==="AbortError")return true}}
   download(blob,name);return false;
 }
+/* ---- versioned asset URLs (v1.1.2 cache consistency) ----
+   Every library, tool module, worker and WASM file is requested with
+   ?v=<APP_VERSION> in its address. A new release therefore never reuses
+   a stale cached file from an older release, and files from two
+   different versions can never be mixed: the version is part of the
+   URL, the loadScript cache key and the offline-pack cache key alike.
+   canonicalAsset() strips the version back off for manifest checks. */
+function assetUrl(path){
+  const p=String(path);
+  if(/^(https?:)?\/\//.test(p)||p.indexOf("data:")===0||p.indexOf("blob:")===0)return p;
+  return p+(p.indexOf("?")<0?"?v=":"&v=")+APP_VERSION;
+}
+function canonicalAsset(path){return String(path).split("?")[0]}
+function staleAssetError(what,cause){
+  const e=new Error("Could not load "+what+". The app files on this device may be a mix of versions — reload the page, and if it still fails, use Check for Updates in Settings and download the offline pack again."+(cause&&cause.message?" ("+cause.message+")":""));
+  e._staleAsset=true;return e;
+}
 const _loaded={};
 function loadScript(src){
-  if(_loaded[src])return _loaded[src];
+  const url=assetUrl(src); /* cache key includes the versioned URL */
+  if(_loaded[url])return _loaded[url];
   const p=new Promise((res,rej)=>{
-    const s=document.createElement("script");s.src=src;
+    const s=document.createElement("script");s.src=url;
     s.onload=()=>res();
     s.onerror=()=>{ /* a failed download must be retryable: drop the cached promise and the dead element, so the next call fetches again */
-      if(_loaded[src]===p)delete _loaded[src];
+      if(_loaded[url]===p)delete _loaded[url];
       try{s.remove()}catch(e){}
-      rej(new Error("Could not load "+src));
+      rej(staleAssetError(src));
     };
     document.head.appendChild(s);
   });
-  _loaded[src]=p;
+  _loaded[url]=p;
   return p;
 }
-async function libExcelJS(){await loadScript("assets/lib-1.js")}
 async function libXLSX(){await loadScript("assets/lib-2.js")}
 let PDFDocument,StandardFonts,rgb,degrees;
 async function libPdfLib(){await loadScript("assets/lib-3.js");if(!PDFDocument){const pl=window.PDFLib;PDFDocument=pl.PDFDocument;StandardFonts=pl.StandardFonts;rgb=pl.rgb;degrees=pl.degrees}}
-async function libJsPDF(){await loadScript("assets/lib-4.js");await loadScript("assets/lib-5.js")}
-async function libPdfJs(){await loadScript("assets/lib-6.js");pdfjsLib.GlobalWorkerOptions.workerSrc="assets/lib-7.js"}
+async function libJsPDF(){
+  await loadScript("assets/lib-4.js");
+  await loadScript("assets/lib-5.js");
+  /* jsPDF-AutoTable 5 no longer attaches itself: register its plugin
+     once so doc.autoTable(...) keeps working exactly as before. */
+  if(!libJsPDF._plugged&&window.jspdf&&window.jspdf.jsPDF&&typeof window.applyPlugin==="function"){
+    libJsPDF._plugged=true;
+    try{window.applyPlugin(window.jspdf.jsPDF)}catch(e){libJsPDF._plugged=false}
+  }
+}
+/* pdf.js 6 is an ES module: load it with a dynamic import() of the
+   versioned module URL and expose it as window.pdfjsLib for the tools.
+   If a host serves the .mjs file with a MIME type module scripts
+   refuse (some previews do), fall back to importing the same bytes
+   from a Blob URL — the published site uses the direct import. */
+let _pdfjsLoading=null;
+async function libPdfJs(){
+  if(window.pdfjsLib)return window.pdfjsLib;
+  if(_pdfjsLoading)return _pdfjsLoading;
+  _pdfjsLoading=(async()=>{
+    const modUrl=assetUrl("assets/lib-6.mjs");
+    const workerUrl=new URL(assetUrl("assets/lib-7.mjs"),document.baseURI).href;
+    let mod=null,workerSrc=workerUrl;
+    try{mod=await import(modUrl)}
+    catch(e1){
+      try{
+        const res=await fetch(modUrl,{credentials:"same-origin"});
+        if(!res||!res.ok)throw e1;
+        const code=await res.text();
+        mod=await import(URL.createObjectURL(new Blob([code],{type:"text/javascript"})));
+        const wres=await fetch(workerUrl,{credentials:"same-origin"});
+        if(wres&&wres.ok)workerSrc=URL.createObjectURL(new Blob([await wres.text()],{type:"text/javascript"}));
+      }catch(e2){throw staleAssetError("the pdf.js viewer library",e2)}
+    }
+    mod.GlobalWorkerOptions.workerSrc=workerSrc;
+    window.pdfjsLib=mod;
+    return mod;
+  })();
+  try{return await _pdfjsLoading}catch(e){_pdfjsLoading=null;throw e}
+}
+/* One place for every pdf.js document load: scripts embedded in a PDF
+   are never evaluated (CVE-2024-4367 class), XFA forms stay off, and
+   system fonts keep text rendering faithful. */
+function pdfDocParams(data){return {data:data,isEvalSupported:false,enableXfa:false,useSystemFonts:true}}
+/* pdf.js 6 removed PDFDocumentProxy.destroy() — teardown now lives on
+   the loading task. loadPdfDoc() keeps the task and re-exposes it as
+   doc.destroy(), so every existing cleanup call (compress, PDF to
+   Image, organizer, sign, watermark) really does release the document
+   and its worker instead of silently doing nothing. */
+async function loadPdfDoc(data){
+  const task=pdfjsLib.getDocument(pdfDocParams(data));
+  const doc=await task.promise;
+  if(doc&&typeof doc.destroy!=="function"){try{doc.destroy=()=>task.destroy()}catch(e){}}
+  return doc;
+}
 async function libQR(){await loadScript("assets/lib-8.js")}
 let _qpdf=null,_qpdfLoading=null,_qpdfLog=[],_qpdfCapture=false;
 async function libQpdf(){
@@ -680,7 +750,8 @@ async function libQpdf(){
       _qpdf=await Module({
         locateFile:(path,prefix)=>{
           if(/^(https?:)?\/\//.test(path)||path.indexOf("data:")===0||path.indexOf("blob:")===0||path.charAt(0)==="/")return path;
-          return (prefix||"assets/")+path;
+          const full=(prefix||"assets/")+path;
+          return /\.wasm$/.test(path)?assetUrl(full):full; /* the WASM binary carries the app version too, like every other asset */
         }
       });
     }catch(e){
@@ -724,8 +795,8 @@ function qpdfWorkerSource(){
 }
 function qpdfRunInWorker(args,inputBytes){
   return new Promise((resolve,reject)=>{
-    const wasmUrl=new URL("assets/qpdf.wasm",document.baseURI).href;
-    const jsUrl=new URL("assets/qpdf.js",document.baseURI).href;
+    const wasmUrl=new URL(assetUrl("assets/qpdf.wasm"),document.baseURI).href;
+    const jsUrl=new URL(assetUrl("assets/qpdf.js"),document.baseURI).href;
     let w=null;
     const timer=setTimeout(()=>{cleanup();reject(new Error("qpdf worker timed out"))},90000);
     function cleanup(){clearTimeout(timer);if(w){unregisterWorker(w);try{w.terminate()}catch(e){}w=null}}
@@ -985,11 +1056,12 @@ function lowEndDevice(){
    low-memory behaviour is ON when the user turned the toggle on OR the
    device was auto-detected as low-end; the toggle itself only ever
    reflects the manual choice. ---- */
-/* Central application version (v1.1.1 Reliability & Security Update). This
-   one constant drives the versioned offline cache name, the Settings
-   version display and the Check for Updates comparison — bump it in
-   exactly one place per release. */
-const APP_VERSION="1.1.1";
+/* Central application version (v1.1.2 dependency & cache-consistency
+   update). This one constant drives the versioned offline cache name,
+   every versioned asset URL, the Settings version display and the
+   Check for Updates comparison — bump it in exactly one place per
+   release. */
+const APP_VERSION="1.1.2";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1317,7 +1389,7 @@ async function openTool(id,file){
   if(["merge","split","pagenumbers","watermark","pdf-sign","pdf-organizer","pdf-nup"].includes(id)){try{await libPdfLib()}catch(e){}}
   if(TOOL_MODULES[id]&&!RENDER[id]){try{await loadScript(TOOL_MODULES[id])}catch(e){}}
   if(currentTool!==id)return;
-  if(!RENDER[id]){$("#toolBody").innerHTML='<div class="panel"><p class="empty-note">This tool could not be loaded. Check your connection, then go back and open it again.</p></div>';return}
+  if(!RENDER[id]){$("#toolBody").innerHTML='<div class="panel"><p class="empty-note">This tool could not be loaded. Check your connection, then go back and open it again. If it keeps failing, the app files on this device may be a mix of versions — reload the page, or use Check for Updates in Settings and download the offline pack again so every file matches version '+APP_VERSION+'.</p></div>';return}
   RENDER[id]($("#toolBody"));
   a11yFix($("#toolBody"));
 }
@@ -1358,14 +1430,17 @@ $$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.d
 $$("[data-wakelock-set]").forEach(b=>b.addEventListener("click",()=>{setWakeLockPref(b.dataset.wakelockSet==="on");renderSettings()}));
 $$("[data-drafts-set]").forEach(b=>b.addEventListener("click",()=>{setDraftPref(b.dataset.draftsSet==="on");renderSettings()}));
 /* Check for Updates: (1) ask the service worker to re-check its script, then
-   (2) fetch the published page fresh (cache:"reload") and read its embedded
-   APP_VERSION marker — the page and its version travel together, so this is
-   the reliable signal for "a newer version exists". Installed version is
-   APP_VERSION; the fetched one is reported as the available version. */
+   (2) fetch the published page with cache:"no-store" — never from any
+   cache, so a cached older index can never be mistaken for the latest —
+   and read its embedded APP_VERSION marker. The page and its version
+   travel together, so this is the reliable signal for "a newer version
+   exists". Installed version is APP_VERSION; the fetched one is reported
+   as the available version. A failed check is reported as a failure,
+   never as "up to date". */
 const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{const st=$("#updateStatus");if(!st)return;st.textContent="Checking for updates… You have version "+APP_VERSION+".";
   if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}}
   try{
-    const res=await fetch("index.html",{credentials:"same-origin",cache:"reload"});
+    const res=await fetch("index.html",{credentials:"same-origin",cache:"no-store"});
     if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
     const html=await res.text();
     const m=html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
@@ -1563,39 +1638,110 @@ function initServiceWorker(){
 }
 initServiceWorker();
 
-/* ============ offline pack: versioned cache, validated downloads, safe migration ============
-   The GitHub Pages deployment loads its tool libraries as assets/lib-1.js … lib-9.js and only
-   runtime-caches each one after its tool is first opened online — so a home-screen shortcut
-   (which never runs the full install) has nothing cached for unopened tools. This pack fetches
-   and stores all of them up front, into the CURRENT version's cache.
-   Version-aware rules (v1.1.1):
-   - The current release owns exactly one cache: "chirags-toolbox-v" + APP_VERSION.
-   - Every download is fetched fresh (cache:"reload") and validated (HTTP ok,
-     non-empty body, WASM magic bytes for qpdf.wasm) BEFORE it is stored —
-     unsuccessful responses are never cached.
-   - The previous version's caches are preserved untouched while a new pack
-     downloads; they are deleted only after the new pack completes in full
-     (migration), together with resources of tools deleted in past versions.
-   - A failed or cancelled download changes nothing about the old pack.
-   - "Offline Ready" requires every manifest file present in the CURRENT
-     cache (freshness) AND the service worker controlling this page. Files
-     found only in an older cache still serve tools via the worker's
-     all-caches fallback, but are reported as a previous version's pack.
+/* ============ offline pack: versioned cache, verified downloads, atomic migration ============
+   The GitHub Pages deployment loads its tool libraries as separate files
+   (assets/lib-2.js … lib-9.js / lib-6.mjs / lib-7.mjs) and only
+   runtime-caches each one after its tool is first opened online — so a
+   home-screen shortcut (which never runs the full install) has nothing
+   cached for unopened tools. This pack fetches and stores all of them up
+   front, into the CURRENT version's cache.
+   Version-aware rules (v1.1.2):
+   - The current release owns exactly one pack cache:
+     "chirags-toolbox-v" + APP_VERSION, plus a short-lived staging cache
+     used only while a download is in progress.
+   - Asset files are fetched, stored and counted under their VERSIONED
+     URLs (assetUrl: ?v=APP_VERSION) — the same URLs the tools request at
+     runtime — and matched exactly, never with ignoreSearch, so a file
+     saved by an older version can never be counted as this version's.
+     Shell files (index, manifest, icons) keep their canonical URLs.
+   - Every download is fetched with cache:"no-store" and validated BEFORE
+     it is stored: HTTP ok, non-empty body, content-type sanity, WASM
+     magic bytes for qpdf.wasm, and — for every file listed in
+     OFFLINE_HASHES — a SHA-256 fingerprint match. A file that fails any
+     check is never stored anywhere.
+   - Downloads land in the staging cache first. Only when all 25 files
+     are present and verified are they promoted into the current cache;
+     only after promotion verifies are the previous version's caches
+     deleted (migration), together with resources of removed tools and
+     libraries (ExcelJS lib-1.js, Lab Calculator). A cancelled, failed or
+     interrupted download deletes the staging cache and leaves the
+     previous pack and the current cache completely untouched.
+   - "Offline Ready" requires all 25 versioned entries present in the
+     CURRENT cache, the service worker controlling this page, and no
+     staging/partial state left behind.
    - Favourites, recents, preferences and saved profiles live in
      localStorage, which cache migration never touches. */
-const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
+const OFFLINE_LIBS=["assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js","assets/lib-9.js"];
 const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
+const STAGING_CACHE_NAME=APP_CACHE_NAME+"-staging";
 const LEGACY_CACHE_PREFIX="chirags-toolbox-";
-/* Resources of tools removed in earlier versions (Lab Calculator): purged
-   from every cache during migration so deleted tools never linger. */
-const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js"];
+/* Resources of tools and libraries removed in earlier versions (Lab
+   Calculator, ExcelJS): purged from every cache during migration and
+   when the pack is cleared, so removed code never lingers on a device. */
+const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
+/* SHA-256 fingerprints (hex) of the offline files, keyed by canonical
+   path. index.html is deliberately absent — a file cannot carry its own
+   fingerprint. The manifest and icons are generated at deployment time;
+   their entries are added by the deployment check. Whenever an entry
+   exists here, the download enforces it: the fetched bytes are hashed
+   and compared BEFORE anything is stored, and a mismatch fails that
+   file. Hashes below were computed from the bundled v1.1.2 files. */
+const OFFLINE_HASHES={
+  "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
+  "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
+  "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
+  "assets/lib-3.js":"0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+  "assets/lib-4.js":"e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54",
+  "assets/lib-5.js":"83dd8e5ae29436bd3d3ef4f4a915125b3951264994c25de0359d3fbd105abe15",
+  "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
+  "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
+  "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "assets/lib-9.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
+  "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
+  "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
+  "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
+  "assets/tool-pdf-watermark.js":"b4fa61bc59e3480ebdfab9208abcb927e262eb94dfcf07ed4b04248041932663",
+  "assets/tool-pdf-sign.js":"7fea46c8980e1be4cb91bbab0d8b3ed28795364e323a813569a005a69915361b",
+  "assets/tool-pdf-organizer.js":"7710ab3f8f483a4786ae3a495e154f8919df4597a5626278c97d8612608d9ead",
+  "assets/tool-pdf-nup.js":"e8a6478c4fb6ef126c969f3596dc38357b112e8a7327b467a6cf8cb8e0eb21af",
+  "assets/tool-frontpage.js":"ea215bc720e6a908b44f21d58458e461eae1ab5efb2f39a44550aaa1156f3f07",
+  "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
+  "assets/tool-graph-plotter.js":"f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+};
+/* The URL a pack file is fetched and stored under: versioned for assets
+   (exactly what the runtime requests), canonical for shell files. */
+function packFetchUrl(f){return f.indexOf("assets/")===0?assetUrl(f):f}
+function packCacheKeys(f){
+  const u=packFetchUrl(f), abs=new URL(u,document.baseURI).href;
+  return abs!==u?[u,abs]:[u];
+}
+async function cacheHasExact(cache,f){
+  for(const k of packCacheKeys(f)){try{if(await cache.match(k))return true}catch(e){}}
+  return false;
+}
+async function sha256Hex(buf){
+  const d=await crypto.subtle.digest("SHA-256",buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+/* Content-type sanity for a pack download: an HTML error page served in
+   place of a script, module, WASM binary or image fails the file, as
+   does a plainly wrong type for icons and the page itself. Deliberately
+   lenient about generic binary types (application/octet-stream). */
+function validatePackContentType(f,ct){
+  ct=(ct||"").toLowerCase();
+  const isHtml=ct.indexOf("text/html")>=0;
+  if(f==="index.html"){if(ct&&!isHtml&&ct.indexOf("octet-stream")<0)throw new Error("unexpected content type for the app page");return}
+  if(isHtml)throw new Error("server returned an HTML page instead of "+f);
+  if(/\.png$/.test(f)&&ct&&ct.indexOf("image/")<0&&ct.indexOf("octet-stream")<0)throw new Error("unexpected content type for "+f);
+  if(/\.svg$/.test(f)&&ct&&ct.indexOf("image/")<0&&ct.indexOf("octet-stream")<0)throw new Error("unexpected content type for "+f);
+}
 /* Manifest consistency: every lazy-loaded tool module (TOOL_MODULES) must
    appear in OFFLINE_FILES, otherwise that tool would silently fail offline.
    Any drift is surfaced in the Settings offline status line. */
 function manifestMissingModules(){
-  try{return Object.keys(TOOL_MODULES).map(k=>TOOL_MODULES[k]).filter(src=>OFFLINE_FILES.indexOf(src)<0)}catch(e){return[]}
+  try{return Object.keys(TOOL_MODULES).map(k=>canonicalAsset(TOOL_MODULES[k])).filter(src=>OFFLINE_FILES.indexOf(src)<0)}catch(e){return[]}
 }
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
 function offlineSupported(){return ("caches" in window)&&("serviceWorker" in navigator)}
@@ -1605,28 +1751,40 @@ function setOfflineMsg(text,kind){
   el.className="status show "+(kind||"info"); el.textContent=text;
 }
 async function countInCache(cacheName){
+  /* Exact matching only (no ignoreSearch): an entry counts only when it
+     is stored under this version's exact URL for the file, so files from
+     another version — or an unversioned leftover — never inflate the
+     count. */
   let n=0;
   try{
     const c=await caches.open(cacheName);
-    for(const f of OFFLINE_FILES){
-      if(await c.match(f,{ignoreSearch:true})){n++;continue}
-      const abs=new URL(f,document.baseURI).href;
-      if(abs!==f&&await c.match(abs,{ignoreSearch:true}))n++;
-    }
+    for(const f of OFFLINE_FILES){if(await cacheHasExact(c,f))n++}
   }catch(e){}
   return n;
 }
-async function countOfflineCached(){
-  /* Count across ALL caches — used only to detect a previous version's pack. */
-  let n=0;
-  for(const f of OFFLINE_FILES){
-    try{
-      if(await caches.match(f,{ignoreSearch:true})){n++;continue}
-      const abs=new URL(f,document.baseURI).href;
-      if(abs!==f&&await caches.match(abs,{ignoreSearch:true}))n++;
-    }catch(e){}
-  }
-  return n;
+async function countInPreviousCaches(){
+  /* Best count found in any OLD chirags-toolbox-* cache (never the
+     current or staging cache) — used only to report that a previous
+     version's pack exists. Old packs stored canonical and/or versioned
+     URLs, so both exact key forms are tried; files are never counted
+     across caches, and the current version's files are never reported
+     as a previous pack. */
+  let best=0;
+  try{
+    const names=await caches.keys();
+    for(const name of names){
+      if(name.indexOf(LEGACY_CACHE_PREFIX)!==0||name===APP_CACHE_NAME||name===STAGING_CACHE_NAME)continue;
+      const c=await caches.open(name);
+      let n=0;
+      for(const f of OFFLINE_FILES){
+        let hit=false;
+        for(const k of [f,packFetchUrl(f)]){const abs=new URL(k,document.baseURI).href;for(const key of [k,abs]){try{if(await c.match(key)){hit=true;break}}catch(e){}}if(hit)break}
+        if(hit)n++;
+      }
+      if(n>best)best=n;
+    }
+  }catch(e){}
+  return best;
 }
 async function offlinePackBytes(){
   /* Actual size of the current version's pack: sum of the stored response
@@ -1675,22 +1833,25 @@ async function refreshOfflineStatus(){
     const total=OFFLINE_FILES.length;
     const cur=await countInCache(APP_CACHE_NAME);
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    const stagingLeft=await caches.has(STAGING_CACHE_NAME);
     let sizeNote="";
     if(cur>0){const b=await offlinePackBytes();if(b>0)sizeNote=" Pack size on this device: "+fmtBytes(b)+"."}
-    if(cur>=total&&controlling){
+    if(cur>=total&&controlling&&!stagingLeft){
       line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved in the current cache and the service worker is controlling this page. Every tool works offline."+sizeNote;
-    }else if(cur>=total){
+    }else if(cur>=total&&!stagingLeft){
       line.textContent="All "+total+" files for version "+APP_VERSION+" saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline."+sizeNote;
+    }else if(cur>=total){
+      line.textContent="All "+total+" files for version "+APP_VERSION+" are saved, but an interrupted download left temporary files behind, so the pack isn't counted as finished. Download the pack once more to complete it cleanly."+sizeNote;
     }else{
-      const anywhere=await countOfflineCached();
-      if(anywhere>=total){
+      const prev=await countInPreviousCaches();
+      if(prev>=total){
         line.textContent="A previous version's pack is saved — tools still work offline, but it isn't the version "+APP_VERSION+" pack yet. Download the updated pack to refresh it."+sizeNote;
-      }else if(cur>0||anywhere>0){
-        const have=Math.max(cur,anywhere);
-        line.textContent=have+" of "+total+" offline files saved on this device — "+(total-have)+" missing. Download the pack to save the rest."+sizeNote;
+      }else if(cur>0||prev>0){
+        line.textContent=cur+" of "+total+" version "+APP_VERSION+" offline files saved in the current cache — "+(total-cur)+" missing. Download the pack to save the rest."+sizeNote;
       }else{
         line.textContent="Not downloaded yet — no offline files saved on this device.";
       }
+      if(stagingLeft)line.textContent+=" An interrupted download left temporary files behind — they are not counted as a saved pack, and downloading again clears them.";
     }
     const missing=manifestMissingModules();
     if(missing.length)line.textContent+=" Manifest warning: these tool modules are missing from the offline list: "+missing.join(", ")+".";
@@ -1717,90 +1878,130 @@ async function downloadOfflinePack(){
   /* Ask for persistent storage from this tap; granted or not, the download
      proceeds identically — the answer is shown in the Storage row. */
   requestPersistentStorage().then(()=>refreshStorageStatus());
-  let cache=null, ok=0, bytes=0; const failed=[];
-  try{cache=await caches.open(APP_CACHE_NAME)}catch(e){cache=null}
-  if(!cache){
-    if(txt)txt.textContent="";
-    if(wrap)wrap.classList.add("hidden");
+  const finishUI=()=>{
     if(cancelBtn)cancelBtn.classList.add("hidden");
-    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was saved. Try again from the published site in Chrome.","err");
     if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
     WakeLock.release();
-    offlineBusy=false; return;
+    offlineBusy=false;
+    refreshOfflineStatus();
+  };
+  /* Everything is downloaded into the STAGING cache first. The current
+     cache and any previous version's pack are not touched until every
+     file has been fetched and verified, so a cancelled or failed
+     download — or the app being closed mid-download — changes nothing
+     that already works. */
+  let staging=null;
+  try{await caches.delete(STAGING_CACHE_NAME);staging=await caches.open(STAGING_CACHE_NAME)}catch(e){staging=null}
+  if(!staging){
+    if(txt)txt.textContent="";
+    if(wrap)wrap.classList.add("hidden");
+    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was saved. Try again from the published site in Chrome.","err");
+    finishUI();
+    return;
   }
-  let cancelled=false;
+  let ok=0, bytes=0, cancelled=false, promoted=false, promoteFailed=false; const failed=[];
   for(let i=0;i<OFFLINE_FILES.length;i++){
-    if(offlineCancel){cancelled=true;break} /* safe between files: everything saved so far stays saved */
+    if(offlineCancel){cancelled=true;break}
     const f=OFFLINE_FILES[i];
     try{
-      const res=await fetch(f,{credentials:"same-origin",cache:"reload"});
+      const url=packFetchUrl(f);
+      const res=await fetch(url,{credentials:"same-origin",cache:"no-store"});
       if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
-      /* Validate BEFORE storing: body must be non-empty, and the QPDF engine
-         must carry the real WASM magic bytes (\0asm) — an error page or a
-         truncated download is never cached as if it were a resource. */
-      const blob=await res.blob();
-      if(!blob.size)throw new Error("empty response");
+      const ctype=res.headers.get("Content-Type")||"application/octet-stream";
+      validatePackContentType(f,ctype);
+      /* Validate BEFORE storing: body must be non-empty, the QPDF engine
+         must carry the real WASM magic bytes (\0asm), and when a SHA-256
+         fingerprint is listed for the file the bytes must match it — an
+         error page, a truncated download or a wrong-version file is
+         never cached as if it were a resource. */
+      const buf=await res.arrayBuffer();
+      if(!buf.byteLength)throw new Error("empty response");
       if(f.slice(-5)===".wasm"){
-        const head=new Uint8Array(await blob.slice(0,4).arrayBuffer());
+        const head=new Uint8Array(buf.slice(0,4));
         if(!(head[0]===0&&head[1]===0x61&&head[2]===0x73&&head[3]===0x6d))throw new Error("invalid WASM header");
       }
-      await cache.put(f,new Response(blob,{headers:{"Content-Type":res.headers.get("Content-Type")||"application/octet-stream"}}));
-      bytes+=blob.size;
+      const want=OFFLINE_HASHES[f];
+      if(want){
+        const got=await sha256Hex(buf);
+        if(got!==want)throw new Error("integrity check failed (SHA-256 mismatch)");
+      }
+      await staging.put(url,new Response(buf,{headers:{"Content-Type":ctype}}));
+      bytes+=buf.byteLength;
       ok++;
     }catch(e){failed.push(f)}
     if(bar){bar.value=i+1}
     if(txt){const _doneN=i+1,_el=Date.now()-t0;const _eta=_doneN>=3?(" · ~"+fmtElapsed(_el/_doneN*(total-_doneN))+" remaining"):(_doneN>0?" · remaining: calculating…":"");txt.textContent="Saving "+_doneN+" of "+total+" files ("+Math.round(_doneN/total*100)+"%) · "+(total-_doneN)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(_el)+" elapsed"+_eta}
   }
-  if(cancelBtn)cancelBtn.classList.add("hidden");
-  if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files saved in "+fmtElapsed(Date.now()-t0)+".";
-  if(cancelled){
-    setOfflineMsg("Download cancelled — "+ok+" of "+total+" new files were saved into the version "+APP_VERSION+" cache, and any previous version's pack is untouched and still works. Tap Download again to finish.","info");
-    if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
-    WakeLock.release();
-    offlineBusy=false;
-    refreshOfflineStatus();
-    return;
-  }
-  if(!failed.length){
-    /* Migration — only now, with the new pack complete and validated:
-       delete obsolete chirags-toolbox-* caches from older versions and any
-       resources of deleted tools. A failed or cancelled download never
-       reaches this point, so the previous working pack survives it.
-       localStorage (favourites, recents, preferences, profiles) is untouched. */
+  if(!cancelled&&!failed.length){
+    /* Promotion — all 25 files are in staging and verified. Copy them
+       into the current cache and re-count there; only a fully verified
+       promotion counts, and only then are old caches migrated away. */
     try{
-      const keys=await caches.keys();
-      for(const k of keys){
-        if(k.indexOf(LEGACY_CACHE_PREFIX)===0&&k!==APP_CACHE_NAME){try{await caches.delete(k)}catch(e){}}
+      const cur=await caches.open(APP_CACHE_NAME);
+      for(const f of OFFLINE_FILES){
+        const url=packFetchUrl(f);
+        let r=null;
+        for(const k of packCacheKeys(f)){try{r=await staging.match(k);if(r)break}catch(e){}}
+        if(!r)throw new Error("verified file missing from staging: "+f);
+        await cur.put(url,r);
       }
-      for(const r of OBSOLETE_RESOURCES){
-        try{await cache.delete(r)}catch(e){}
-        try{await cache.delete(new URL(r,document.baseURI).href)}catch(e){}
-      }
-    }catch(e){}
+      if(await countInCache(APP_CACHE_NAME)<total)throw new Error("promotion incomplete");
+      promoted=true;
+    }catch(e){promoteFailed=true}
+    if(promoted){
+      /* Migration — only now: delete the staging cache, the previous
+         versions' caches and any resources of removed tools/libraries.
+         localStorage (favourites, recents, preferences, profiles) is
+         untouched. */
+      try{await caches.delete(STAGING_CACHE_NAME)}catch(e){}
+      try{
+        const keys=await caches.keys();
+        for(const k of keys){
+          if(k.indexOf(LEGACY_CACHE_PREFIX)===0&&k!==APP_CACHE_NAME){try{await caches.delete(k)}catch(e){}}
+        }
+        const cur=await caches.open(APP_CACHE_NAME);
+        for(const r of OBSOLETE_RESOURCES){
+          for(const k of [r,assetUrl(r)]){try{await cur.delete(k)}catch(e){}try{await cur.delete(new URL(k,document.baseURI).href)}catch(e){}}
+        }
+      }catch(e){}
+    }
+  }
+  if(!promoted){
+    /* Cancelled, failed or unpromotable: drop the staging cache. The
+       previous pack and the current cache are exactly as they were. */
+    try{await caches.delete(STAGING_CACHE_NAME)}catch(e){}
+  }
+  if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files downloaded and verified in "+fmtElapsed(Date.now()-t0)+".";
+  if(cancelled){
+    setOfflineMsg("Download cancelled — the partial download was discarded and nothing was changed: any previous version's pack is untouched and still works. Tap Download again whenever you're ready.","info");
+  }else if(promoted){
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     setOfflineMsg(controlling
-      ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") saved for version "+APP_VERSION+" and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
-      :"All "+total+" files ("+fmtBytes(bytes)+") saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
-  }else if(ok){
-    setOfflineMsg("Saved "+ok+" of "+total+" files into the version "+APP_VERSION+" cache. Couldn't save: "+failed.join(", ")+". Any previous version's pack is untouched and still works — check your connection and tap Download again to finish.","err");
+      ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+", and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
+      :"All "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
+  }else if(promoteFailed){
+    setOfflineMsg("All "+total+" files downloaded and verified, but they couldn't be moved into the offline pack on this device — nothing was changed and any previous pack still works. Free some space if the device is nearly full, then tap Download again.","err");
   }else{
-    setOfflineMsg("Nothing could be saved — all "+total+" files failed. Any previous version's pack is untouched and still works. Check your connection and try again from the published site.","err");
+    setOfflineMsg("The download didn't finish — couldn't save: "+failed.join(", ")+". Nothing was changed: any previous version's pack is untouched and still works. Check your connection and tap Download again.","err");
   }
-  if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
-  WakeLock.release();
-  offlineBusy=false;
-  refreshOfflineStatus();
+  finishUI();
 }
 async function clearOfflinePack(){
   if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");return}
   let removed=0;
   try{
+    /* The staging cache goes entirely — it only ever holds a partial,
+       unverified download. */
+    try{if(await caches.delete(STAGING_CACHE_NAME))removed++}catch(e){}
     const keys=await caches.keys();
     for(const k of keys){
       const c=await caches.open(k);
       for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS).concat(OBSOLETE_RESOURCES)){
-        try{if(await c.delete(f))removed++}catch(e){}
-        try{if(await c.delete(new URL(f,document.baseURI).href))removed++}catch(e){}
+        /* Canonical, versioned and absolute forms of each entry. */
+        for(const key of [f,assetUrl(f)]){
+          try{if(await c.delete(key))removed++}catch(e){}
+          try{if(await c.delete(new URL(key,document.baseURI).href))removed++}catch(e){}
+        }
       }
     }
   }catch(e){}
@@ -1810,7 +2011,7 @@ async function clearOfflinePack(){
   refreshOfflineStatus();
 }
 $("#offlineDownloadBtn").addEventListener("click",downloadOfflinePack);
-const _ocb=$("#offlineCancelBtn");if(_ocb)_ocb.addEventListener("click",()=>{offlineCancel=true;_ocb.disabled=true;const t=$("#offlineProgressText");if(t)t.textContent="Cancelling — the file being saved will finish, then the download stops. Files saved so far are kept."});
+const _ocb=$("#offlineCancelBtn");if(_ocb)_ocb.addEventListener("click",()=>{offlineCancel=true;_ocb.disabled=true;const t=$("#offlineProgressText");if(t)t.textContent="Cancelling — the file being downloaded will finish, then the download stops and the partial download is discarded. Your existing offline pack is not affected."});
 $("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline pack",clearOfflinePack));
 
 /* universal drop zone */
@@ -2181,37 +2382,107 @@ RENDER["tagbag"]=function(root){
     txt.split(/\r?\n/).forEach(line=>{const m=line.trim().match(/(\d{3,})\D+([\d.]+)\s*$/);if(m){const t=byTag.get(Number(m[1]));if(t){t.weight=m[2];applied++}}});
     renderTable();statusBox(s2,applied?"ok":"info",applied?("Applied "+applied+" pasted weights."):"No matching tag–weight pairs found in the pasted text.");
   });
+  /* TAG_BAG workbook writer (v1.1.2): ExcelJS was removed — it has
+     unpatched advisories and only ever wrote this one file. The exact
+     TAG_BAG format is now produced by a minimal OpenXML writer on top
+     of the app's own MiniZip: one “Audit Tags” sheet, the same column
+     widths, Arial 11 throughout, A1:C1 bold white on #5B21B6 centred,
+     E1:H1 bold, data centred, C formatted 0.0#, column D blank, the
+     Tea / Non-Tea / Total summary with live COUNTIF / SUMIF /
+     COUNTIFS / SUM formulas over the actual last row, top row frozen.
+     Nothing else is added. All text is XML-escaped. */
+  function xmlEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
   async function buildWorkbook(){
-    await libExcelJS();
-    const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet("Audit Tags");
-    ws.columns=[{width:14},{width:13},{width:13},{width:12},{width:13},{width:13},{width:16},{width:13}];
-    const baseFont={name:"Arial",size:11};
-    const hdrFill={type:"pattern",pattern:"solid",fgColor:{argb:"FF5B21B6"}};
-    const hdrFont={name:"Arial",size:11,bold:true,color:{argb:"FFFFFFFF"}};
-    const centre={horizontal:"center"};
-    ws.getCell("A1").value="Tag No.";ws.getCell("B1").value="Type";ws.getCell("C1").value="Weight (kg)";
-    ["A1","B1","C1"].forEach(a=>{const c=ws.getCell(a);c.font=hdrFont;c.fill=hdrFill;c.alignment=centre});
-    ws.getCell("E1").value="Type";ws.getCell("F1").value="Bags";ws.getCell("G1").value="Weight (kg)";ws.getCell("H1").value="Weight missing";
-    ["E1","F1","G1","H1"].forEach(a=>{const c=ws.getCell(a);c.font={name:"Arial",size:11,bold:true}});
+    const L=tags.length+1; /* last data row */
+    const SS=["Tag No.","Type","Weight (kg)","Bags","Weight missing","Tea","Non-Tea","Total"];
+    const sIdx=s=>SS.indexOf(s);
+    const sc=(ref,style,str)=>'<c r="'+ref+'" s="'+style+'" t="s"><v>'+sIdx(str)+'</v></c>';
+    const nc=(ref,style,val)=>'<c r="'+ref+'" s="'+style+'"><v>'+val+'</v></c>';
+    const fc=(ref,style,f)=>'<c r="'+ref+'" s="'+style+'"><f>'+xmlEsc(f)+'</f></c>';
+    /* Cells are collected per row and emitted as ONE <row> element each:
+       the summary block (E:H, rows 2–4) shares its rows with the first
+       three data rows, exactly as in the sample file. */
+    const rowCells={};
+    const put=(r,xml)=>{rowCells[r]=(rowCells[r]||"")+xml};
+    put(1,sc("A1",1,"Tag No.")+sc("B1",1,"Type")+sc("C1",1,"Weight (kg)")
+      +sc("E1",2,"Type")+sc("F1",2,"Bags")+sc("G1",2,"Weight (kg)")+sc("H1",2,"Weight missing"));
     tags.forEach((t,i)=>{
-      const r=i+2;const a=ws.getCell("A"+r),b=ws.getCell("B"+r),c=ws.getCell("C"+r);
-      a.value=t.tag;b.value=t.type;const w=numOrNull(t.weight);if(w!=null)c.value=w;
-      [a,b,c].forEach(x=>{x.font=baseFont;x.alignment=centre});c.numFmt="0.0#";
+      const r=i+2,w=numOrNull(t.weight);
+      put(r,nc("A"+r,3,t.tag)+sc("B"+r,3,t.type)
+        +(w!=null?nc("C"+r,4,w):'<c r="C'+r+'" s="4"/>'));
     });
-    const L=tags.length+1;
-    ws.getCell("E2").value="Tea";ws.getCell("E3").value="Non-Tea";ws.getCell("E4").value="Total";
-    ws.getCell("F2").value={formula:'COUNTIF($B$2:$B$'+L+',E2)'};
-    ws.getCell("G2").value={formula:'SUMIF($B$2:$B$'+L+',E2,$C$2:$C$'+L+')'};
-    ws.getCell("H2").value={formula:'COUNTIFS($B$2:$B$'+L+',E2,$C$2:$C$'+L+',"")'};
-    ws.getCell("F3").value={formula:'COUNTIF($B$2:$B$'+L+',E3)'};
-    ws.getCell("G3").value={formula:'SUMIF($B$2:$B$'+L+',E3,$C$2:$C$'+L+')'};
-    ws.getCell("H3").value={formula:'COUNTIFS($B$2:$B$'+L+',E3,$C$2:$C$'+L+',"")'};
-    ws.getCell("F4").value={formula:"SUM(F2:F3)"};ws.getCell("G4").value={formula:"SUM(G2:G3)"};ws.getCell("H4").value={formula:"SUM(H2:H3)"};
-    for(let r=1;r<=Math.max(4,L);r++)for(let c=1;c<=8;c++){const cell=ws.getCell(r,c);if(!cell.font||!cell.font.name)cell.font=baseFont}
-    ["E2","E3","E4","F2","F3","F4","G2","G3","G4","H2","H3","H4"].forEach(a=>{ws.getCell(a).font=baseFont});
-    ws.views=[{state:"frozen",ySplit:1}];
-    const buf=await wb.xlsx.writeBuffer();
-    return new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const sumCells=(r,label,ref)=>sc("E"+r,0,label)
+      +fc("F"+r,0,'COUNTIF($B$2:$B$'+L+','+ref+')')
+      +fc("G"+r,0,'SUMIF($B$2:$B$'+L+','+ref+',$C$2:$C$'+L+')')
+      +fc("H"+r,0,'COUNTIFS($B$2:$B$'+L+','+ref+',$C$2:$C$'+L+',"")');
+    put(2,sumCells(2,"Tea","E2"));
+    put(3,sumCells(3,"Non-Tea","E3"));
+    put(4,sc("E4",0,"Total")+fc("F4",0,"SUM(F2:F3)")+fc("G4",0,"SUM(G2:G3)")+fc("H4",0,"SUM(H2:H3)"));
+    let rowsXml="";
+    for(let r=1;r<=Math.max(L,4);r++){if(rowCells[r])rowsXml+='<row r="'+r+'">'+rowCells[r]+'</row>'}
+    const widths=[14,13,13,12,13,13,16,13];
+    const sheetXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      +'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>'
+      +'<sheetFormatPr defaultRowHeight="15"/>'
+      +'<cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols>'
+      +'<sheetData>'+rowsXml+'</sheetData></worksheet>';
+    const stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      +'<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0#"/></numFmts>'
+      +'<fonts count="3">'
+      +'<font><sz val="11"/><name val="Arial"/></font>'
+      +'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>'
+      +'<font><b/><sz val="11"/><name val="Arial"/></font>'
+      +'</fonts>'
+      +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+      +'<fill><patternFill patternType="solid"><fgColor rgb="FF5B21B6"/><bgColor rgb="FF5B21B6"/></patternFill></fill></fills>'
+      +'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+      +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      +'<cellXfs count="5">'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      +'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      +'</cellXfs>'
+      +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+      +'</styleSheet>';
+    const sstXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="'+(10+tags.length)+'" uniqueCount="'+SS.length+'">'
+      +SS.map(s=>'<si><t>'+xmlEsc(s)+'</t></si>').join("")+'</sst>';
+    const wbXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      +'<sheets><sheet name="Audit Tags" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>';
+    const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      +'<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+      +'</Relationships>';
+    const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      +'</Relationships>';
+    const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      +'<Default Extension="xml" ContentType="application/xml"/>'
+      +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      +'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      +'<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+      +'</Types>';
+    const zip=new MiniZip();
+    zip.file("[Content_Types].xml",contentTypes);
+    zip.file("_rels/.rels",rootRels);
+    zip.file("xl/workbook.xml",wbXml);
+    zip.file("xl/_rels/workbook.xml.rels",wbRels);
+    zip.file("xl/worksheets/sheet1.xml",sheetXml);
+    zip.file("xl/styles.xml",stylesXml);
+    zip.file("xl/sharedStrings.xml",sstXml);
+    const blob=await zip.generateAsync();
+    return new Blob([await blob.arrayBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
   }
   function validate(){
     const bad=tags.filter(t=>t.weight.trim()!==""&&(numOrNull(t.weight)==null||numOrNull(t.weight)<0));
@@ -2367,7 +2638,7 @@ RENDER["split"]=function(root){
 async function rasterizePdf(buf,dpi,quality,onProg,tok){
   await libPdfJs();
   await libPdfLib();
-  assertPdfBytes(buf);const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
+  assertPdfBytes(buf);const pdf=await loadPdfDoc(buf.slice());
   const out=await PDFDocument.create();
   try{
     for(let i=1;i<=pdf.numPages;i++){
@@ -2375,7 +2646,7 @@ async function rasterizePdf(buf,dpi,quality,onProg,tok){
       const page=await pdf.getPage(i);const vp1=page.getViewport({scale:1});
       const scale=dpi/72;const vp=page.getViewport({scale});
       const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+      await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
       const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
       releaseCanvas(cv); /* page pixels are embedded now — free the big canvas before the next page */
       const img=await out.embedJpg(await blob.arrayBuffer());
@@ -2464,7 +2735,7 @@ RENDER["pdf-images"]=function(root){
     prog.start({stage:"Converting pages…",unit:"pages",cancellable:true});res.innerHTML="";
     try{
       await libPdfJs();
-      assertPdfBytes(buf);const pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise;
+      assertPdfBytes(buf);const pdf=await loadPdfDoc(buf.slice());
       const total=pdf.numPages;
       const rangeStr=root.querySelector("[data-range]").value.trim();
       const pages=rangeStr?parseRanges(rangeStr,total):Array.from({length:total},(_,i)=>i+1);
@@ -2478,7 +2749,7 @@ RENDER["pdf-images"]=function(root){
         const page=await pdf.getPage(pno);const vp=page.getViewport({scale:dpi/72});
         const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
         const ctx=cv.getContext("2d");if(fmt==="jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
-        await page.render({canvasContext:ctx,viewport:vp}).promise;
+        await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
         const blob=await new Promise(r=>cv.toBlob(r,"image/"+fmt,q));
         releaseCanvas(cv);
         const name="Page_"+String(pno).padStart(3,"0")+"."+ext;

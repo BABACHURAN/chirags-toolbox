@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.1.1', /APP_VERSION\s*=\s*"1\.1\.1"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.1.1'));
+check('APP_VERSION 1.1.2', /APP_VERSION\s*=\s*"1\.1\.2"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.1.2'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -35,7 +35,9 @@ for (const icon of manifest.icons) check('icon exists ' + icon.src, exists(icon.
 // Offline resources: parse OFFLINE lists from index
 const libs = [...index.matchAll(/OFFLINE_LIBS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
 const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"([^"]+)"/g).map(s => s.slice(1, -1));
-check('9 offline libs', libs.length === 9, String(libs.length));
+check('8 offline libs (ExcelJS removed)', libs.length === 8, String(libs.length));
+check('ExcelJS lib-1 not in offline libs', !libs.includes('assets/lib-1.js'));
+check('pdf.js mjs in offline libs', libs.includes('assets/lib-6.mjs') && libs.includes('assets/lib-7.mjs'));
 check('10 offline tool modules', tools.length === 10, String(tools.length));
 for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/qpdf.wasm','assets/qpdf.js'])
@@ -103,6 +105,33 @@ if (PDFLib) {
   const nupDoc = await PDFLib.PDFDocument.load(nupBytes);
   check('N-up one sheet', nupDoc.getPageCount() === 1);
 }
+
+// v1.1.2 dependency + cache consistency checks
+import crypto from 'node:crypto';
+const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
+check('24 offline hashes embedded', hashPairs.length === 24, String(hashPairs.length));
+for (const [, file, expected] of hashPairs) {
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
+  check('sha256 ' + file, actual === expected);
+  check('sw hash ' + file, sw.includes(expected));
+}
+check('no ignoreSearch matching in index', !/ignoreSearch\s*:\s*true/.test(index));
+check('no ignoreSearch in sw', !sw.includes('ignoreSearch:true') && !sw.includes('ignoreSearch: true'));
+check('staging cache in index', index.includes('-staging'));
+check('versioned asset URLs', index.includes('?v=') || index.includes('assetUrl'));
+check('ExcelJS not loaded', !index.includes('libExcelJS') && !exists('assets/lib-1.js'));
+check('old pdf.js js removed', !exists('assets/lib-6.js') && !exists('assets/lib-7.js'));
+const sheetjs = require(path.join(root, 'assets/lib-2.js'));
+check('SheetJS 0.20.3', sheetjs.version === '0.20.3', String(sheetjs.version));
+const wb2 = sheetjs.utils.book_new();
+sheetjs.utils.book_append_sheet(wb2, sheetjs.utils.aoa_to_sheet([['a', 1]]), 'S');
+const wb2out = sheetjs.write(wb2, { bookType: 'xlsx', type: 'array' });
+check('SheetJS write/read roundtrip', sheetjs.read(wb2out, { type: 'array' }).SheetNames[0] === 'S');
+const pdfjs = await import(path.join(root, 'assets/lib-6.mjs'));
+check('pdf.js 6.5.438', pdfjs.version === '6.5.438', String(pdfjs.version));
+const qr = require(path.join(root, 'assets/lib-8.js'));
+const q = qr(0, 'M'); q.addData('https://example.com'); q.make();
+check('QR generates modules', q.getModuleCount() > 20, String(q.getModuleCount()));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

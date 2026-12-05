@@ -24,7 +24,7 @@ RENDER["pdf-organizer"]=function(root){
   g("redo").addEventListener("click",()=>{if(histPos<hist.length-1){histPos++;restore(hist[histPos])}});
   async function getPdoc(srcIdx){
     if(pdocs[srcIdx])return pdocs[srcIdx];
-    await libPdfJs();const d=await pdfjsLib.getDocument({data:sources[srcIdx].buf.slice()}).promise;pdocs[srcIdx]=d;return d;
+    await libPdfJs();const d=await loadPdfDoc(sources[srcIdx].buf.slice());pdocs[srcIdx]=d;return d;
   }
   async function renderThumb(cv,entry){
     try{
@@ -33,7 +33,7 @@ RENDER["pdf-organizer"]=function(root){
       const vp1=page.getViewport({scale:1,rotation:(page.rotate+entry.rot)%360});
       const sc=150/vp1.width;const vp=page.getViewport({scale:sc,rotation:(page.rotate+entry.rot)%360});
       cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+      await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
     }catch(e){}
   }
   function render(){

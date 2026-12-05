@@ -89,7 +89,7 @@ RENDER["pdf-sign"]=function(root){
   /* ---- file + stage ---- */
   const setF=async f=>{try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");g("page").max=total;statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Create a signature, then place it.");renderSaved();drawStage()}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
-  async function getDoc(){if(!pdoc){await libPdfJs();pdoc=await pdfjsLib.getDocument({data:buf.slice()}).promise}return pdoc}
+  async function getDoc(){if(!pdoc){await libPdfJs();pdoc=await loadPdfDoc(buf.slice())}return pdoc}
   let stageScale=1,stagePageWH=[0,0];
   async function drawStage(){
     if(!buf||!sigCanvas&&!placements.length){}
@@ -99,7 +99,7 @@ RENDER["pdf-sign"]=function(root){
       const vp1=page.getViewport({scale:1});stagePageWH=[vp1.width,vp1.height];
       stageScale=Math.min(560/vp1.width,1.5);const vp=page.getViewport({scale:stageScale});
       const cv=g("stage");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      const ctx=cv.getContext("2d");await page.render({canvasContext:ctx,viewport:vp}).promise;
+      const ctx=cv.getContext("2d");await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
       placements.forEach((pl,i)=>{if(pl.page!==pno)return;const x=pl.x*stageScale,y=(stagePageWH[1]-pl.y-pl.h)*stageScale,w=pl.w*stageScale,h=pl.h*stageScale;
         if(sigCanvas)ctx.drawImage(sigCanvas,x,y,w,h);
         ctx.strokeStyle=i===selIdx?"#b3261e":"#111";ctx.lineWidth=i===selIdx?2.5:1.2;ctx.setLineDash(i===selIdx?[]:[5,4]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([])});

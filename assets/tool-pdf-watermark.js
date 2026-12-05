@@ -30,7 +30,7 @@ RENDER["watermark"]=function(root){
   const g=a=>root.querySelector("[data-"+a+"]");
   function hexRgb(hx){const n=parseInt(hx.slice(1),16);return[((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255]}
   function selectedPages(){if(g("wpmode").value==="range"){const p=parseRanges(g("wrange").value,total);return p.length?p:[1]}return Array.from({length:total},(_,i)=>i+1)}
-  async function getDoc(){if(!pdoc){await libPdfJs();pdoc=await pdfjsLib.getDocument({data:buf.slice()}).promise}return pdoc}
+  async function getDoc(){if(!pdoc){await libPdfJs();pdoc=await loadPdfDoc(buf.slice())}return pdoc}
   /* position of watermark anchor (baseline-left for text) in PDF points */
   function anchor(pw,ph,tw,th){
     const pos=g("wpos").value,size=th;
@@ -52,7 +52,7 @@ RENDER["watermark"]=function(root){
       const doc=await getDoc();const pno=selectedPages()[0]||1;const page=await doc.getPage(pno);
       const vp1=page.getViewport({scale:1});const scale=Math.min(520/vp1.width,1.4);
       const vp=page.getViewport({scale});const cv=g("preview");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      const ctx=cv.getContext("2d");await page.render({canvasContext:ctx,viewport:vp}).promise;
+      const ctx=cv.getContext("2d");await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
       const op=(Number(g("wopacity").value)||30)/100,rot=Number(g("wrot").value)||0;
       ctx.save();ctx.globalAlpha=op;
       if(wmType==="text"){
