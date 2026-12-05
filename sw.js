@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.2.6 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.3.0 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.2.6.
-// - Versioned assets (?v=1.2.5) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.3.0.
+// - Versioned assets (?v=1.3.0) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -13,10 +13,12 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.2.6';
-const CACHE = 'chirags-toolbox-v1.2.6';
+const VERSION = '1.3.0';
+const CACHE = 'chirags-toolbox-v1.3.0';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
+  "assets/tool-resume.js":"792c684d0f42873f48fe21357de6db8364f107efd3b3c0110f25569896beba82",
+  "assets/tool-background-remover.js":"9cc4db7ca320fa015b69fb7c8825836b71714f42f4343f37e4f5ef2a7dd7f8c2",
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
