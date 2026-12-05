@@ -1,0 +1,38 @@
+# Changelog
+
+Development versions are listed separately from official GitHub releases. Intermediate versions are included in later releases; they need not be published independently. See [GitHub Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) for published packages.
+
+## 1.2.5 — Published (release tag currently v1.25)
+- Corrected Turnstile public site key (error 400020).
+- Includes 1.2.2–1.2.4 improvements.
+
+## 1.2.4 — Development update
+- Integrated Cloudflare Turnstile for optional background removal.
+
+## 1.2.3 — Development update
+- Mobile layout, crop controls, processing locks and file selection reliability.
+
+## 1.2.2 — Development update
+- Stability remediation for PDF compression, Android imports, passport request races, offline lifecycle and export validation.
+
+## 1.2.1 — Published
+- Android file snapshots and reliability hotfix.
+- Includes Passport Photo Studio from 1.2.0.
+
+## 1.2.0 — Development update
+- Passport Photo Studio: optional cloud background removal, crop and alignment, printable sheets and target-size exports.
+
+## 1.1.2 — Development update
+- Dependency updates, removal of ExcelJS, versioned assets and SHA-256 verified offline staging.
+
+## 1.1.1 — Development update
+- Cache reliability, CSP, accessibility, wake lock, optional scanner drafts and data controls.
+
+## 1.1.0 — Published
+- PDF watermark, visual signature, organizer and N-up; assignment covers, unit conversion and graph plotting; scanner improvements.
+
+## 1.0.1 — Published
+- Offline stability update.
+
+## 1.0.0 — Published
+- Initial scanner-stable toolbox.
