@@ -1943,14 +1943,35 @@ const SCAN_FILTERS=[
   {id:"lighten",name:"Lighten · Shadow Remove",b:13,c:6,s:-6,sharp:15,white:0.9,gamma:0.78,lift:26},
 ];
 const SCAN_FILTERMAP={};SCAN_FILTERS.forEach(f=>SCAN_FILTERMAP[f.id]=f);
-/* Draw an image rotated into a plain (unfiltered) canvas at a max dimension (0 = full size). */
+/* ---- Canvas2D readback discipline ----
+   A canvas context's attributes are fixed by its FIRST getContext() call,
+   so every canvas whose pixels are read back with getImageData() must get
+   {willReadFrequently:true} at creation time, before any plain
+   getContext("2d") touches it — otherwise Chrome/Android WebView keeps the
+   canvas GPU-backed and every readback pays a slow GPU->CPU copy (the
+   "multiple readback operations" DevTools warning). Readback-heavy
+   canvases (scanner base, corner detection, filters, perspective warp)
+   go through readCtx()/readPixels() below. Display/drawing-only canvases
+   (on-screen preview, PDF rasterisation, redact stage, processed
+   outputs, capture frame) deliberately keep the default context:
+   willReadFrequently there would force software rendering and slow
+   drawing down. */
+function readCtx(cv){return cv.getContext("2d",{willReadFrequently:true})}
+function readPixels(cv){return readCtx(cv).getImageData(0,0,cv.width,cv.height)}
+/* Build a canvas from finished pixels. putImageData-only output canvas:
+   its pixels are drawn/toBlob'd, never read back, so it keeps the
+   default context. */
+function canvasFromPixels(idata){const cv=document.createElement("canvas");cv.width=idata.width;cv.height=idata.height;cv.getContext("2d").putImageData(idata,0,0);return cv}
+/* Draw an image rotated into a plain (unfiltered) canvas at a max dimension (0 = full size).
+   This canvas is THE readback source for filters, warp and corner
+   detection, so its context is created readback-friendly. */
 function scanBaseCanvas(img,rot,maxDim){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height; /* Image or ImageBitmap */
   const swap=rot%180!==0;
   let W=swap?ih:iw,H=swap?iw:ih;
   let sc=1;if(maxDim&&Math.max(W,H)>maxDim)sc=maxDim/Math.max(W,H);
   const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));
-  const cx=cv.getContext("2d");cx.imageSmoothingEnabled=true;try{cx.imageSmoothingQuality="high"}catch(e){}
+  const cx=readCtx(cv);cx.imageSmoothingEnabled=true;try{cx.imageSmoothingQuality="high"}catch(e){}
   cx.translate(cv.width/2,cv.height/2);cx.rotate(rot*Math.PI/180);cx.scale(sc,sc);
   cx.drawImage(img,-iw/2,-ih/2);
   return cv;
@@ -2015,7 +2036,7 @@ function sharpenImageData(src,amount){
 }
 function sharpenCanvas(cv,amount){
   if(amount<=0)return;
-  const ctx=cv.getContext("2d");
+  const ctx=readCtx(cv);
   ctx.putImageData(sharpenImageData(ctx.getImageData(0,0,cv.width,cv.height),amount),0,0);
 }
 /* Pure ImageData filter core (preset + user sliders) — shared by the main
@@ -2069,12 +2090,12 @@ function applyFilterImageData(srcData,settings){
   if(preset.bw)adaptiveBW(idata,idata.width,idata.height);
   return sharpenImageData(idata,(preset.sharp||0)+(settings.sharp||0));
 }
-/* Apply a filter preset + user sliders to a base canvas; returns a new canvas. */
+/* Apply a filter preset + user sliders to a base canvas; returns a new canvas.
+   Exactly one readback of the base per call — callers that need several
+   filtered variants of the same pixels (filter chips) read once and call
+   applyFilterImageData() directly instead. */
 function applyScanFilter(base,settings){
-  const res=applyFilterImageData(base.getContext("2d").getImageData(0,0,base.width,base.height),settings);
-  const out=document.createElement("canvas");out.width=base.width;out.height=base.height;
-  out.getContext("2d").putImageData(res,0,0);
-  return out;
+  return canvasFromPixels(applyFilterImageData(readPixels(base),settings));
 }
 /* Solve the 8x8 homography mapping dst points -> src points (arrays of 4 {x,y}). */
 function homography(dst,src){
@@ -2120,11 +2141,9 @@ function warpImageData(srcData,quad){
 }
 /* Perspective-warp the quadrilateral (fractions of the source, TL,TR,BR,BL) into a rectangle, sampling the full source. */
 function warpCanvas(src,quad){
-  const res=warpImageData(src.getContext("2d").getImageData(0,0,src.width,src.height),quad);
+  const res=warpImageData(readPixels(src),quad);
   if(!res)return src;
-  const out=document.createElement("canvas");out.width=res.width;out.height=res.height;
-  out.getContext("2d").putImageData(res,0,0);
-  return out;
+  return canvasFromPixels(res);
 }
 /* Lightweight document corner detection on a downscaled copy: blur, Otsu threshold,
    then the mask's diagonal extremes give the four corners. Returns fractions or null. */
@@ -2175,8 +2194,9 @@ function detectCornersFromPixels(d,w,h){
    and identical results on both paths. */
 function detectCorners(img,rot){
   const base=scanBaseCanvas(img,rot,320);const w=base.width,h=base.height;
-  if(w<24||h<24)return null;
-  const d=base.getContext("2d").getImageData(0,0,w,h).data;
+  if(w<24||h<24){releaseCanvas(base);return null}
+  const d=readPixels(base).data;
+  releaseCanvas(base); /* getImageData returned a copy — the temp canvas is free to go */
   return detectCornersFromPixels(d,w,h);
 }
 /* Inline preview worker: the heavy per-pixel work (perspective warp, adaptive
@@ -2410,7 +2430,17 @@ function scanEditor(root,withCamera){
   }
   function processPage(p,maxDim){
     const base=baseCanvasCached(p,maxDim);
-    if(p.corners)return applyScanFilter(warpCanvas(base,p.corners),settingsOf(p));
+    if(p.corners){
+      /* Single readback for warp + filter: the old chain read the base,
+         built an intermediate canvas, then read THAT back again for the
+         filter — two full-frame readbacks per page. warpImageData's
+         result feeds applyFilterImageData directly (identical pixels,
+         it copies before mutating). Warp failure keeps the old fallback:
+         filter the unwarped base, no crop. */
+      const warped=warpImageData(readPixels(base),p.corners);
+      if(warped)return canvasFromPixels(applyFilterImageData(warped,settingsOf(p)));
+      return applyScanFilter(base,settingsOf(p));
+    }
     return cropCanvas(applyScanFilter(base,settingsOf(p)),p.crop);
   }
   function processCached(p,maxDim,editPlain){
@@ -2562,10 +2592,16 @@ function scanEditor(root,withCamera){
       const timer=setTimeout(()=>finish(null,true),3000);
       cornerPending[id]=finish;
       try{
-        const srcData=base.getContext("2d").getImageData(0,0,w,h);
-        const copy=new ImageData(new Uint8ClampedArray(srcData.data),w,h);
+        /* getImageData already returns a fresh buffer, so it is posted
+           and transferred directly — the old code cloned the whole frame
+           into a second ImageData first (a wasted full-frame copy on the
+           main thread). On any worker failure, finish() re-derives the
+           corners from the image, so the transferred buffer is never
+           needed again here. */
+        const srcData=readPixels(base);
+        releaseCanvas(base);
         wkArmIdle();
-        wk.postMessage({id:id,kind:"corners",data:copy},[copy.data.buffer]);
+        wk.postMessage({id:id,kind:"corners",data:srcData},[srcData.data.buffer]);
       }catch(e){finish(null,true)}
     });
   }
@@ -2646,8 +2682,11 @@ function scanEditor(root,withCamera){
     try{
       const base=await getPreviewBase(p);
       if(seq!==wkSeq||pages[sel]!==p||!wk)return;
-      const srcData=base.getContext("2d").getImageData(0,0,base.width,base.height);
-      const copy=new ImageData(new Uint8ClampedArray(srcData.data),srcData.width,srcData.height);
+      /* Same direct-transfer as corner detection: no redundant
+         full-frame clone before posting to the worker. The cached base
+         canvas itself is untouched (readPixels only reads it), so the
+         main-thread fallback can still re-read it if the worker fails. */
+      const srcData=readPixels(base);
       const id=++wkMsgId;
       wkPending[id]={
         seq:seq,
@@ -2663,7 +2702,7 @@ function scanEditor(root,withCamera){
           if(seq===wkSeq&&pages[sel]===p)drawPreview(processCached(p,PREVIEW_MAX,plain));
         }
       };
-      wk.postMessage({id:id,data:copy,corners:(!plain&&p.corners)?p.corners:null,settings:settingsOf(p)},[copy.data.buffer]);
+      wk.postMessage({id:id,data:srcData,corners:(!plain&&p.corners)?p.corners:null,settings:settingsOf(p)},[srcData.data.buffer]);
     }catch(e){
       if(seq===wkSeq&&pages[sel]===p)drawPreview(processCached(p,PREVIEW_MAX,plain));
     }
@@ -2792,10 +2831,17 @@ function scanEditor(root,withCamera){
     if(chipsBuiltFor===p&&chipsBuiltRot===p.rot&&wrap.children.length===SCAN_FILTERS.length){markChips();return}
     chipsBuiltFor=p;chipsBuiltRot=p.rot;
     const base=scanBaseCanvas(p.img,p.rot,150);
+    /* One readback shared by all six chips: the old code called
+       applyScanFilter() per preset, re-reading the same base pixels six
+       times. applyFilterImageData() copies the source before mutating,
+       so baseData stays intact for every preset. Dimensions match the
+       old per-chip canvases (the 150px base), so chip size is unchanged. */
+    const baseData=readPixels(base);
+    releaseCanvas(base);
     wrap.innerHTML="";
     SCAN_FILTERS.forEach(f=>{
       const btn=document.createElement("button");btn.type="button";btn.className="fchip";btn.setAttribute("aria-pressed",p.filter===f.id?"true":"false");
-      const mini=applyScanFilter(base,{filter:f.id,bright:0,contrast:0,sat:0,sharp:0});
+      const mini=canvasFromPixels(applyFilterImageData(baseData,{filter:f.id,bright:0,contrast:0,sat:0,sharp:0}));
       btn.appendChild(mini);
       const lbl=document.createElement("span");lbl.textContent=f.name;btn.appendChild(lbl);
       btn.addEventListener("click",()=>{applySettingsChange(()=>{pages[sel].filter=f.id});});
