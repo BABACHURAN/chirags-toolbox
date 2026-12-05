@@ -104,6 +104,13 @@ body.in-tool .bottomnav{display:none}
 .seg.quality button small{font-size:11.5px;font-weight:500;color:var(--ink2)}
 .seg.quality button[aria-pressed="true"] small{color:inherit;opacity:.75}
 .btn.busy{opacity:.75}
+.camstage{position:relative}
+.camstage video.cam{display:block}
+.torchbtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;appearance:none;border:1px solid rgba(255,255,255,.4);background:rgba(18,18,18,.55);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.torchbtn .torchline{display:none}
+.torchbtn[aria-pressed="false"] .torchline{display:block}
+.torchbtn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.torchbtn:disabled{opacity:.45;cursor:not-allowed}
 
 /* ============ home / tools browsing ============ */
 .searchbar{margin:12px 0 10px;position:relative}
@@ -2454,7 +2461,7 @@ function scanEditor(root,withCamera){
     +(withCamera?'<label class="f">Scan quality</label><div class="seg quality" role="group" aria-label="Scan quality" data-scanq style="margin-bottom:6px"><button type="button" data-scanq-set="fast" aria-pressed="false">Fast<small>720p</small></button><button type="button" data-scanq-set="balanced" aria-pressed="false">Balanced<small>1080p</small></button><button type="button" data-scanq-set="ultra" aria-pressed="false">Ultra<small>4K</small></button></div>'
       +'<p class="kbd-note" data-scanq-note style="margin:0 0 10px"></p>'
       +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
-      +'<div data-camwrap class="hidden" style="margin-top:12px"><video class="cam" data-video playsinline muted></video><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
+      +'<div data-camwrap class="hidden" style="margin-top:12px"><div class="camstage"><video class="cam" data-video playsinline muted></video><button type="button" class="torchbtn" data-torch aria-pressed="false" aria-label="Flashlight is off. Turn flashlight on" title="Flashlight" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8v4H8z"/><path d="M8 6h8l-1 13a2 2 0 0 1-2 1.7h-2A2 2 0 0 1 9 19z"/><path d="M11 11h2"/><line class="torchline" x1="3.5" y1="3.5" x2="20.5" y2="20.5"/></svg><span class="sr-only">Flashlight</span></button></div><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
       :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>')
     +'<input type="file" class="hidden" data-file accept="image/*" multiple>'
     +'<div data-pages></div>'
@@ -2555,25 +2562,102 @@ function scanEditor(root,withCamera){
     let capturing=false,captureSeq=0,camCaps=null;
     const captureBtn=root.querySelector("[data-capture]");
     function setCaptureBusy(on){if(!captureBtn)return;captureBtn.disabled=on;captureBtn.classList.toggle("busy",on);captureBtn.setAttribute("aria-busy",on?"true":"false");captureBtn.textContent=on?"Capturing…":"Capture page"}
+    /* ---- Torch (flashlight) ----
+       OFF by default on every new stream. Support is detected ONCE per
+       stream from the video track's getCapabilities().torch and cached
+       with the track in camCaps, so captures never re-query it. Toggling
+       uses applyConstraints({advanced:[{torch}]}) on the EXISTING track
+       — the stream is never restarted and the preview/capture
+       constraints are untouched. `torchPending` serialises hardware
+       calls so rapid taps cannot race; a failed call reverts the UI.
+       The capture handler never touches the torch, so it stays on
+       between consecutive pages. Pure getUserMedia APIs — works fully
+       offline, no dependency. */
+    let torchOn=false,torchSupported=false,torchPending=false,camOpen=false;
+    const torchBtn=root.querySelector("[data-torch]");
+    function paintTorch(){
+      if(!torchBtn)return;
+      torchBtn.setAttribute("aria-pressed",torchOn?"true":"false");
+      torchBtn.disabled=!torchSupported||torchPending||!camOpen;
+      torchBtn.setAttribute("aria-label",!torchSupported?"Flashlight not available on this device or camera":(torchOn?"Flashlight is on. Turn flashlight off":"Flashlight is off. Turn flashlight on"));
+      torchBtn.title=!torchSupported?"Flashlight is not available on this device or camera":(torchOn?"Flashlight on — tap to turn off":"Flashlight off — tap to turn on");
+    }
+    async function setTorch(on,announce){
+      const track=stream&&stream.getVideoTracks()[0];
+      if(!track||!torchSupported||torchPending)return false;
+      if(torchOn===on){paintTorch();return true}
+      torchPending=true;paintTorch(); /* button disabled while the hardware call is in flight */
+      try{
+        await track.applyConstraints({advanced:[{torch:on}]});
+        torchOn=on;torchPending=false;paintTorch();
+        if(announce)camStatus("ok",on?"Flashlight <b>on</b> — it stays on between captures until you turn it off, close the camera or leave the scanner.":"Flashlight off.");
+        return true;
+      }catch(e){
+        torchPending=false;paintTorch(); /* revert: torchOn keeps its previous value */
+        if(announce)camStatus("err","The flashlight could not be turned "+(on?"on":"off")+" on this device ("+esc(e.name||"error")+"). Nothing else changed — you can keep scanning without it.");
+        return false;
+      }
+    }
+    /* Ask the hardware for torch-off BEFORE stopping tracks (stopping a
+       track also kills its torch, but asking first covers devices that
+       lag on track.stop()). Used by Close camera and backgrounding. */
+    async function stopCamera(){
+      captureSeq++;camCaps=null;camOpen=false;
+      const track=stream&&stream.getVideoTracks()[0];
+      if(track&&torchOn){try{await track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}
+      torchOn=false;torchPending=false;torchSupported=false;
+      if(stream){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
+      try{video.srcObject=null}catch(e){}
+      wrap.classList.add("hidden");if(bar)bar.classList.remove("hidden");
+      paintTorch();
+    }
+    /* Synchronous variant for pagehide / leaving the tool, where an
+       awaited call may never finish: fire the torch-off request, then
+       stop the tracks immediately (which releases the camera + LED). */
+    function shutdownCameraSync(){
+      captureSeq++;camCaps=null;camOpen=false;
+      const track=stream&&stream.getVideoTracks()[0];
+      if(track&&torchOn){try{track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}
+      torchOn=false;torchPending=false;torchSupported=false;
+      if(stream){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null}
+      try{video.srcObject=null}catch(e){}
+      wrap.classList.add("hidden");if(bar)bar.classList.remove("hidden");
+      paintTorch();
+    }
+    function onVisChange(){if(document.hidden&&camOpen)stopCamera()}
+    function onPageHide(){if(camOpen)shutdownCameraSync()}
+    document.addEventListener("visibilitychange",onVisChange);
+    window.addEventListener("pagehide",onPageHide);
+    onToolCleanup(()=>{document.removeEventListener("visibilitychange",onVisChange);window.removeEventListener("pagehide",onPageHide);if(camOpen)shutdownCameraSync()});
+    if(torchBtn)torchBtn.addEventListener("click",()=>{if(torchPending||!torchSupported||!camOpen)return;setTorch(!torchOn,true)});
+    paintTorch();
     root.querySelector("[data-cam]").addEventListener("click",async()=>{
       /* The live preview is ALWAYS requested small (720p), whatever the
          scan quality: preview pixels are thrown away, so keeping them
          small is what saves RAM on a 2 GB phone. The selected quality is
          applied to still captures (ImageCapture / capture-time raise),
          never to the preview stream. */
+      if(stream)await stopCamera(); /* reopening = a fresh stream: old tracks (and any lit torch) are released first */
       try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
         try{const track=stream.getVideoTracks()[0];const caps=track&&track.getCapabilities?track.getCapabilities():{};
           const adv={};if(caps.focusMode&&caps.focusMode.includes("continuous"))adv.focusMode="continuous";
           if(caps.width&&caps.width.max)adv.width=Math.min(1280,caps.width.max);if(caps.height&&caps.height.max)adv.height=Math.min(720,caps.height.max);
           if(Object.keys(adv).length)await track.applyConstraints({advanced:[adv]})}catch(e){/* best effort — ideal constraints already requested */}
         camCaps=null; /* new stream — cached track/capabilities no longer apply */
+        /* Torch detection, once for this stream: getCapabilities().torch
+           === true is the only reliable support signal. The result is
+           cached with the track in camCaps (the capture path reuses that
+           same cache entry). The torch always starts OFF. */
+        torchOn=false;torchPending=false;torchSupported=false;
+        try{const vtrack=stream.getVideoTracks()[0];const vcaps=vtrack&&vtrack.getCapabilities?vtrack.getCapabilities():{};torchSupported=vcaps.torch===true;if(vtrack)camCaps={track:vtrack,torch:torchSupported}}catch(e){torchSupported=false}
+        camOpen=true;paintTorch();
         video.srcObject=stream;await video.play();wrap.classList.remove("hidden");
         if(bar)bar.classList.add("hidden"); /* keep the preview and Capture/Close controls fully visible while framing */
         wrap.scrollIntoView({block:"start"});
-        camStatus("info","Camera open — preview at "+(video.videoWidth||"?")+"×"+(video.videoHeight||"?")+", capturing at <b>"+(SCAN_QUALITY[scanQ]?SCAN_QUALITY[scanQ].label:scanQ)+"</b>. Hold the page flat in good light; the actual size of each page is shown after you capture it.")}
-      catch(e){camStatus("err","Camera could not be opened here ("+esc(e.name||"error")+"). Use “Add photos” and tap your camera app from the picker.")}
+        camStatus("info","Camera open — preview at "+(video.videoWidth||"?")+"×"+(video.videoHeight||"?")+", capturing at <b>"+(SCAN_QUALITY[scanQ]?SCAN_QUALITY[scanQ].label:scanQ)+"</b>. Hold the page flat in good light; the actual size of each page is shown after you capture it."+(torchSupported?" The <b>flashlight</b> is available on this camera — tap the flashlight button at the top-right of the preview to light the page.":" <b>Flashlight is not available</b> on this device or camera, so its button stays disabled."))}
+      catch(e){camOpen=false;paintTorch();camStatus("err","Camera could not be opened here ("+esc(e.name||"error")+"). Use “Add photos” and tap your camera app from the picker.")}
     });
-    root.querySelector("[data-camstop]").addEventListener("click",()=>{captureSeq++;camCaps=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;wrap.classList.add("hidden");if(bar)bar.classList.remove("hidden")});
+    root.querySelector("[data-camstop]").addEventListener("click",()=>{stopCamera()});
     captureBtn.addEventListener("click",async()=>{
       if(capturing)return; /* one capture at a time — never queue a second */
       capturing=true;setCaptureBusy(true);
