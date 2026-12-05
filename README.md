@@ -1,11 +1,11 @@
 # Chirag's Toolbox
 
-Free offline PDF tools, document scanner, image compressor, Excel utilities
-and student tools. Files are processed privately on your device — no account,
-no mandatory server upload.
+A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Version:** 1.2.6
+**Current source version:** 1.2.6 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+
+**Technology:** Vanilla JavaScript · HTML · CSS · WebAssembly · PWA
 
 Made with ❤️ Chirag (baba_churan)
 
@@ -45,12 +45,12 @@ Unit Converter + Scientific Constants · Graph Plotter
 - Files are processed locally in your browser (JavaScript/WebAssembly).
 - Internet is needed for the first load, updates and the offline pack.
 - One optional exception: Passport Photo Studio background removal uploads
-  the chosen photo to a Cloudflare Worker only when you tap Remove
-  background. Keeping the original stays on-device. Retention by
+  the chosen photo to a Cloudflare Worker only when you explicitly request
+  background removal and complete Turnstile verification. Keeping the original stays on-device. Retention by
   Cloudflare is governed by their policies; no zero-retention claim is made.
 - Offline resources live in the browser cache; preferences, favourites,
   optional profiles and optional scanner drafts are stored locally.
-- Camera permission is used only for document scanning (including torch).
+- Camera permission is used for document scanning (including torch) and photo capture in Passport Photo Studio.
 - Browser storage can be cleared or evicted by the browser/OS.
 - GitHub Pages hosts the static application files.
 - Data controls (clear recents, favourites, profiles, drafts, offline
@@ -59,13 +59,13 @@ Unit Converter + Scientific Constants · Graph Plotter
 ## Architecture
 
 Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
-several tools are lazy-loaded modules; expensive work uses Web Workers where
+all 30 tools are lazy-loaded through 15 tool modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
 (`chirags-toolbox-v1.2.6`) ; offline packs are per-version, so after an update the new version
 needs its own offline download before it is offline-ready.
 
-Dependencies and licenses: see [DEPENDENCIES.md](DEPENDENCIES.md).
+Shared CSS lives in `assets/app.css`, and the reusable Cloudflare integration in `assets/cloud-api.js`. The development-time `tools/generate-manifest.mjs` regenerates resource hashes. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ## Real-device performance benchmarks
 
@@ -97,7 +97,7 @@ Android phone. Not guaranteed for every device or file.
 Static site: `index.html`, `sw.js`, `manifest.webmanifest`, `assets/`.
 Serve the folder over HTTPS or localhost to test the service worker.
 Keep tool modules lazy-loaded, add new resources to the offline manifest,
-and bump the central app version and service-worker cache together.
+and bump the central app version and service-worker cache together. Run `node tools/generate-manifest.mjs`, `npm test`, and `npm run test:browser` before deploying.
 
 ## Bug reports
 
@@ -105,39 +105,18 @@ Open an issue in this repository with your device, browser, tool name,
 steps to reproduce, and the exact error message. Do not attach private
 documents.
 
-## Release history
+## Public releases
 
-- **v1.2.6** — Comprehensive Stability & Reliability Update: PDF Compressor
-  cold-start + transparent-raster fixes, complete Android file handling,
-  Passport request-race protection, offline lifecycle honesty, Passport
-  mobile/export fixes (real 300 DPI metadata), rotated page numbers,
-  empty-spreadsheet and N-up validation fixes, Settings cleanup.
-- **v1.2.1** — Android File Handling Hotfix: picked photos are snapshotted
-  into memory at selection (Passport Studio, Scanner/Photo to PDF, Remove
-  Metadata, Drop Zone, Front Page logo), so Android picker permission loss
-  can no longer break background removal or later reads.
-- **v1.2.0** — Passport Photo Studio: optional Cloudflare AI background
-  removal (only on explicit tap; photo uploaded to the Worker), background
-  colours, crop/align editor, preset/custom sizes, printable multi-page
-  sheets at exact physical size, 300 DPI + target-KB exports. 30 tools,
-  26-file offline pack.
-- **v1.1.2** — Security & cache consistency: SheetJS 0.20.3, pdf.js 6.5.438,
-  jsPDF 4.2.1 + AutoTable 5.0.9, qrcode-generator 2.0.4, ExcelJS removed
-  (built-in TAG_BAG OpenXML writer); versioned asset URLs, SHA-256 verified
-  staging-cache offline promotion, exact current-cache matching.
-- **v1.1.1** — Reliability & security: versioned offline cache, dependency
-  inventory/CSP, ETA + wake lock, accessibility, optional scanner drafts,
-  local data controls, SEO/privacy/sharing.
-- **v1.1.0** — PDF Watermark/Signature/Organizer/N-up, Assignment Front
-  Page, Unit Converter + Constants, Graph Plotter; scanner torch and
-  batch-import fixes.
-- **v1.0.0** — Initial toolbox: audit/Excel, PDF/scanning, image, tuition
-  and calculator tools with offline PWA support.
+Only published GitHub Releases are listed here. Intermediate versions, including the architecture update, are documented in [CHANGELOG.md](CHANGELOG.md).
 
-## Pending backend task
+| Version | Highlights |
+| --- | --- |
+| [v1.2.5](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.25) | Stability fixes, Turnstile security and site-key hotfix |
+| [v1.2.1](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.2.1) | Passport Photo Studio and Android file handling |
+| [v1.1.0](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.1.0) | Major productivity update |
+| [v1.0.1](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.0.1) | Offline stability |
+| [v1.0.0](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.0.0) | Scanner stable |
 
-Cloudflare Turnstile integration for the background-removal Worker is a
-separate pending backend task; it is not implemented in the frontend and
-no credentials are embedded in this repository. Photo retention by the
-Worker/Cloudflare is governed by their policies; this app makes no
-zero-retention claim.
+## Online service security
+
+Optional AI background removal uses Cloudflare Turnstile and mandatory server-side token verification. The public site key is frontend configuration; the private verification secret belongs only in the Worker environment. Rate limiting and upload validation provide additional safeguards, not guarantees against abuse. The owner tested missing-token rejection and legitimate requests before the v1.2.6 refactor; real-device verification of the refactored integration remains pending. Cloudflare retention is governed by its policies.
