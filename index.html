@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.6","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -123,7 +123,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
     <details class="panel" style="padding:0">
       <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Offline &amp; storage<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Downloads, updates and installation</span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened, so unopened tools would fail without internet. The offline pack saves the app shell and <b>all</b> tool libraries to this device in one go — download it once while you&rsquo;re online, then every tool works offline. Packs are per-version: a new app version needs its own pack.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened, so unopened tools would fail without internet. The offline pack saves the app shell and <b>all</b> tool libraries to this device in one go — download it once while you&rsquo;re online, then all local features work offline (AI background removal requires internet). Packs are per-version: a new app version needs its own pack.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
@@ -175,11 +175,11 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Privacy &amp; data<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Manage local information and online processing</span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Private by default. Files are processed on your device unless you explicitly choose online background removal. No account is required. Camera access is used for scanning and photo capture.</p>
-      <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Passport Photo Studio uploads a photo to Cloudflare only after you request background removal and complete Turnstile verification. Cloudflare processes the photo and returns a cutout. Its retention is governed by its policies. Editing and export remain local. Verification tokens are not saved by the app.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Passport Photo Studio and AI Background Remover upload a photo to Cloudflare only after you request background removal and complete Turnstile verification. Cloudflare processes the photo and returns a cutout. Its retention is governed by its policies. Editing and export remain local. Verification tokens are not saved by the app.</p></div></div>
       <div class="setrow"><div class="grow"><b>Local storage</b><p>Preferences, lists, optional profiles and scanner drafts are saved on this device. Your browser can evict cached resources. Clearing data requires confirmation.</p></div></div>
       <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
-      <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page student profiles and a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page and resume profiles, plus a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries and the QPDF engine) stored in the browser cache. The app shell stays cached.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
       <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
@@ -198,11 +198,11 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.6</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.0</p></div></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile bot verification is fetched on demand, loaded on demand only when Passport Photo Studio&rsquo;s Remove background is tapped (see Privacy &amp; data above). Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.4; versions are read from the bundled files themselves.</p>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile bot verification is fetched on demand, loaded on demand only when Remove background is tapped in either image tool (see Privacy &amp; data above). Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.4; versions are read from the bundled files themselves.</p>
       <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
       <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
@@ -211,7 +211,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>6.5.438 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates. Updated from 3.11.174 (CVE-2024-4367 and later fixes); it always runs with PDF script evaluation disabled.</p></div></div>
       <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>2.0.4 · Kazuhiko Arase · MIT · QR code generation.</p></div></div>
       <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES. The exact bundled files are retained.</p></div></div>
-      <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for Passport Photo Studio&rsquo;s optional background removal only. Cloudflare&rsquo;s script is loaded from challenges.cloudflare.com on demand when Remove background is tapped — never at app load, never for other tools, and never saved into the offline pack. Only the public site key is in the app; verification itself is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for optional background removal in Passport Photo Studio and AI Background Remover. Cloudflare&rsquo;s script is loaded from challenges.cloudflare.com on demand when Remove background is tapped — never at app load, never for other tools, and never saved into the offline pack. Only the public site key is in the app; verification itself is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why multiple PDF libraries?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot, so none is a removable duplicate. jsPDF is kept for the simple generated documents it already produces reliably.</p>
       <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed, and pdf.js renders with script evaluation switched off. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere. Every library file is loaded with the app version in its address, and the offline pack verifies each file's SHA-256 fingerprint before saving it, to reduce the risk of mixing files from different versions.</p>
       </details>
@@ -358,7 +358,7 @@ async function libQpdf(){
   if(_qpdf)return _qpdf;
   if(_qpdfLoading)return _qpdfLoading;
   _qpdfLoading=(async()=>{
-    await loadScript("assets/lib-9.js");
+    await loadScript("assets/qpdf.js");
     if(typeof Module!=="function")throw new Error("The qpdf encryption engine script loaded but did not start (Module missing) — reload the page and try again.");
     /* This qpdf build writes its messages straight to console.log /
        console.error (bound when the factory starts) and ignores the
@@ -692,7 +692,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.6";
+const APP_VERSION="1.3.0";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -905,9 +905,11 @@ const TOOLS=[
   {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",short:"Image Tools",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
   {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
   {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
+  {id:"background-remover",cat:"images",icon:"img",name:"AI Background Remover",desc:"Remove backgrounds online, refine the subject and export locally.",kw:"remove background transparent png cutout ai photo"},
   {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",desc:"Make exact-size passport & ID photos: optional AI background removal, white/blue/red backgrounds, crop & align, and print-ready sheets (PDF/JPG/PNG) at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
   {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",desc:"18 unit categories with correct factors, plus CODATA / SI scientific constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
   {id:"graph-plotter",cat:"science",icon:"graph",name:"Graph Plotter",desc:"Enter your readings, name the axes, and get the graph with best-fit line, slope and equation — automatically.",kw:"graph plotter scatter best fit slope regression log semilog chart observations lab"},
+  {id:"resume",cat:"student",icon:"doc",name:"Resume / CV Builder",desc:"Build a text-based student resume offline with templates, profiles and PDF export.",kw:"ats resume cv curriculum vitae internship job"},
   {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
   {id:"receipt",cat:"tuition",icon:"receipt",name:"Receipt Generator",desc:"Clean fee receipt PDF with the amount written in words.",kw:"fee payment receipt lalit tuition"},
   {id:"qr",cat:"tuition",icon:"qr",name:"QR Code Generator",desc:"QR codes for links, text or contact cards — PNG and SVG.",kw:"qr code link contact"},
@@ -924,7 +926,7 @@ function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.sl
 function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc"};
-const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo"};
+const SHORT={"resume":"Resume","background-remover":"Remove BG","scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo"};
 let expandedCats=new Set();
 /* v1.2.3: the fallback no longer slices the first word to 7 chars —
    that is what rendered "Passport Photo Studio" as "Passpor". It now
@@ -1205,7 +1207,7 @@ $("#clearRecentBtn").addEventListener("click",()=>confirmSheet("Clear recent too
 function dataReport(msg){const el=$("#dataMsg");if(el)statusBox(el,"ok",esc(msg))}
 function clearSavedProfiles(){
   let had=false;
-  try{had=!!(localStorage.getItem("ptb-fp-profiles")||localStorage.getItem("ptb-sig"));localStorage.removeItem("ptb-fp-profiles");localStorage.removeItem("ptb-sig")}catch(e){}
+  try{had=!!(localStorage.getItem("ptb-fp-profiles")||localStorage.getItem("ptb-resume-profiles")||localStorage.getItem("ptb-sig"));localStorage.removeItem("ptb-fp-profiles");localStorage.removeItem("ptb-resume-profiles");localStorage.removeItem("ptb-sig")}catch(e){}
   return had;
 }
 function resetPreferences(){
@@ -1214,7 +1216,7 @@ function resetPreferences(){
     ["ptb-theme","ptb-lowmem","ptb-wakelock","ptb-scanq","ptb-drafts","ptb-drafts-autoclear"].forEach(k=>localStorage.removeItem(k));
   }catch(e){}
 }
-const _dpb=$("#clearProfilesBtn");if(_dpb)_dpb.addEventListener("click",()=>confirmSheet("Clear saved profiles?","Front-page student profiles and your saved signature will be deleted from this device. Tools and other data are not affected.","Clear profiles",()=>{const had=clearSavedProfiles();renderSettings();dataReport(had?"Cleared: saved profiles and saved signature were deleted from this device.":"No saved profiles or signature were stored, so nothing was cleared.")}));
+const _dpb=$("#clearProfilesBtn");if(_dpb)_dpb.addEventListener("click",()=>confirmSheet("Clear saved profiles?","Front-page and resume profiles and your saved signature will be deleted from this device. Tools and other data are not affected.","Clear profiles",()=>{const had=clearSavedProfiles();renderSettings();dataReport(had?"Cleared: saved profiles and saved signature were deleted from this device.":"No saved profiles or signature were stored, so nothing was cleared.")}));
 const _ddb=$("#clearDraftsBtn");if(_ddb)_ddb.addEventListener("click",()=>confirmSheet("Clear saved drafts?","Unfinished Document Scanner and Photo to PDF drafts kept on this device will be deleted. Pages currently open in a tool are not affected.","Clear drafts",async()=>{const info=await draftInfoAll();await draftDeleteAll();renderSettings();dataReport(info.count?("Cleared: "+info.count+" saved draft page"+(info.count===1?"":"s")+" (about "+fmtBytes(info.bytes)+") deleted."):"No saved drafts were stored, so nothing was cleared.")}));
 const _dob=$("#clearOfflineResBtn");if(_dob)_dob.addEventListener("click",()=>confirmSheet("Clear offline resources?","The saved tool libraries and the QPDF engine will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline resources",async()=>{await clearOfflinePack();dataReport("Offline resources cleared — the saved tool libraries and QPDF engine were removed. Download the offline pack again before using tools offline.")}));
 const _rpb=$("#resetPrefsBtn");if(_rpb)_rpb.addEventListener("click",()=>confirmSheet("Reset preferences?","Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and saved drafts are kept.","Reset preferences",()=>{resetPreferences();renderSettings();dataReport("Preferences reset to defaults. Favourites, recent tools, saved profiles and drafts were kept.")}));
@@ -1337,7 +1339,7 @@ initServiceWorker();
    byte-identical duplicate of assets/qpdf.js (same SHA-256),
    so it is gone: qpdf.js is listed once, in OFFLINE_FILES. */
 const OFFLINE_LIBS=["assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js"];
-const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/cloud-api.js","assets/tool-passport.js","assets/tool-spreadsheet.js","assets/tool-pdf-tools.js","assets/tool-scanner.js","assets/tool-image-tools.js"];
+const OFFLINE_TOOLS=["assets/tool-resume.js","assets/tool-background-remover.js","assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/cloud-api.js","assets/tool-passport.js","assets/tool-spreadsheet.js","assets/tool-pdf-tools.js","assets/tool-scanner.js","assets/tool-image-tools.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/app.css","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
 const STAGING_CACHE_NAME=APP_CACHE_NAME+"-staging";
@@ -1354,6 +1356,8 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js","assets/li
    and compared BEFORE anything is stored, and a mismatch fails that
    file. Hashes below were computed from the bundled v1.2.6 files. */
 const OFFLINE_HASHES={
+  "assets/tool-resume.js":"792c684d0f42873f48fe21357de6db8364f107efd3b3c0110f25569896beba82",
+  "assets/tool-background-remover.js":"9cc4db7ca320fa015b69fb7c8825836b71714f42f4343f37e4f5ef2a7dd7f8c2",
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
@@ -1517,7 +1521,7 @@ async function refreshOfflineStatus(){
     let sizeNote="";
     if(cur>0){const b=await offlinePackBytes();if(b>0)sizeNote=" Pack size on this device: "+fmtBytes(b)+"."}
     if(cur>=total&&controlling&&!stagingLeft){
-      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved in the current cache and the service worker is controlling this page. Every tool works offline."+sizeNote;
+      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved in the current cache and the service worker is controlling this page. all local features work offline (AI background removal requires internet)."+sizeNote;
     }else if(cur>=total&&!stagingLeft){
       line.textContent="All "+total+" files for version "+APP_VERSION+" saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline."+sizeNote;
     }else if(cur>=total){
@@ -1662,7 +1666,7 @@ async function downloadOfflinePack(){
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     setOfflineMsg(controlling
       ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+", and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
-      :"All "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
+      :"All "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then all local features will work without internet; AI background removal requires a connection.","ok");
   }else if(promoteFailed){
     setOfflineMsg("All "+total+" files downloaded and verified, but they couldn't be moved into the offline pack on this device — nothing was changed and any pack already saved is unchanged. Free some space if the device is nearly full, then tap Download again.","err");
   }else{
@@ -1711,7 +1715,7 @@ function suggestFor(file){
   let ids=[];
   if(ext==="pdf")ids=["merge","split","compress","pdf-images","unlock","pagenumbers","protect","watermark","pdf-sign","pdf-organizer","pdf-nup"];
   else if(["xlsx","xls","csv","tsv"].includes(ext))ids=["excel-pdf","analyzer","duplicates","missing","compare","tagbag","charts","graph-plotter"];
-  else if(["jpg","jpeg","png","webp","gif","bmp"].includes(ext))ids=["photo-pdf","img-tools","redact","metadata","scanner"];
+  else if(["jpg","jpeg","png","webp","gif","bmp"].includes(ext))ids=["background-remover","photo-pdf","img-tools","redact","metadata","scanner"];
   else if(["txt","text"].includes(ext))ids=["compare"];
   return ids;
 }
@@ -1784,11 +1788,11 @@ function takeHandoff(id){const f=handoff[id];delete handoff[id];return f||null}
    step) and register themselves on the shared RENDER table. Every other
    tool also renders only on open, and each heavy library loads only
    inside the tool/action that needs it. */
-const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js","passport-photo":"assets/tool-passport.js","analyzer":"assets/tool-spreadsheet.js","duplicates":"assets/tool-spreadsheet.js","missing":"assets/tool-spreadsheet.js","compare":"assets/tool-spreadsheet.js","excel-pdf":"assets/tool-spreadsheet.js","tagbag":"assets/tool-spreadsheet.js","merge":"assets/tool-pdf-tools.js","split":"assets/tool-pdf-tools.js","compress":"assets/tool-pdf-tools.js","pdf-images":"assets/tool-pdf-tools.js","pagenumbers":"assets/tool-pdf-tools.js","protect":"assets/tool-pdf-tools.js","unlock":"assets/tool-pdf-tools.js","scanner":"assets/tool-scanner.js","photo-pdf":"assets/tool-scanner.js","img-tools":"assets/tool-image-tools.js","redact":"assets/tool-image-tools.js","metadata":"assets/tool-image-tools.js","charts":"assets/tool-image-tools.js"};
+const TOOL_MODULES={"resume":"assets/tool-resume.js","background-remover":"assets/tool-background-remover.js","scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js","passport-photo":"assets/tool-passport.js","analyzer":"assets/tool-spreadsheet.js","duplicates":"assets/tool-spreadsheet.js","missing":"assets/tool-spreadsheet.js","compare":"assets/tool-spreadsheet.js","excel-pdf":"assets/tool-spreadsheet.js","tagbag":"assets/tool-spreadsheet.js","merge":"assets/tool-pdf-tools.js","split":"assets/tool-pdf-tools.js","compress":"assets/tool-pdf-tools.js","pdf-images":"assets/tool-pdf-tools.js","pagenumbers":"assets/tool-pdf-tools.js","protect":"assets/tool-pdf-tools.js","unlock":"assets/tool-pdf-tools.js","scanner":"assets/tool-scanner.js","photo-pdf":"assets/tool-scanner.js","img-tools":"assets/tool-image-tools.js","redact":"assets/tool-image-tools.js","metadata":"assets/tool-image-tools.js","charts":"assets/tool-image-tools.js"};
 /* Shared modules a tool needs loaded BEFORE its own module (v1.2.6):
    Passport Photo Studio uses the shared cloud module for its one
    cloud step; every other tool is self-contained. */
-const TOOL_DEPS={"passport-photo":["assets/cloud-api.js"]};
+const TOOL_DEPS={"background-remover":["assets/cloud-api.js"],"passport-photo":["assets/cloud-api.js"]};
 const RENDER={};
 
 /* ============ shared spreadsheet loading ============ */
