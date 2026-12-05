@@ -42,9 +42,22 @@ RENDER["pdf-nup"]=function(root){
     else{for(let r=0;r<gr.rows;r++)for(let c=0;c<gr.cols;c++)cells.push([c,r])}
     return cells;
   }
+  /* AUD-010: margins and gaps were never validated — large values made
+     the cell width/height zero or NEGATIVE, and the build then drew
+     pages at negative sizes (broken output or a pdf-lib throw with no
+     useful message). One validator, used by both the preview and the
+     build, rejects any layout whose cells would be unusably small. */
+  function layoutError(sh,gr,margin,hg,vg){
+    if(!(margin>=0)||!(hg>=0)||!(vg>=0))return "Margin and spacing must be 0 or more.";
+    const cw=(sh.w-margin*2-hg*(gr.cols-1))/gr.cols, ch=(sh.h-margin*2-vg*(gr.rows-1))/gr.rows;
+    if(!(cw>=40)||!(ch>=40))return "Margin and spacing are too large for this paper and layout — each page cell would be only "+Math.max(0,Math.round(cw))+" × "+Math.max(0,Math.round(ch))+" pt. Reduce the margin or spacing, or use a bigger paper.";
+    return null;
+  }
   function drawPreview(){
     const cv=g("preview");if(!cv)return;const ctx=cv.getContext("2d");
     const sh=sheetSize(),gr=grid();const margin=Number(g("margin").value)||0,hg=Number(g("hgap").value)||0,vg=Number(g("vgap").value)||0;
+    const lerr=layoutError(sh,gr,margin,hg,vg);
+    if(lerr){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);g("pvlabel").textContent="Layout preview — "+lerr;return}
     const scale=Math.min(520/sh.w,360/sh.h);cv.width=Math.max(60,Math.round(sh.w*scale));cv.height=Math.max(60,Math.round(sh.h*scale));
     ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
     const cw=(sh.w-margin*2-hg*(gr.cols-1))/gr.cols,ch=(sh.h-margin*2-vg*(gr.rows-1))/gr.rows;
@@ -69,6 +82,8 @@ RENDER["pdf-nup"]=function(root){
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const hv=beginHeavy("pdf-nup");if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const gr=grid(),sh=sheetSize(),margin=Number(g("margin").value)||0,hg=Number(g("hgap").value)||0,vg=Number(g("vgap").value)||0;
+    const lerr=layoutError(sh,gr,margin,hg,vg);
+    if(lerr){statusBox(s,"err",lerr);return}
     const sheets=Math.ceil(total/gr.n);
     prog.start({total:sheets,unit:"sheets",stage:"Building N-up sheets…",cancellable:true});
     try{

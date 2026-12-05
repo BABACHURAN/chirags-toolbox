@@ -89,9 +89,31 @@ RENDER["pdf-organizer"]=function(root){
     for(let i=0;i<count;i++)pages.push({src:srcIdx,idx:i,rot:0,blank:false,uid:++uidSeq});
     return count;
   }
-  const setF=async f=>{try{sources=[];pages=[];selected.clear();hist=[];histPos=-1;pdocs={};const n=await addSource(f,true);g("opts").classList.remove("hidden");snapshot();render();statusBox(s,"ok","Loaded "+esc(f.name)+" — "+n+" pages.")}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
+  /* AUD-001: loadGen guards against stale async loads — if the user
+     picks a different PDF while an earlier pick is still being read,
+     the earlier load must not reset or overwrite the newer state when
+     it eventually finishes. */
+  let loadGen=0;
+  const setF=async f=>{
+    const myGen=++loadGen;
+    try{
+      const buf=await readBuf(f);await libPdfLib();
+      const count=await pdfPageCount(buf);
+      if(myGen!==loadGen)return; /* a newer pick superseded this load */
+      sources=[];pages=[];selected.clear();hist=[];histPos=-1;
+      Object.keys(pdocs).forEach(k=>{try{pdocs[k].destroy()}catch(e){}});pdocs={};
+      const srcIdx=sources.length;sources.push({name:f.name,buf:buf,count:count});
+      for(let i=0;i<count;i++)pages.push({src:srcIdx,idx:i,rot:0,blank:false,uid:++uidSeq});
+      g("opts").classList.remove("hidden");snapshot();render();statusBox(s,"ok","Loaded "+esc(f.name)+" — "+count+" pages.");
+    }catch(e){if(myGen!==loadGen)return;statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}
+  };
   wirePick(root,setF);
-  g("insert").addEventListener("change",async()=>{const f=g("insert").files[0];g("insert").value="";if(!f)return;try{const n=await addSource(f,false);lastBytes=null;snapshot();render();statusBox(s,"ok","Inserted "+n+" page(s) from "+esc(f.name)+" at the end — drag them where you want them.")}catch(e){statusBox(s,"err","Could not read that PDF.")}});
+  /* AUD-001: the insert input used to be reset (value="") BEFORE the
+     file was read — on Android that can revoke access to the picked
+     file mid-read (NotReadableError). Read first, reset only after the
+     read settles; resetting afterwards still allows re-picking the
+     same file. */
+  g("insert").addEventListener("change",async()=>{const f=g("insert").files[0];if(!f){g("insert").value="";return}const myGen=++loadGen;try{const n=await addSource(f,false);if(myGen!==loadGen)return;lastBytes=null;snapshot();render();statusBox(s,"ok","Inserted "+n+" page(s) from "+esc(f.name)+" at the end — drag them where you want them.")}catch(e){if(myGen===loadGen)statusBox(s,"err","Could not read that PDF.")}finally{g("insert").value=""}});
   async function buildPdf(prog){
     const out=await PDFDocument.create();const loaded={};
     let done=0;

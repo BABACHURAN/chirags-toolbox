@@ -132,6 +132,73 @@ async function ppEncodeToTarget(encode,targetBytes){
   }
   return smallest;
 }
+/* 300 DPI metadata (AUD-008). Canvas encoders write JFIF/PNG files with
+   no density information, so the exports only had 300 DPI-equivalent
+   PIXEL dimensions — viewers and printers assumed 72/96 DPI. These
+   helpers stamp the real density: JFIF APP0 units+density for JPEG,
+   a pHYs chunk (11811 px/m) for PNG. Both return a NEW Uint8Array, or
+   null when the bytes are not that format. The stamp is tiny (JPEG:
+   0–20 bytes; PNG: 21 bytes) and callers apply it BEFORE any
+   target-KB size check, so a size limit is never silently broken by
+   metadata added afterwards. */
+function ppJpegDpi300(b){
+  if(!b||b.length<4||b[0]!==0xFF||b[1]!==0xD8)return null;
+  const D=300;
+  if(b[2]===0xFF&&b[3]===0xE0){
+    const len=(b[4]<<8)|b[5];
+    /* Existing JFIF APP0: patch units + densities in a copy. */
+    if(len>=16&&b[6]===0x4A&&b[7]===0x46&&b[8]===0x49&&b[9]===0x46&&b[10]===0){
+      const out=new Uint8Array(b);
+      out[13]=1;out[14]=(D>>8)&255;out[15]=D&255;out[16]=(D>>8)&255;out[17]=D&255;
+      return out;
+    }
+  }
+  /* No JFIF header: insert a standard APP0 right after the SOI marker. */
+  const app0=[0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0x01,0x01,(D>>8)&255,D&255,(D>>8)&255,D&255,0x00,0x00];
+  const out=new Uint8Array(b.length+app0.length);
+  out.set(b.subarray(0,2),0);out.set(app0,2);out.set(b.subarray(2),2+app0.length);
+  return out;
+}
+function ppCrc32(bytes){
+  let table=ppCrc32._t;
+  if(!table){table=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table.push(c)}ppCrc32._t=table}
+  let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++)c=table[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function ppPngDpi300(b){
+  if(!b||b.length<8||ppSniffImage(b)!=="png")return null;
+  const ppm=Math.round(300/0.0254); /* 11811 pixels per metre */
+  let off=8, ihdrEnd=-1, physAt=-1;
+  while(off+12<=b.length){
+    const len=((b[off]<<24)|(b[off+1]<<16)|(b[off+2]<<8)|b[off+3])>>>0;
+    const type=String.fromCharCode(b[off+4],b[off+5],b[off+6],b[off+7]);
+    if(type==="IHDR")ihdrEnd=off+8+len+4;
+    else if(type==="pHYs"){physAt=off;break}
+    else if(type==="IDAT"||type==="IEND")break;
+    off+=8+len+4;
+  }
+  const data=[(ppm>>>24)&255,(ppm>>>16)&255,(ppm>>>8)&255,ppm&255,(ppm>>>24)&255,(ppm>>>16)&255,(ppm>>>8)&255,ppm&255,1];
+  if(physAt>=0){
+    const len=((b[physAt]<<24)|(b[physAt+1]<<16)|(b[physAt+2]<<8)|b[physAt+3])>>>0;
+    if(len!==9)return null;
+    const out=new Uint8Array(b);
+    for(let i=0;i<9;i++)out[physAt+8+i]=data[i];
+    const crc=ppCrc32(out.subarray(physAt+4,physAt+8+9));
+    out[physAt+17]=(crc>>>24)&255;out[physAt+18]=(crc>>>16)&255;out[physAt+19]=(crc>>>8)&255;out[physAt+20]=crc&255;
+    return out;
+  }
+  if(ihdrEnd<0)return null;
+  const chunk=new Uint8Array(21);
+  chunk[3]=9;
+  chunk.set([0x70,0x48,0x59,0x73],4); /* "pHYs" */
+  chunk.set(data,8);
+  const crc=ppCrc32(chunk.subarray(4,17));
+  chunk[17]=(crc>>>24)&255;chunk[18]=(crc>>>16)&255;chunk[19]=(crc>>>8)&255;chunk[20]=crc&255;
+  const out=new Uint8Array(b.length+chunk.length);
+  out.set(b.subarray(0,ihdrEnd),0);out.set(chunk,ihdrEnd);out.set(b.subarray(ihdrEnd),ihdrEnd+chunk.length);
+  return out;
+}
 /*PASSPORT-CORE-END*/
 
 RENDER["passport-photo"]=function(root){
@@ -146,7 +213,14 @@ RENDER["passport-photo"]=function(root){
     bright:0, contrast:0,
     bg:"white", bgCustom:"#87b5e5",
     photoW:35, photoH:45,
-    busy:false, aborter:null, cancelFlag:false, timeoutFlag:false
+    busy:false, aborter:null, cancelFlag:false, timeoutFlag:false,
+    /* AUD-003 generation counters: photoGen increments every time a new
+       photo is selected (and when the tool is left); reqGen increments
+       every time a background-removal request starts, is cancelled or
+       is superseded. An async step that wakes up with a stale counter
+       knows its result belongs to a photo/request that no longer exists
+       and must dispose of it WITHOUT touching current state. */
+    photoGen:0, reqGen:0, a3Warned:false
   };
   const BG_COLORS={white:"#ffffff",blue:"#0066cc",red:"#d92323"};
   root.innerHTML=
@@ -211,7 +285,7 @@ RENDER["passport-photo"]=function(root){
   +'<div data-sheetwrap style="text-align:center;margin-top:8px"><canvas data-sheet width="560" height="792" aria-label="Print sheet preview" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff"></canvas></div>'
   +'<p class="kbd-note" data-sheetinfo></p>'
   +'<label class="f">Target size for JPG downloads (optional)</label>'
-  +'<div class="row"><input type="number" data-targetkb min="5" max="5120" step="1" placeholder="e.g. 200"><span style="flex:0 0 auto;align-self:center;color:var(--ink2)">KB — the JPG is compressed to at or under this size</span></div>'
+  +'<div class="row"><input type="number" data-targetkb min="5" max="5120" step="1" placeholder="e.g. 200" aria-label="Target size in kilobytes"><span style="flex:1 1 150px;min-width:0;align-self:center;color:var(--ink2)">KB — JPGs are compressed to at or under this size</span></div>'
   +'<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">'
   +'<button type="button" class="btn primary" data-dl-pdf>Download print-ready PDF</button>'
   +'<button type="button" class="btn" data-dl-sheetjpg>Sheet JPG</button>'
@@ -219,6 +293,7 @@ RENDER["passport-photo"]=function(root){
   +'<button type="button" class="btn" data-dl-photojpg>Photo JPG</button>'
   +'<button type="button" class="btn" data-dl-photopng>Photo PNG</button>'
   +'<button type="button" class="btn" data-share-photo>Share photo</button></div>'
+  +'<p class="kbd-note" style="margin-top:10px">Please note: a photo with a digitally removed or replaced background may not meet official passport, visa or ID requirements — check the rules for your document before using an edited photo.</p>'
   +'<div class="status" data-status4></div></div>';
 
   const q=a=>root.querySelector("[data-"+a+"]");
@@ -359,19 +434,35 @@ RENDER["passport-photo"]=function(root){
      undecodable image leaves the previous photo (if any) untouched. */
   async function setFile(f){
     if(!f)return;
+    /* AUD-003: a new photo supersedes everything in flight. Bump the
+       photo generation, invalidate any running background-removal
+       request and abort its fetch — its late response must never land
+       on this new photo. This selection's own async steps re-check the
+       generation after every await, so a photo picked a moment later
+       wins and this one quietly steps aside. */
+    const myGen=++S.photoGen;
+    S.reqGen++;
+    if(S.aborter){try{S.aborter.abort()}catch(e){}S.aborter=null}
+    S.busy=false;S.cancelFlag=false;S.timeoutFlag=false;
+    q("cancel-bg").classList.add("hidden");
+    q("remove-bg").disabled=true; /* until the new photo has loaded — a tap mid-load would upload the previous photo */
     let snap;
     try{
       snap=await ppSnapshotFile(f);
     }catch(e){
+      if(myGen!==S.photoGen)return;
+      q("remove-bg").disabled=!S.snap; /* the previous photo (if any) is untouched and still removable */
       if(e&&e.name==="NotReadableError")statusBox(s1,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked gallery or camera file. Nothing was changed. Please pick the photo again; if it keeps happening, choose it through the Files app instead of the gallery.");
-      else statusBox(s1,"err","Could not open that photo. "+((e&&e.message)||e));
+      else statusBox(s1,"err","Could not open that photo. "+esc((e&&e.message)||e));
       return;
     }
-    if(snap.blocked){statusBox(s1,"err","Could not open that photo. That file is not a photo.");return}
+    if(myGen!==S.photoGen)return;
+    if(snap.blocked){q("remove-bg").disabled=!S.snap;statusBox(s1,"err","Could not open that photo. That file is not a photo.");return}
     let im;
     try{
       im=await decodeBlob(snap.blob);
-    }catch(e){statusBox(s1,"err","Could not open that photo. "+((e&&e.message)||e));return}
+    }catch(e){if(myGen!==S.photoGen)return;q("remove-bg").disabled=!S.snap;statusBox(s1,"err","Could not open that photo. "+esc((e&&e.message)||e));return}
+    if(myGen!==S.photoGen){if(im&&im.close)try{im.close()}catch(e){}return}
     if(S.origImg&&S.origImg.close)S.origImg.close();
     if(S.cutImg&&S.cutImg.close)S.cutImg.close();
     if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
@@ -426,11 +517,20 @@ RENDER["passport-photo"]=function(root){
   }
   q("remove-bg").addEventListener("click",async()=>{
     if(!S.snap||S.busy)return;
+    /* AUD-003: this request owns (reqGen, photoGen). The generation is
+       re-checked after EVERY await — upload preparation, the fetch,
+       reading the response body and decoding it — so a response that
+       arrives after the user picked another photo, cancelled, or left
+       and came back can never overwrite the current photo, and this
+       request's cleanup can never reset a newer request's state. */
+    const reqGen=++S.reqGen, photoGen=S.photoGen;
+    const stale=()=>reqGen!==S.reqGen||photoGen!==S.photoGen;
     S.busy=true;S.cancelFlag=false;S.timeoutFlag=false;
     q("remove-bg").disabled=true;q("cancel-bg").classList.remove("hidden");
     statusBox(s1,"info","Preparing your photo…");
     try{
       const prep=await prepareUpload();
+      if(stale())return;
       if(prep.note)statusBox(s1,"info",esc(prep.note)+" Removing background — this can take up to a minute…");
       else statusBox(s1,"info","Removing background — this can take up to a minute…");
       const ctrl=new AbortController();S.aborter=ctrl;
@@ -439,14 +539,21 @@ RENDER["passport-photo"]=function(root){
       try{
         res=await fetch(PP_API,{method:"POST",headers:{"Content-Type":prep.type},body:prep.blob,signal:ctrl.signal});
       }finally{clearTimeout(timer)}
+      if(stale())return;
       if(!res.ok)throw new Error("The background service replied with an error (HTTP "+res.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
       const outBuf=new Uint8Array(await res.arrayBuffer());
+      if(stale())return;
       if(ppSniffImage(outBuf)!=="png")throw new Error("The background service did not return a PNG image. Your original photo is unchanged.");
       const blob=new Blob([outBuf],{type:"image/png"});
+      const newCut=await decodeBlob(blob);
+      if(stale()){ /* decoded for a photo that is no longer current: dispose, never display */
+        if(newCut&&newCut.close)try{newCut.close()}catch(e){}
+        return;
+      }
       if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
       if(S.cutImg&&S.cutImg.close)S.cutImg.close();
       S.cutUrl=URL.createObjectURL(blob);
-      S.cutImg=await decodeBlob(blob);
+      S.cutImg=newCut;
       S.useCut=true;
       q("cutseg").classList.remove("hidden");
       root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","false");
@@ -454,16 +561,31 @@ RENDER["passport-photo"]=function(root){
       rebuildWork();refresh();
       statusBox(s1,"ok","Background removed. The cutout is being used — switch back to the Original any time with the toggle above. Pick a background colour next.");
     }catch(e){
+      if(stale())return; /* a newer photo/request owns the UI now — stay silent */
       if(S.cancelFlag)statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
       else if(S.timeoutFlag)statusBox(s1,"err","Background removal timed out after 60 seconds. Check your connection and try again — your original photo is unchanged.");
       else if(e&&e.name==="AbortError")statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
-      else statusBox(s1,"err",(e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection.");
+      else statusBox(s1,"err",esc((e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection."));
     }finally{
-      S.busy=false;S.aborter=null;
-      q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
+      /* Only the CURRENT request may reset the busy/button state — a
+         stale request finishing late must not re-enable buttons or
+         hide the Cancel button of the request that replaced it. */
+      if(!stale()){
+        S.busy=false;S.aborter=null;
+        q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
+      }
     }
   });
-  q("cancel-bg").addEventListener("click",()=>{S.cancelFlag=true;if(S.aborter)S.aborter.abort()});
+  q("cancel-bg").addEventListener("click",()=>{
+    /* Invalidate the request generation so its late response is dropped
+       as stale, abort the fetch, and reset the UI here — the stale
+       request's own finally-block deliberately does not touch it. */
+    S.cancelFlag=true;S.reqGen++;
+    if(S.aborter){try{S.aborter.abort()}catch(e){}S.aborter=null}
+    S.busy=false;
+    q("remove-bg").disabled=!S.snap;q("cancel-bg").classList.add("hidden");
+    statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
+  });
   root.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{
     S.useCut=b.dataset.src==="cut";
     root.querySelectorAll("[data-src]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
@@ -562,15 +684,34 @@ RENDER["passport-photo"]=function(root){
     const v=parseFloat(q("targetkb").value);
     return isFinite(v)&&v>0?Math.round(v*1024):null;
   }
+  /* AUD-008: stamp the 300 DPI density metadata onto an encoded blob.
+     Applied to every candidate INSIDE the target-KB search below, so
+     the size a candidate is judged by already includes the metadata —
+     the stamp can never push a "fits" file over its target afterwards. */
+  async function blobWithDpi(blob,type){
+    if(!blob)return blob;
+    try{
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      const out=type==="image/png"?ppPngDpi300(bytes):ppJpegDpi300(bytes);
+      if(out)return new Blob([out],{type:type});
+    }catch(e){}
+    return blob;
+  }
   async function encodePhotoJpg(photoCv,target){
-    if(!target)return {blob:await canvasBlob(photoCv,"image/jpeg",0.92),over:false,scale:1};
-    const r=await ppEncodeToTarget((scale,q)=>{
-      if(scale===1)return canvasBlob(photoCv,"image/jpeg",q);
-      const cv=document.createElement("canvas");
-      cv.width=Math.max(1,Math.round(photoCv.width*scale));cv.height=Math.max(1,Math.round(photoCv.height*scale));
-      cv.getContext("2d").drawImage(photoCv,0,0,cv.width,cv.height);
-      return canvasBlob(cv,"image/jpeg",q).then(b=>{releaseCanvas(cv);return b});
+    if(!target){const b=await canvasBlob(photoCv,"image/jpeg",0.92);return {blob:b?await blobWithDpi(b,"image/jpeg"):b,over:false,scale:1}}
+    const r=await ppEncodeToTarget(async(scale,q)=>{
+      let b;
+      if(scale===1)b=await canvasBlob(photoCv,"image/jpeg",q);
+      else{
+        const cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(photoCv.width*scale));cv.height=Math.max(1,Math.round(photoCv.height*scale));
+        cv.getContext("2d").drawImage(photoCv,0,0,cv.width,cv.height);
+        b=await canvasBlob(cv,"image/jpeg",q);releaseCanvas(cv);
+      }
+      if(!b)return {size:Infinity}; /* encoder failed at this setting: counts as "too big" so the search steps down instead of crashing */
+      return await blobWithDpi(b,"image/jpeg");
     },target);
+    if(r.blob&&typeof r.blob.arrayBuffer!=="function")r.blob=null; /* every encode failed: report failure, never hand callers a placeholder */
     return r;
   }
   function kbNote(r,target){
@@ -585,24 +726,29 @@ RENDER["passport-photo"]=function(root){
     const cv=renderPhoto300(true);
     try{
       const r=await encodePhotoJpg(cv,target);
+      if(!r.blob){statusBox(s4,"err","The photo could not be encoded as a JPG on this device — try again, or use the PNG download.");return}
       download(r.blob,smartName("Passport_Photo","jpg"));
-      statusBox(s4,"ok","Photo JPG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)."+kbNote(r,target));
+      statusBox(s4,"ok","Photo JPG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px, 300 DPI marked in the file)."+kbNote(r,target));
     }finally{releaseCanvas(cv)}
   });
   q("dl-photopng").addEventListener("click",async()=>{
     if(!needPhoto())return;
     const cv=renderPhoto300(false);
     try{
-      const b=await canvasBlob(cv,"image/png");
+      const raw=await canvasBlob(cv,"image/png");
+      if(!raw){statusBox(s4,"err","The photo could not be encoded as a PNG on this device — try again, or use the JPG download.");return}
+      const b=await blobWithDpi(raw,"image/png");
       download(b,smartName("Passport_Photo","png"));
-      statusBox(s4,"ok","Photo PNG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)"+(S.bg==="transparent"?", transparency kept":"")+".");
+      statusBox(s4,"ok","Photo PNG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px, 300 DPI marked in the file)"+(S.bg==="transparent"?", transparency kept":"")+".");
     }finally{releaseCanvas(cv)}
   });
   q("share-photo").addEventListener("click",async()=>{
     if(!needPhoto())return;
     const cv=renderPhoto300(S.bg!=="transparent");
     try{
-      const b=S.bg==="transparent"?await canvasBlob(cv,"image/png"):await canvasBlob(cv,"image/jpeg",0.92);
+      const raw=S.bg==="transparent"?await canvasBlob(cv,"image/png"):await canvasBlob(cv,"image/jpeg",0.92);
+      if(!raw){statusBox(s4,"err","The photo could not be prepared for sharing on this device.");return}
+      const b=await blobWithDpi(raw,S.bg==="transparent"?"image/png":"image/jpeg");
       await shareOrDownload(b,smartName("Passport_Photo",S.bg==="transparent"?"png":"jpg"));
     }finally{releaseCanvas(cv)}
   });
@@ -625,9 +771,21 @@ RENDER["passport-photo"]=function(root){
     if(!needPhoto())return;
     const P=sheetParams();
     if(!P.layout.fits){statusBox(s4,"err","This photo size does not fit on the chosen paper with these margins — reduce the margin or pick a bigger paper.");return}
+    /* AUD-008: an A3 sheet at 300 DPI is a 3508 × 4961 px canvas
+       (~17 MP, ~70 MB in memory) — on a low-memory phone that can fail
+       or crash the tab. Warn ONCE per session and point at the PDF,
+       which carries the same exact physical sizes in a far smaller
+       file; tapping the same button again continues with the raster. */
+    const isA3=Math.min(P.pw,P.ph)>=297&&Math.max(P.pw,P.ph)>=420;
+    if(isA3&&!S.a3Warned){
+      S.a3Warned=true;
+      statusBox(s4,"info","Heads-up: an A3 sheet at 300 DPI is a very large image ("+ppMmToPx300(P.pw)+" × "+ppMmToPx300(P.ph)+" px) and may run a low-memory phone out of memory. The print-ready PDF gives the same exact photo sizes in a much smaller file. Tap the same button again to continue with the "+kind.toUpperCase()+" anyway.");
+      return;
+    }
     const target=kind==="jpg"?targetKB():null;
-    const photoCv=renderPhoto300(kind==="jpg"?true:false);
+    let photoCv=null;
     try{
+      photoCv=renderPhoto300(kind==="jpg"?true:false);
       for(let pg=0;pg<P.layout.pages;pg++){
         const pageCv=await renderSheetPage(P,pg,photoCv);
         try{
@@ -636,15 +794,22 @@ RENDER["passport-photo"]=function(root){
             const r=await encodePhotoJpg(pageCv,target);
             blob=r.blob;note=kbNote(r,target);
           }else{
-            blob=await canvasBlob(pageCv,"image/png");
+            const raw=await canvasBlob(pageCv,"image/png");
+            blob=raw?await blobWithDpi(raw,"image/png"):null;
           }
+          if(!blob)throw new Error("encode-failed");
           const suffix=P.layout.pages>1?"_page"+(pg+1):"";
           download(blob,"Passport_Sheet_"+dateStamp()+suffix+"."+kind);
           statusBox(s4,"ok","Sheet "+kind.toUpperCase()+" downloaded — page "+(pg+1)+" of "+P.layout.pages+", "+P.copies+" copies total, each photo exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI."+note);
           if(P.layout.pages>1)await new Promise(r=>setTimeout(r,350));
         }finally{releaseCanvas(pageCv)}
       }
-    }finally{releaseCanvas(photoCv)}
+    }catch(e){
+      /* Canvas allocation / encoding can fail on big sheets (notably
+         A3) when the device is out of memory — report it usefully
+         instead of failing silently, and point at the PDF path. */
+      statusBox(s4,"err","The sheet image could not be created on this device — the sheet may be too large for its memory. Try the print-ready PDF instead (same exact sizes, much lighter), or a smaller paper size.");
+    }finally{if(photoCv)releaseCanvas(photoCv)}
   }
   q("dl-sheetjpg").addEventListener("click",()=>downloadSheet("jpg"));
   q("dl-sheetpng").addEventListener("click",()=>downloadSheet("png"));
@@ -677,11 +842,15 @@ RENDER["passport-photo"]=function(root){
       const out=await doc.save();
       download(new Blob([out],{type:"application/pdf"}),smartName("Passport_Sheet","pdf"));
       statusBox(s4,"ok","Print-ready PDF downloaded — "+P.layout.pages+" page"+(P.layout.pages===1?"":"s")+", "+P.copies+" copies, each photo exactly "+S.photoW+" × "+S.photoH+" mm."+(flatten?" Transparent background was flattened to white, as PDF print requires.":""));
-    }catch(e){statusBox(s4,"err","Could not build the PDF. "+(e.message||e))}
+    }catch(e){statusBox(s4,"err","Could not build the PDF. "+esc(e.message||e))}
     finally{releaseCanvas(photoCv)}
   });
 
   onToolCleanup(()=>{
+    /* AUD-003: leaving the tool cancels any pending request — bump both
+       generations so a late response is stale even if this same tool is
+       reopened later, then abort the fetch itself. */
+    S.reqGen++;S.photoGen++;
     if(S.aborter)try{S.aborter.abort()}catch(e){}
     if(S.cutUrl)URL.revokeObjectURL(S.cutUrl);
     if(S.origImg&&S.origImg.close)try{S.origImg.close()}catch(e){}

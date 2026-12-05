@@ -402,7 +402,7 @@ RENDER["graph-plotter"]=function(root){
   }
   function dataUrlBlob(du){const b64=du.split(",")[1];const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/png"})}
   q("svg").addEventListener("click",()=>{download(new Blob([lastSVG],{type:"image/svg+xml"}),smartName("Graph","svg"));statusBox(s2,"ok","SVG downloaded — it stays sharp at any size.")});
-  q("png").addEventListener("click",async()=>{try{const du=await svgPng(3);download(dataUrlBlob(du),smartName("Graph","png"));statusBox(s2,"ok","PNG downloaded at 2760 × 1920 px.")}catch(e){statusBox(s2,"err",e.message)}});
+  q("png").addEventListener("click",async()=>{try{const du=await svgPng(3);download(dataUrlBlob(du),smartName("Graph","png"));statusBox(s2,"ok","PNG downloaded at 2760 × 1920 px.")}catch(e){statusBox(s2,"err",esc(e.message||e))}});
   q("pdf").addEventListener("click",async()=>{
     const hv=beginHeavy("graph-pdf");if(!hv){statusBox(s2,"info","Another heavy task is already running — wait for it to finish first.");return}
     const prog=createProgress(s2);prog.start({total:1,unit:"files",stage:"Building the graph PDF…",cancellable:false});

@@ -76,7 +76,7 @@ RENDER["watermark"]=function(root){
   const setF=async f=>{fileName=f.name;try{buf=await readBuf(f);await libPdfLib();total=await pdfPageCount(buf);g("opts").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" — "+total+" pages. Text and vectors stay untouched; only the watermark is added.");drawPreview()}catch(e){statusBox(s,"err",/doesn't look like a PDF/.test(e.message||"")?esc(e.message):"Could not open this PDF — it may be password-protected. Unlock it first.")}};
   wirePick(root,setF);
   root.querySelectorAll("[data-wtype]").forEach(b=>b.addEventListener("click",()=>{wmType=b.dataset.wtype;root.querySelectorAll("[data-wtype]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));g("textwrap").classList.toggle("hidden",wmType!=="text");g("imgwrap").classList.toggle("hidden",wmType!=="image");schedulePreview()}));
-  g("wimg").addEventListener("change",async()=>{const f=g("wimg").files[0];if(!f)return;try{const b=await readBuf(f);wmImgBytes={bytes:b,type:f.type};const bmp=await decodeFullImage(new Blob([b],{type:f.type}));wmImgWH=[bmp.width,bmp.height];const cv=g("preview");const img=new Image();const u=URL.createObjectURL(new Blob([b],{type:f.type}));img.onload=()=>{cv._wmImg=img;schedulePreview()};img.src=u;onToolCleanup(()=>URL.revokeObjectURL(u));if(bmp.close)bmp.close()}catch(e){statusBox(s,"err","Could not read that image.")}});
+  g("wimg").addEventListener("change",async()=>{const f=g("wimg").files[0];if(!f)return;try{const b=await readBuf(f);wmImgBytes={bytes:b,type:f.type};const bmp=await decodeFullImage(new Blob([b],{type:f.type}));wmImgWH=[bmp.width,bmp.height];const cv=g("preview");const img=new Image();const u=URL.createObjectURL(new Blob([b],{type:f.type}));img.onload=()=>{cv._wmImg=img;schedulePreview()};img.src=u;onToolCleanup(()=>URL.revokeObjectURL(u));if(bmp.close)bmp.close()}catch(e){statusBox(s,"err","Could not read that image.")}finally{g("wimg").value=""}});
   g("wpos").addEventListener("change",()=>{g("customwrap").classList.toggle("hidden",g("wpos").value!=="custom");schedulePreview()});
   g("wpmode").addEventListener("change",()=>{g("rangewrap").classList.toggle("hidden",g("wpmode").value!=="range");schedulePreview()});
   g("wopacity").addEventListener("input",()=>{g("wopval").textContent=g("wopacity").value+"%";schedulePreview()});
@@ -89,6 +89,7 @@ RENDER["watermark"]=function(root){
     const hv=beginHeavy("pdf-watermark");if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     prog.start({total:pages.length,unit:"pages",stage:"Adding watermark…",cancellable:true});
     try{
+      await libPdfLib(); /* AUD-002 pattern: never assume the openTool preload succeeded */
       const doc=await PDFDocument.load(buf,{ignoreEncryption:true});
       const op=(Number(g("wopacity").value)||30)/100,rot=Number(g("wrot").value)||0;
       let font=null,img=null,iwPt=0,ihPt=0;

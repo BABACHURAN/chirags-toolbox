@@ -61,7 +61,7 @@ RENDER["pdf-sign"]=function(root){
   }
   g("usepad").addEventListener("click",()=>setSig(trimCanvas(pad),"Drawn signature ready — tap the page preview to place it."));
   /* ---- upload ---- */
-  g("sigfile").addEventListener("change",async()=>{const f=g("sigfile").files[0];if(!f)return;try{uploadImg=await decodeFullImage(f);statusBox(s,"ok","Image loaded. Tick white-removal if it has a white background, then tap “Use this signature”.")}catch(e){statusBox(s,"err","Could not read that image.")}});
+  g("sigfile").addEventListener("change",async()=>{const f=g("sigfile").files[0];if(!f)return;try{uploadImg=await decodeFullImage(f);statusBox(s,"ok","Image loaded. Tick white-removal if it has a white background, then tap “Use this signature”.")}catch(e){statusBox(s,"err","Could not read that image.")}finally{g("sigfile").value=""}});
   g("useupload").addEventListener("click",()=>{
     if(!uploadImg){statusBox(s,"err","Choose a signature image first.");return}
     const c=document.createElement("canvas");const maxW=900;const sc=Math.min(1,maxW/uploadImg.width);c.width=Math.round(uploadImg.width*sc);c.height=Math.round(uploadImg.height*sc);
@@ -140,6 +140,7 @@ RENDER["pdf-sign"]=function(root){
     const hv=beginHeavy("pdf-sign");if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     prog.start({total:placements.length,unit:"signatures",stage:"Applying signatures…",cancellable:true});
     try{
+      await libPdfLib(); /* AUD-002 pattern: never assume the openTool preload succeeded */
       const doc=await PDFDocument.load(buf,{ignoreEncryption:true});
       const pb=await new Promise(r=>sigCanvas.toBlob(r,"image/png"));const png=await doc.embedPng(await pb.arrayBuffer());
       let done=0;

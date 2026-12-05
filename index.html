@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.2.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -355,6 +355,18 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 @media (max-width:380px){.ckey{min-height:50px;font-size:15.5px}.calc-result{font-size:31px}}
 
 @media (max-width:560px){.panel{padding:14px}.thumbs{grid-template-columns:1fr 1fr}}
+/* AUD-007: segmented controls must wrap cleanly on narrow phones
+   (320–412 px). At these widths a 4–5 button .seg (e.g. Passport
+   Studio's background choices) squeezed every label into ~60 px and
+   overflowed. Buttons now wrap onto a second row with a 1 px gap
+   showing the divider colour — the gap replaces the left borders,
+   which would otherwise strand a divider at a wrapped row's start.
+   Desktop layout is unchanged. */
+@media (max-width:560px){
+  .seg{flex-wrap:wrap;gap:1px;background:var(--line-soft)}
+  .seg button{flex:1 1 30%}
+  .seg button+button{border-left:0}
+}
 
 /* ============ compact list design (Nothing OS / Jellykit reference) ============ */
 .wrap{max-width:560px;padding:0 14px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 20px)}
@@ -377,7 +389,7 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .fav-item{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:64px;border-radius:10px}
 .fav-item:active{background:var(--surface2)}
 .fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
-.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;text-align:center;line-height:1.3;word-break:break-word}
 .cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
 .cat-row,.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:11px 12px;cursor:pointer;font:inherit;color:inherit;min-height:58px}
 .cat-list>.cat-row:last-child,.tool-list>.tool-row:last-child{border-bottom:0}
@@ -502,13 +514,12 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Install</h2>
-      <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app, and every tool runs on this device. If your browser offers an install prompt, this button uses it; otherwise it shows the steps. The fully installable, offline version is the published site from the deployment package.</p></div>
+      <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app. If your browser offers an install prompt, this button uses it; otherwise it shows the steps.</p></div>
       <button class="btn primary" id="installBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Install</button></div>
     </div>
     <div class="panel">
       <h2>Offline</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened — the tool libraries load later, so unopened tools fail without internet. The offline pack fixes that: it saves the app shell and <b>all</b> tool libraries to this device in one go.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">The shortcut and the installed app share the same offline cache. Download the pack once while you&rsquo;re online, then every tool works offline — including ones you haven&rsquo;t opened yet.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened, so unopened tools would fail without internet. The offline pack saves the app shell and <b>all</b> tool libraries to this device in one go — download it once while you&rsquo;re online, then every tool works offline. Packs are per-version: a new app version needs its own pack.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
@@ -530,23 +541,22 @@ footer{font-size:12.5px;margin-top:28px}
     </div>
     <div class="panel">
       <h2>Performance &amp; memory</h2>
-      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>Manual switch for 2 GB RAM phones: smaller previews, images decoded one at a time and stricter large-file warnings. Independent of the automatic low-end detection. Export quality is never lowered — full-resolution output is still produced, decoded one page at a time.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>For 2 GB RAM phones: smaller previews, images decoded one at a time, stricter large-file warnings. Export quality is never lowered. Independent of the automatic low-end detection.</p></div></div>
       <div class="seg" role="group" aria-label="Low Memory Mode">
         <button data-lowmem-set="off" aria-pressed="true">Off</button>
         <button data-lowmem-set="on" aria-pressed="false">On</button>
       </div>
-      <div class="setrow"><div class="grow"><b>Keep screen awake during processing</b><p>While a long job runs — PDF compression, document scanning, batch imports, large exports and the offline pack download — the screen stays on so the job is not interrupted by the display sleeping. The lock is released the moment the job finishes, is cancelled or fails, and when you leave the tool, so it never keeps the screen on at other times. On by default. Browsers without Screen Wake Lock support simply ignore this setting.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Keep screen awake during processing</b><p>While a long job runs (compression, scanning, batch imports, large exports, the offline download), the screen stays on so the job isn&rsquo;t interrupted. The lock is released as soon as the job ends, is cancelled or fails, or you leave the tool. On by default; browsers without Screen Wake Lock support ignore it.</p></div></div>
       <div class="seg" role="group" aria-label="Keep screen awake during processing">
         <button data-wakelock-set="off" aria-pressed="false">Off</button>
         <button data-wakelock-set="on" aria-pressed="true">On</button>
       </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.1</p></div></div>
-      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
       <h2>Privacy &amp; data</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device — with one optional, clearly-marked exception in Passport Photo Studio, described below. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates; the app itself is hosted on GitHub Pages. Offline resources live in the browser cache, and the browser can evict them if the device runs very low on space. Camera access is used only while you scan. What this app saves locally — only on this device — is: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and (only if you turn it on below) scanner drafts. Each kind of data can be cleared separately here; every clear asks for confirmation first. There are no accounts and no mandatory server uploads — GitHub Pages only hosts the app&rsquo;s own files, and the files you process never leave this device to reach it. You can also clear this app&rsquo;s browser storage at any time from your browser settings.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device — with one optional, clearly-marked exception in Passport Photo Studio, described below. Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates (the app&rsquo;s own files are hosted on GitHub Pages; the files you process never go there). Camera access is used only while you scan.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page profiles or signature you chose to save, and — only if you turn it on below — scanner drafts. Offline resources live in the browser cache, which the browser can evict if the device runs very low on space. Each kind of data can be cleared separately below; every clear asks for confirmation first, and you can also clear this app&rsquo;s storage from your browser settings.</p>
       <div class="setrow"><div class="grow"><b>Passport Photo Studio — background removal (optional, online)</b><p>Every other tool is fully on-device, and so is Passport Photo Studio unless you tap its &ldquo;Remove background&rdquo; button. Only then is that one photo uploaded to the toolbox&rsquo;s own Cloudflare Worker for AI background removal; the transparent PNG result comes straight back to this device. The upload never happens automatically, the app never stores the photo (not in localStorage, not in IndexedDB), and keeping the original photo stays fully on-device.</p></div></div>
       <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
       <div class="seg" role="group" aria-label="Scanner draft recovery">
@@ -555,7 +565,7 @@ footer{font-size:12.5px;margin-top:28px}
       </div>
       <div class="setrow"><div class="grow"><b>Saved drafts</b><p id="draftInfoLine">Checking saved drafts&hellip;</p></div><button class="btn danger" id="clearDraftsBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page student profiles and a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
-      <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries) stored in the browser cache.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries and the QPDF engine) stored in the browser cache. The app shell stays cached.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
       <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
       <div class="status" id="dataMsg" role="status" aria-live="polite"></div>
@@ -564,13 +574,14 @@ footer{font-size:12.5px;margin-top:28px}
       <h2>About</h2>
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <p style="margin:6px 0 0;color:var(--ink2);font-size:13.5px">The first screen loads no tool libraries: PDF, Excel and QR engines — and the calculator, QR and receipt tool modules — are fetched only when a tool is opened, and heavy work runs one job at a time.</p>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.2.2</p></div></div>
+      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Offline packs are per-version: after an update, download the new version&rsquo;s pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="panel">
       <h2>Licenses &amp; dependencies</h2>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for v1.1.2 (dependency security update); versions are read from the bundled files themselves.</p>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally — nothing is fetched from a CDN at use time. Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.2; versions are read from the bundled files themselves.</p>
       <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
       <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
@@ -1062,7 +1073,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.2.1";
+const APP_VERSION="1.2.2";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1406,7 +1417,7 @@ async function openTool(id,file){
      Unlock load their engines inside their own actions; SheetJS loads only
      when a spreadsheet is actually opened; split-out tool modules are
      fetched here, only when their tool is opened. */
-  if(["merge","split","pagenumbers","watermark","pdf-sign","pdf-organizer","pdf-nup"].includes(id)){try{await libPdfLib()}catch(e){}}
+  if(["merge","split","compress","pagenumbers","watermark","pdf-sign","pdf-organizer","pdf-nup"].includes(id)){try{await libPdfLib()}catch(e){}}
   if(TOOL_MODULES[id]&&!RENDER[id]){try{await loadScript(TOOL_MODULES[id])}catch(e){}}
   if(currentTool!==id)return;
   if(!RENDER[id]){$("#toolBody").innerHTML='<div class="panel"><p class="empty-note">This tool could not be loaded. Check your connection, then go back and open it again. If it keeps failing, the app files on this device may be a mix of versions — reload the page, or use Check for Updates in Settings and download the offline pack again so every file matches version '+APP_VERSION+'.</p></div>';return}
@@ -1467,7 +1478,7 @@ const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{
     if(!m){st.textContent="Checked — the published copy has no readable version marker, so no update can be confirmed. You have version "+APP_VERSION+".";return}
     const avail=m[1];
     if(avail===APP_VERSION){st.textContent="You're up to date — version "+APP_VERSION+" is the latest published version."}
-    else{st.textContent="Update available: version "+avail+" (you have "+APP_VERSION+"). Reload to switch to it — your current offline pack keeps working until the new pack is downloaded.";const b=$("#updateBanner");if(b){const p=b.querySelector("p");if(p)p.innerHTML="<b>Update available.</b> Version "+esc(avail)+" is published — you have "+esc(APP_VERSION)+".";b.classList.remove("hidden")}}
+    else{st.textContent="Update available: version "+avail+" (you have "+APP_VERSION+"). Reload to switch to it — after reloading, download the new version's offline pack: packs are per-version, so this version's pack can't run the new one.";const b=$("#updateBanner");if(b){const p=b.querySelector("p");if(p)p.innerHTML="<b>Update available.</b> Version "+esc(avail)+" is published — you have "+esc(APP_VERSION)+".";b.classList.remove("hidden")}}
   }catch(e){st.textContent="Could not check for updates — check your connection and try again. You have version "+APP_VERSION+"."}
 });
 const _urb=$("#updateReloadBtn");if(_urb)_urb.addEventListener("click",()=>location.reload());
@@ -1582,7 +1593,7 @@ function resetPreferences(){
 }
 const _dpb=$("#clearProfilesBtn");if(_dpb)_dpb.addEventListener("click",()=>confirmSheet("Clear saved profiles?","Front-page student profiles and your saved signature will be deleted from this device. Tools and other data are not affected.","Clear profiles",()=>{const had=clearSavedProfiles();renderSettings();dataReport(had?"Cleared: saved profiles and saved signature were deleted from this device.":"No saved profiles or signature were stored, so nothing was cleared.")}));
 const _ddb=$("#clearDraftsBtn");if(_ddb)_ddb.addEventListener("click",()=>confirmSheet("Clear saved drafts?","Unfinished Document Scanner and Photo to PDF drafts kept on this device will be deleted. Pages currently open in a tool are not affected.","Clear drafts",async()=>{const info=await draftInfoAll();await draftDeleteAll();renderSettings();dataReport(info.count?("Cleared: "+info.count+" saved draft page"+(info.count===1?"":"s")+" (about "+fmtBytes(info.bytes)+") deleted."):"No saved drafts were stored, so nothing was cleared.")}));
-const _dob=$("#clearOfflineResBtn");if(_dob)_dob.addEventListener("click",()=>confirmSheet("Clear offline resources?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline resources",async()=>{await clearOfflinePack();dataReport("Offline resources cleared — the saved tool libraries were removed. Download the offline pack again before using tools offline.")}));
+const _dob=$("#clearOfflineResBtn");if(_dob)_dob.addEventListener("click",()=>confirmSheet("Clear offline resources?","The saved tool libraries and the QPDF engine will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline resources",async()=>{await clearOfflinePack();dataReport("Offline resources cleared — the saved tool libraries and QPDF engine were removed. Download the offline pack again before using tools offline.")}));
 const _rpb=$("#resetPrefsBtn");if(_rpb)_rpb.addEventListener("click",()=>confirmSheet("Reset preferences?","Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and saved drafts are kept.","Reset preferences",()=>{resetPreferences();renderSettings();dataReport("Preferences reset to defaults. Favourites, recent tools, saved profiles and drafts were kept.")}));
 const _cab=$("#clearAllBtn");if(_cab)_cab.addEventListener("click",()=>confirmSheet("Clear all app data?","Favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences will be removed from this device. This cannot be undone.","Clear all data",async()=>{
   setFavs([]);
@@ -1658,7 +1669,12 @@ function initServiceWorker(){
 }
 initServiceWorker();
 
-/* ============ offline pack: versioned cache, verified downloads, atomic migration ============
+/* ============ offline pack: versioned cache, verified downloads, staged promotion ============
+   (Promotion is a multi-step copy, NOT an atomic operation: files are
+   copied one by one from staging into the current cache and the pack is
+   only counted as ready after a full re-count verifies every file is
+   present — an interruption mid-promotion simply leaves the pack "not
+   ready" and the user downloads again; it can never report ready.)
    The GitHub Pages deployment loads its tool libraries as separate files
    (assets/lib-2.js … lib-9.js / lib-6.mjs / lib-7.mjs) and only
    runtime-caches each one after its tool is first opened online — so a
@@ -1707,7 +1723,7 @@ const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js"];
    their entries are added by the deployment check. Whenever an entry
    exists here, the download enforces it: the fetched bytes are hashed
    and compared BEFORE anything is stored, and a mismatch fails that
-   file. Hashes below were computed from the bundled v1.2.1 files. */
+   file. Hashes below were computed from the bundled v1.2.2 files. */
 const OFFLINE_HASHES={
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
@@ -1722,14 +1738,14 @@ const OFFLINE_HASHES={
   "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
   "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
   "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
-  "assets/tool-pdf-watermark.js":"b4fa61bc59e3480ebdfab9208abcb927e262eb94dfcf07ed4b04248041932663",
-  "assets/tool-pdf-sign.js":"7fea46c8980e1be4cb91bbab0d8b3ed28795364e323a813569a005a69915361b",
-  "assets/tool-pdf-organizer.js":"7710ab3f8f483a4786ae3a495e154f8919df4597a5626278c97d8612608d9ead",
-  "assets/tool-pdf-nup.js":"e8a6478c4fb6ef126c969f3596dc38357b112e8a7327b467a6cf8cb8e0eb21af",
+  "assets/tool-pdf-watermark.js":"e84dda890d9cf8723f30d6a5a50c55c332cd187eebaf109c4fec9cdf56fa34b7",
+  "assets/tool-pdf-sign.js":"9eab206f16976332d7cdd4181b1b3c26bfb10b3ec3a6277a0c4367fedd627ee2",
+  "assets/tool-pdf-organizer.js":"de8fbf0fcdb64b16f7b19b328913b52188240dae252168fb93b8bd14cfb8b437",
+  "assets/tool-pdf-nup.js":"adcf75b3215f2c4ac503948f230c4182da0cfc174f87cb5d5da7919bcd02fc42",
   "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
   "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
-  "assets/tool-graph-plotter.js":"f0783fff0359f91289cb6c5b275a90e1737ae3b91b5de6793f971573c9c5f737",
-  "assets/tool-passport.js":"033449b56f45dd2fd8c2f7cc68240ad2d563a9d59f734fdc7662087ca4f995f1","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
+  "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
+  "assets/tool-passport.js":"bd1155cd06a75bde5b463344d643eccd592076c238e057e7f192650f61e0a362","manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233","icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f","icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c","icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -1786,23 +1802,28 @@ async function countInCache(cacheName){
 async function countInPreviousCaches(){
   /* Best count found in any OLD chirags-toolbox-* cache (never the
      current or staging cache) — used only to report that a previous
-     version's pack exists. Old packs stored canonical and/or versioned
-     URLs, so both exact key forms are tried; files are never counted
-     across caches, and the current version's files are never reported
-     as a previous pack. */
+     version's pack exists. AUD-005: old packs store each asset under
+     the OLD version's versioned URL (e.g. ?v=1.2.1), so probing with
+     this version's exact keys can never find them — a real upgrade
+     was therefore never recognised as "a previous pack is saved".
+     Instead, list the old cache's actual keys and count how many of
+     them correspond to OFFLINE_FILES by canonical path (query string
+     stripped, absolute or relative). Files are never counted across
+     caches, and the current version's files are never reported as a
+     previous pack. */
   let best=0;
   try{
     const names=await caches.keys();
     for(const name of names){
       if(name.indexOf(LEGACY_CACHE_PREFIX)!==0||name===APP_CACHE_NAME||name===STAGING_CACHE_NAME)continue;
       const c=await caches.open(name);
-      let n=0;
-      for(const f of OFFLINE_FILES){
-        let hit=false;
-        for(const k of [f,packFetchUrl(f)]){const abs=new URL(k,document.baseURI).href;for(const key of [k,abs]){try{if(await c.match(key)){hit=true;break}}catch(e){}}if(hit)break}
-        if(hit)n++;
+      const found=new Set();
+      let reqs=[];try{reqs=await c.keys()}catch(e){}
+      for(const r of reqs){
+        const raw=(typeof r==="string"?r:(r&&r.url)||"").split("?")[0];
+        for(const f of OFFLINE_FILES){if(raw===f||raw.endsWith("/"+f)){found.add(f);break}}
       }
-      if(n>best)best=n;
+      if(found.size>best)best=found.size;
     }
   }catch(e){}
   return best;
@@ -1866,7 +1887,11 @@ async function refreshOfflineStatus(){
     }else{
       const prev=await countInPreviousCaches();
       if(prev>=total){
-        line.textContent="A previous version's pack is saved — tools still work offline, but it isn't the version "+APP_VERSION+" pack yet. Download the updated pack to refresh it."+sizeNote;
+        /* AUD-005: do NOT claim the previous pack "still works" for this
+           version — packs are per-version and there is no rollback: the
+           old pack can only run the old version. This version needs its
+           own download. */
+        line.textContent="A previous version's offline pack is saved on this device, but it can't run version "+APP_VERSION+" — offline packs are per-version and there is no rollback to the old version from here. Download the version "+APP_VERSION+" pack to use this version offline."+sizeNote;
       }else if(cur>0||prev>0){
         line.textContent=cur+" of "+total+" version "+APP_VERSION+" offline files saved in the current cache — "+(total-cur)+" missing. Download the pack to save the rest."+sizeNote;
       }else{
@@ -1994,16 +2019,16 @@ async function downloadOfflinePack(){
   }
   if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files downloaded and verified in "+fmtElapsed(Date.now()-t0)+".";
   if(cancelled){
-    setOfflineMsg("Download cancelled — the partial download was discarded and nothing was changed: any previous version's pack is untouched and still works. Tap Download again whenever you're ready.","info");
+    setOfflineMsg("Download cancelled — the partial download was discarded and nothing was changed: any pack already saved on this device is untouched. Tap Download again whenever you're ready.","info");
   }else if(promoted){
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     setOfflineMsg(controlling
       ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+", and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
       :"All "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+". The service worker is not controlling this page yet — reload the app once so it can launch offline, then every tool will work without internet.","ok");
   }else if(promoteFailed){
-    setOfflineMsg("All "+total+" files downloaded and verified, but they couldn't be moved into the offline pack on this device — nothing was changed and any previous pack still works. Free some space if the device is nearly full, then tap Download again.","err");
+    setOfflineMsg("All "+total+" files downloaded and verified, but they couldn't be moved into the offline pack on this device — nothing was changed and any pack already saved is unchanged. Free some space if the device is nearly full, then tap Download again.","err");
   }else{
-    setOfflineMsg("The download didn't finish — couldn't save: "+failed.join(", ")+". Nothing was changed: any previous version's pack is untouched and still works. Check your connection and tap Download again.","err");
+    setOfflineMsg("The download didn't finish — couldn't save: "+failed.join(", ")+". Nothing was changed: any pack already saved on this device is untouched. Check your connection and tap Download again.","err");
   }
   finishUI();
 }
@@ -2017,7 +2042,13 @@ async function clearOfflinePack(){
     const keys=await caches.keys();
     for(const k of keys){
       const c=await caches.open(k);
-      for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS).concat(OBSOLETE_RESOURCES)){
+      /* AUD-005: the QPDF engine files (qpdf.js + qpdf.wasm) are part of
+         the offline pack (they are in OFFLINE_FILES) but were missing
+         from this clear list, so "clearing" the pack silently left the
+         ~1.4 MB engine behind. They are cleared with the rest of the
+         pack; the app shell files stay, and favourites, preferences
+         and scanner drafts are never touched by this clear. */
+      for(const f of OFFLINE_LIBS.concat(OFFLINE_TOOLS).concat(["assets/qpdf.js","assets/qpdf.wasm"]).concat(OBSOLETE_RESOURCES)){
         /* Canonical, versioned and absolute forms of each entry. */
         for(const key of [f,assetUrl(f)]){
           try{if(await c.delete(key))removed++}catch(e){}
@@ -2027,13 +2058,13 @@ async function clearOfflinePack(){
     }
   }catch(e){}
   setOfflineMsg(removed
-    ?"Offline libraries cleared ("+removed+" file"+(removed===1?"":"s")+" removed). The app shell stays cached, so the toolbox still opens offline — download the pack again before using the tools offline."
-    :"No offline library files were cached, so nothing was cleared.","info");
+    ?"Offline pack cleared ("+removed+" file"+(removed===1?"":"s")+" removed, including the QPDF engine). The app shell stays cached, so the toolbox still opens offline — download the pack again before using the tools offline. Your favourites, preferences and scanner drafts were not touched."
+    :"No offline pack files were cached, so nothing was cleared.","info");
   refreshOfflineStatus();
 }
 $("#offlineDownloadBtn").addEventListener("click",downloadOfflinePack);
 const _ocb=$("#offlineCancelBtn");if(_ocb)_ocb.addEventListener("click",()=>{offlineCancel=true;_ocb.disabled=true;const t=$("#offlineProgressText");if(t)t.textContent="Cancelling — the file being downloaded will finish, then the download stops and the partial download is discarded. Your existing offline pack is not affected."});
-$("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline pack",clearOfflinePack));
+$("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries and the QPDF engine will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached, and your favourites, preferences and scanner drafts are kept — this is not the same as clearing all app data (that's in Privacy & data).","Clear offline pack",clearOfflinePack));
 
 /* universal drop zone */
 const dz=$("#dropZone"), dIn=$("#dropInput");
@@ -2164,7 +2195,7 @@ RENDER["analyzer"]=function(root){
   const body=root.querySelector("[data-body]");
   st.onLoad=()=>{
     const stats=colStats(st.rows);
-    let h='<div class="statgrid"><div class="stat"><b>'+(st.rows.length-1)+'</b><span>data rows</span></div><div class="stat"><b>'+stats.length+'</b><span>columns</span></div><div class="stat"><b>'+stats.reduce((a,s)=>a+s.blanks,0)+'</b><span>blank cells</span></div><div class="stat"><b>'+stats.reduce((a,s)=>a+(s.outliers?s.outliers.length:0),0)+'</b><span>outlier cells</span></div></div>';
+    let h='<div class="statgrid"><div class="stat"><b>'+Math.max(0,st.rows.length-1)+'</b><span>data rows</span></div><div class="stat"><b>'+stats.length+'</b><span>columns</span></div><div class="stat"><b>'+stats.reduce((a,s)=>a+s.blanks,0)+'</b><span>blank cells</span></div><div class="stat"><b>'+stats.reduce((a,s)=>a+(s.outliers?s.outliers.length:0),0)+'</b><span>outlier cells</span></div></div>';
     h+='<div class="tablewrap"><table class="data"><thead><tr><th>Column</th><th>Type</th><th class="num">Blanks</th><th class="num">Unique</th><th class="num">Sum</th><th class="num">Average</th><th class="num">Min</th><th class="num">Max</th><th>Outlier rows</th></tr></thead><tbody>';
     stats.forEach(s=>{h+='<tr><td><b>'+esc(s.name)+'</b></td><td>'+s.type+'</td><td class="num">'+s.blanks+'</td><td class="num">'+s.unique+'</td><td class="num">'+fmtNum(s.sum)+'</td><td class="num">'+fmtNum(s.avg)+'</td><td class="num">'+fmtNum(s.min)+'</td><td class="num">'+fmtNum(s.max)+'</td><td>'+(s.outliers&&s.outliers.length?esc(s.outliers.slice(0,15).join(", "))+(s.outliers.length>15?" … ("+s.outliers.length+" total)":""):"—")+'</td></tr>'});
     h+='</tbody></table></div><div style="margin-top:14px"><button class="btn primary" data-dl>Download analysis report (CSV)</button></div>';
@@ -2191,7 +2222,7 @@ RENDER["duplicates"]=function(root){
     st.rows.forEach((r,i)=>{const k=JSON.stringify(r.map(cellStr));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
     const dups=[...groups.values()].filter(g=>g.length>1);
     const dupRows=dups.reduce((a,g)=>a+g.length-1,0);
-    let h='<div class="statgrid"><div class="stat"><b>'+dups.length+'</b><span>duplicate groups</span></div><div class="stat"><b>'+dupRows+'</b><span>extra copies</span></div><div class="stat"><b>'+(st.rows.length-1-dupRows)+'</b><span>rows after cleaning</span></div></div>';
+    let h='<div class="statgrid"><div class="stat"><b>'+dups.length+'</b><span>duplicate groups</span></div><div class="stat"><b>'+dupRows+'</b><span>extra copies</span></div><div class="stat"><b>'+Math.max(0,st.rows.length-1-dupRows)+'</b><span>rows after cleaning</span></div></div>';
     if(dups.length){
       h+='<div class="tablewrap"><table class="data"><thead><tr><th>Copies</th><th>Sheet rows</th><th>Row content</th></tr></thead><tbody>';
       dups.slice(0,60).forEach(g=>{h+='<tr><td class="num">'+g.length+'</td><td>'+g.map(i=>i+1).join(", ")+'</td><td>'+esc(st.rows[g[0]].map(cellStr).join(" · ").slice(0,220))+'</td></tr>'});
@@ -2216,10 +2247,14 @@ RENDER["missing"]=function(root){
   const {st}=loadTableUI(root);
   const body=root.querySelector("[data-body]");
   st.onLoad=()=>{
+    /* AUD-010: an empty sheet has no header row — st.rows[0] is undefined
+       and the old code crashed on .map (and row counts elsewhere went
+       negative). Show an honest empty state instead. */
+    if(!st.rows||!st.rows.length){body.innerHTML='<p class="empty-note">This sheet is empty — there are no rows to check.</p>';return}
     const head=st.rows[0].map((h,i)=>isBlank(h)?"Column "+(i+1):String(h));
     const perCol=head.map(()=>0);const badRows=[];
     for(let r=1;r<st.rows.length;r++){const miss=[];for(let c=0;c<head.length;c++){if(isBlank(st.rows[r][c])){perCol[c]++;miss.push(head[c])}}if(miss.length)badRows.push({row:r+1,miss})}
-    let h='<div class="statgrid"><div class="stat"><b>'+perCol.reduce((a,b)=>a+b,0)+'</b><span>blank cells</span></div><div class="stat"><b>'+badRows.length+'</b><span>rows with blanks</span></div><div class="stat"><b>'+(st.rows.length-1-badRows.length)+'</b><span>complete rows</span></div></div>';
+    let h='<div class="statgrid"><div class="stat"><b>'+perCol.reduce((a,b)=>a+b,0)+'</b><span>blank cells</span></div><div class="stat"><b>'+badRows.length+'</b><span>rows with blanks</span></div><div class="stat"><b>'+Math.max(0,st.rows.length-1-badRows.length)+'</b><span>complete rows</span></div></div>';
     h+='<div class="tablewrap"><table class="data"><thead><tr><th>Column</th><th class="num">Blank cells</th></tr></thead><tbody>';
     head.forEach((n,i)=>{h+='<tr><td>'+esc(n)+'</td><td class="num">'+(perCol[i]?'<span class="badge miss">'+perCol[i]+'</span>':"0")+'</td></tr>'});
     h+='</tbody></table></div>';
@@ -2247,8 +2282,13 @@ RENDER["compare"]=function(root){
     +'<div style="margin-top:16px"><button class="btn primary block" data-go disabled>Compare files</button></div><div class="status" data-status></div><div data-body></div></div>';
   let A=null,B=null;const s=root.querySelector("[data-status]"),go=root.querySelector("[data-go]");
   const upd=()=>{go.disabled=!(A&&B)};
-  wirePick(root,f=>{A=f;upd()});
-  const p2=root.querySelector("[data-pick2]");wirePick(p2,f=>{B=f;upd()});
+  /* AUD-001: the files are only READ when Compare is tapped — a deferred
+     read of the original picker Files, which Android can refuse with
+     NotReadableError once the picker is gone. Snapshot each file's bytes
+     into memory at selection time (the v1.2.1 pattern); the comparison
+     then always reads the snapshot. */
+  wirePick(root,async f=>{A=await snapshotFile(f).catch(()=>f);upd()});
+  const p2=root.querySelector("[data-pick2]");wirePick(p2,async f=>{B=await snapshotFile(f).catch(()=>f);upd()});
   async function toRows(f){
     if(/\.(txt)$/i.test(f.name)){const t=await f.text();return t.split(/\r?\n/).map(l=>[l])}
     await libXLSX();const wb=parseWorkbook(await readBuf(f));return sheetAOA(wb);
@@ -2315,7 +2355,11 @@ RENDER["excel-pdf"]=function(root){
           const name=sheets[idx];
           const rows=sheetAOA(st.wb,name).filter(r=>r.some(c=>!isBlank(c)));
           if(rows.length){
-            if(idx>0)doc.addPage(body.querySelector("[data-paper]").value,body.querySelector("[data-orient]").value);
+            /* AUD-010: key the extra page off pages actually BUILT, not
+               the sheet index — when the first sheet was empty, idx>0
+               added a page for the second sheet anyway, leaving a blank
+               first page in the PDF. */
+            if(builtPages>0)doc.addPage(body.querySelector("[data-paper]").value,body.querySelector("[data-orient]").value);
             builtPages++;
             doc.setFontSize(13);doc.text(name,14,14);
             doc.autoTable({head:[rows[0].map(cellStr)],body:rows.slice(1).map(r=>r.map(cellStr)),startY:19,
@@ -2325,6 +2369,7 @@ RENDER["excel-pdf"]=function(root){
           xlProg.update(idx+1,"Building PDF — sheet “"+esc(name)+"” done");
           await uiYield();
         }
+        if(!builtPages)throw new Error("All the selected sheets are empty, so there is nothing to put in the PDF.");
         if(body.querySelector("[data-pgnum]").checked){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text("Page "+i+" of "+n,doc.internal.pageSize.getWidth()/2,doc.internal.pageSize.getHeight()-6,{align:"center"})}}
         xlProg.indeterminate("Saving the PDF…");
         const blob=doc.output("blob");download(blob,outName(body,"pdf"));
@@ -2559,7 +2604,7 @@ RENDER["tagbag"]=function(root){
   const hf=takeHandoff("tagbag");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;extract(hf)}
 };
 /* ============ PDF helpers ============ */
-async function pdfPageCount(bytes){assertPdfBytes(bytes);const d=await PDFDocument.load(bytes,{ignoreEncryption:true});return d.getPageCount()}
+async function pdfPageCount(bytes){await libPdfLib();assertPdfBytes(bytes);const d=await PDFDocument.load(bytes,{ignoreEncryption:true});return d.getPageCount()}
 function multiPdfPanel(root,accept){
   // returns {files, listEl, addFiles}
   const listEl=root.querySelector("[data-list]");const files=[];
@@ -2590,12 +2635,19 @@ RENDER["merge"]=function(root){
     +outNameRow("Merged_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Merge PDFs</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");const mp=multiPdfPanel(root);
-  wireMultiPick(root,async f=>{try{const buf=await readBuf(f);const pages=await pdfPageCount(buf);mp.files.push({file:f,buf,pages})}catch(e){mp.files.push({file:f,buf:await readBuf(f),pages:null})}mp.render()});
+  /* AUD-010: read each file's bytes exactly ONCE. The old handler read
+     the file, and if the page count failed it read the SAME file a
+     second time in the catch path — a wasted full re-read (and a second
+     chance to hit an Android NotReadableError). The buffer from the
+     first read is reused either way; the File itself is only kept for
+     its name/size label, never re-read. */
+  wireMultiPick(root,async f=>{let buf=null,pages=null;try{buf=await readBuf(f);pages=await pdfPageCount(buf)}catch(e){}if(!buf){try{buf=await readBuf(f)}catch(e){buf=new Uint8Array(0)}}mp.files.push({file:f,buf,pages});mp.render()});
   const mergeProg=createProgress(s);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(mp.files.length<2){statusBox(s,"err","Add at least two PDFs to merge.");return}
     mergeProg.start({total:mp.files.length,unit:"files",stage:"Merging PDFs…",cancellable:true});
     try{
+      await libPdfLib();
       const out=await PDFDocument.create();
       let fi=0;
       for(const f of mp.files){
@@ -2690,11 +2742,20 @@ async function rasterizePdf(buf,dpi,quality,onProg,tok){
       const page=await pdf.getPage(i);const vp1=page.getViewport({scale:1});
       const scale=dpi/72;const vp=page.getViewport({scale});
       const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
-      const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
-      releaseCanvas(cv); /* page pixels are embedded now — free the big canvas before the next page */
-      const img=await out.embedJpg(await blob.arrayBuffer());
-      const pg=out.addPage([vp1.width,vp1.height]);pg.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height});
+      try{
+        /* JPEG has no alpha channel: pdf.js renders onto a transparent
+           canvas, and encoding that straight to JPEG composites the
+           transparent areas onto BLACK (AUD-004 — a page with no painted
+           background came out black). Fill opaque white first, exactly
+           as the PDF-to-Image tool's JPEG path already did, so pages
+           keep their white paper look. */
+        const cx=cv.getContext("2d");cx.fillStyle="#ffffff";cx.fillRect(0,0,cv.width,cv.height);
+        await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
+        const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
+        if(!blob)throw new Error("Page "+i+" could not be encoded as an image on this device — try a lower compression level or fewer pages at a time.");
+        const img=await out.embedJpg(await blob.arrayBuffer());
+        const pg=out.addPage([vp1.width,vp1.height]);pg.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height});
+      }finally{releaseCanvas(cv)} /* released on success AND on render failure, before the next page */
       if(onProg)onProg(i,pdf.numPages);
     }
     return await out.save();
@@ -2726,6 +2787,12 @@ RENDER["compress"]=function(root){
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const tok=opToken();
     const prog=createProgress(s);prog.start({stage:"Compressing…",cancellable:true});
+    /* AUD-002: the Light and already-under-target paths below call
+       PDFDocument.load() directly. In a fresh session where Compress is
+       the FIRST tool opened, pdf-lib may not have loaded yet (the
+       openTool preload is best-effort), so PDFDocument was undefined
+       and Light mode crashed. Load it here, before every path. */
+    try{await libPdfLib()}catch(e){prog.fail();statusBox(s,"err","Compression failed: "+esc(e.message||e));endHeavy(hv);return}
     const onProg=(i,n)=>{prog.setTotal(n);prog.update(i,"Rendering page "+i+" of "+n+"…");if(prog.cancelled())throw new Error("__cancelled__")};
     try{
       let bytes=null,note="";
@@ -2828,6 +2895,7 @@ RENDER["pagenumbers"]=function(root){
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     try{
+      await libPdfLib();
       const doc=await PDFDocument.load(buf,{ignoreEncryption:true});
       const font=await doc.embedFont(StandardFonts.Helvetica);
       const pages=doc.getPages();const start=Number(root.querySelector("[data-start]").value)||1;
@@ -2835,9 +2903,24 @@ RENDER["pagenumbers"]=function(root){
       pages.forEach((pg,i)=>{
         const n=start+i;let label=fmt==="page"?"Page "+n:fmt==="nofn"?n+" / "+(start+pages.length-1):String(n);
         const {width,height}=pg.getSize();const tw=font.widthOfTextAtSize(label,10);
-        let x=pos.endsWith("l")?28:pos.endsWith("r")?width-28-tw:(width-tw)/2;
-        let y=pos.startsWith("t")?height-20:18;
-        pg.drawText(label,{x,y,size:10,font,color:rgb(0.35,0.33,0.3)});
+        /* AUD-010: pdf-lib draws in the page's RAW coordinate space, but
+           the viewer rotates the whole page by its /Rotate angle for
+           display — so on a rotated page the old code put the number on
+           the wrong edge, lying sideways. Compute the wanted position in
+           VISUAL space (dimensions swapped for 90°/270°), map that point
+           back into raw space, and rotate the text by the page angle so
+           it reads upright at the chosen visual position. Unrotated
+           pages (angle 0) follow exactly the old path. */
+        const rot=(((pg.getRotation().angle||0)%360)+360)%360;
+        const vw=rot%180===0?width:height, vh=rot%180===0?height:width;
+        const xv=pos.endsWith("l")?28:pos.endsWith("r")?vw-28-tw:(vw-tw)/2;
+        const yv=pos.startsWith("t")?vh-20:18;
+        let x,y;
+        if(rot===90){x=width-yv;y=xv}
+        else if(rot===180){x=width-xv;y=height-yv}
+        else if(rot===270){x=yv;y=height-xv}
+        else{x=xv;y=yv}
+        pg.drawText(label,{x,y,size:10,font,color:rgb(0.35,0.33,0.3),rotate:degrees(rot)});
       });
       const bytes=await doc.save();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Numbered "+pages.length+" pages.");
@@ -2898,10 +2981,32 @@ RENDER["unlock"]=function(root){
       statusBox(s,"ok","Unlocked copy saved — print / copy / edit restrictions removed ("+fmtBytes(bytes.length)+").");
       goBtn.disabled=false;
       return;
-    }catch(e){/* encrypted: fall through to qpdf with password */}
+    }catch(e){/* encrypted: fall through to qpdf below */}
     const pw=root.querySelector("[data-pw]").value;
-    if(!pw){root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}
-    const unlProg=createProgress(s);unlProg.start({stage:"Unlocking on this device…"});unlProg.indeterminate("Unlocking on this device (qpdf engine)…");
+    const unlProg=createProgress(s);
+    if(!pw){
+      /* AUD-010: owner-restricted PDFs whose USER password is empty
+         also make pdf-lib throw above — but they need no password at
+         all: qpdf --decrypt with no password removes the encryption
+         and the restrictions. The old flow demanded a password the
+         user does not have (the box rejects an empty entry by looping
+         back here), so such files could never be unlocked. Try the
+         no-password decrypt FIRST; only if qpdf refuses (a real user
+         password exists) is the password box shown. Verified against a
+         synthetic QPDF fixture: empty user password + owner password +
+         print/modify/extract restrictions — decrypts with no password,
+         and a wrong password still fails. */
+      unlProg.start({stage:"Unlocking on this device…"});unlProg.indeterminate("Unlocking on this device (qpdf engine)…");
+      try{
+        const out=await qpdfRun(["--decrypt","/in.pdf","/out.pdf"],buf);
+        unlProg.done();
+        download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
+        statusBox(s,"ok","Unlocked copy saved — this PDF had an empty open password with owner restrictions; both are removed ("+fmtBytes(out.length)+").");
+        goBtn.disabled=false;
+        return;
+      }catch(e){unlProg.fail();root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}
+    }
+    unlProg.start({stage:"Unlocking on this device…"});unlProg.indeterminate("Unlocking on this device (qpdf engine)…");
     try{
       const out=await qpdfRun(["--password="+pw,"--decrypt","/in.pdf","/out.pdf"],buf);
       unlProg.done();
@@ -4614,7 +4719,14 @@ RENDER["img-tools"]=function(root){
       for(const f of files){
         if(prog.cancelled()){cancelled=true;break}
         if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
-        const e={file:f,name:f.name,url:URL.createObjectURL(f),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
+        /* AUD-001: snapshot the bytes into memory BEFORE creating the
+           object URL — the picker input was already reset by the caller,
+           and Android can revoke the original File before this decode
+           (or a later re-decode) runs. Sequential, one file at a time,
+           exactly like the scanner's import loop. */
+        let src=f;
+        try{src=await snapshotFile(f)}catch(e2){}
+        const e={file:src,name:f.name,url:URL.createObjectURL(src),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
         const img=new Image();
         try{
           await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
@@ -4729,12 +4841,30 @@ RENDER["redact"]=function(root){
     if(st==="black"){cx.fillStyle="#000";cx.fillRect(b.x,b.y,b.w,b.h)}
     else{const tmp=document.createElement("canvas");tmp.width=Math.max(1,Math.round(b.w));tmp.height=Math.max(1,Math.round(b.h));
       const tx=tmp.getContext("2d");tx.drawImage(cv,b.x,b.y,b.w,b.h,0,0,tmp.width,tmp.height);
-      if(st==="blur"){const sm=document.createElement("canvas");sm.width=Math.max(2,Math.round(b.w/14));sm.height=Math.max(2,Math.round(b.h/14));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=true;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h)}
-      else{const sm=document.createElement("canvas");sm.width=Math.max(2,Math.round(b.w/10));sm.height=Math.max(2,Math.round(b.h/10));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=false;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h);cx.imageSmoothingEnabled=true}}
+      const sm=document.createElement("canvas");
+      if(st==="blur"){sm.width=Math.max(2,Math.round(b.w/14));sm.height=Math.max(2,Math.round(b.h/14));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=true;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h)}
+      else{sm.width=Math.max(2,Math.round(b.w/10));sm.height=Math.max(2,Math.round(b.h/10));sm.getContext("2d").drawImage(tmp,0,0,sm.width,sm.height);cx.imageSmoothingEnabled=false;cx.drawImage(sm,0,0,sm.width,sm.height,b.x,b.y,b.w,b.h);cx.imageSmoothingEnabled=true}
+      releaseCanvas(tmp);releaseCanvas(sm); /* AUD-010: temp canvases are freed after each box, not left for GC */}
   }
   let curUrl=null;
   onToolCleanup(()=>{if(curUrl)URL.revokeObjectURL(curUrl);curUrl=null;releaseCanvas(cv)});
-  wirePick(root,f=>{if(curUrl)URL.revokeObjectURL(curUrl);const url=URL.createObjectURL(f);curUrl=url;const i=new Image();i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+". Drag on the image to cover sensitive parts.");URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};i.onerror=()=>{URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};i.src=url});
+  wirePick(root,async f=>{
+    /* AUD-001: snapshot the bytes into memory at selection time — the
+       decode below is asynchronous, and Android can revoke the original
+       picker File before it finishes (NotReadableError). */
+    let src=f;
+    try{src=await snapshotFile(f)}catch(e){
+      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that image — Android sometimes withdraws access to a just-picked gallery file. Please pick the image again; if it keeps happening, choose it through the Files app instead of the gallery.");return}
+    }
+    if(curUrl)URL.revokeObjectURL(curUrl);
+    const url=URL.createObjectURL(src);curUrl=url;const i=new Image();
+    i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+". Drag on the image to cover sensitive parts.");URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};
+    /* AUD-010: a failed decode used to fail SILENTLY (no onerror handler
+       at all) — the user just never saw the editor open. Say what
+       happened and what to try instead. */
+    i.onerror=()=>{URL.revokeObjectURL(url);if(curUrl===url)curUrl=null;statusBox(s,"err","That image could not be opened — the file may be corrupted, still downloading, or in a format this browser can't read (for example HEIC). Try a JPG or PNG copy of the image instead.")};
+    i.src=url;
+  });
   let drag=null;
   function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
   cv.addEventListener("pointerdown",e=>{if(!img)return;drag=pos(e);cv.setPointerCapture(e.pointerId)});
@@ -4789,6 +4919,7 @@ RENDER["charts"]=function(root){
   const {st}=loadTableUI(root,".csv,.xlsx,.xls");
   const body=root.querySelector("[data-body]");
   st.onLoad=()=>{
+    if(!st.rows||!st.rows.length){body.innerHTML='<p class="empty-note">This sheet is empty — there is nothing to chart.</p>';return}
     const head=st.rows[0].map((h,i)=>isBlank(h)?"Column "+(i+1):String(h));
     body.innerHTML='<div class="row"><div><label class="f">Labels (X)</label><select data-x>'+head.map((h,i)=>'<option value="'+i+'">'+esc(h)+'</option>').join("")+'</select></div>'
       +'<div><label class="f">Values (Y)</label><select data-y>'+head.map((h,i)=>'<option value="'+i+'" '+(i===1?"selected":"")+'>'+esc(h)+'</option>').join("")+'</select></div>'

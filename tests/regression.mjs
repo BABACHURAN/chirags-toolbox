@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.2.1', /APP_VERSION\s*=\s*"1\.2\.1"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.1'));
+check('APP_VERSION 1.2.2', /APP_VERSION\s*=\s*"1\.2\.2"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.2.2'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -106,7 +106,7 @@ if (PDFLib) {
   check('N-up one sheet', nupDoc.getPageCount() === 1);
 }
 
-// v1.2.1 dependency + cache consistency checks
+// v1.2.2 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
 check('25 offline hashes embedded', hashPairs.length === 25, String(hashPairs.length));
@@ -127,7 +127,7 @@ const wb2 = sheetjs.utils.book_new();
 sheetjs.utils.book_append_sheet(wb2, sheetjs.utils.aoa_to_sheet([['a', 1]]), 'S');
 const wb2out = sheetjs.write(wb2, { bookType: 'xlsx', type: 'array' });
 check('SheetJS write/read roundtrip', sheetjs.read(wb2out, { type: 'array' }).SheetNames[0] === 'S');
-const pdfjs = await import(path.join(root, 'assets/lib-6.mjs'));
+const pdfjs = await import(pathToFileURL(path.join(root, 'assets/lib-6.mjs')).href);
 check('pdf.js 6.5.438', pdfjs.version === '6.5.438', String(pdfjs.version));
 const qr = require(path.join(root, 'assets/lib-8.js'));
 const q = qr(0, 'M'); q.addData('https://example.com'); q.make();

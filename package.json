@@ -1,0 +1,11 @@
+{
+  "name": "chirags-toolbox-dev-tests",
+  "private": true,
+  "scripts": {
+    "test": "node tests/regression.mjs",
+    "test:browser": "playwright test --config tests/browser/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
