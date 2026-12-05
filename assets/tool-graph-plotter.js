@@ -3,7 +3,7 @@
    Loaded on demand by openTool(). The graph is drawn as SVG (pure string
    generation between the GRAPH-CORE markers, Node-testable), so exports
    stay crisp: SVG directly, PNG by rasterising the SVG, PDF by embedding
-   the PNG. Regression maths matches the Lab Calculator core. */
+   the PNG. Regression maths is self-contained in this module. */
 /*GRAPH-CORE-START*/
 function gpParseText(text){
   const rows=[];

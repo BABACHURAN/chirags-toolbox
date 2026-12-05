@@ -487,7 +487,7 @@ footer{font-size:12.5px;margin-top:28px}
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
-        <progress id="offlineProgress" max="27" value="0" aria-label="Offline pack download progress"></progress>
+        <progress id="offlineProgress" max="26" value="0" aria-label="Offline pack download progress"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
         <button class="btn small hidden" id="offlineCancelBtn" type="button">Cancel download</button>
       </div>
@@ -952,7 +952,7 @@ const CATS=[
   {id:"audit",name:"Audit & Excel",sub:"Sheets, checks and the Tata TAG_BAG file"},
   {id:"pdf",name:"PDF & Scanning",sub:"Scan, merge, split, compress, protect"},
   {id:"images",name:"Images",sub:"Compress, convert, redact, clean metadata"},
-  {id:"science",name:"Science & Lab",sub:"Lab calculations, unit conversions and graphs"},
+  {id:"science",name:"Science & Lab",sub:"Unit conversions, constants and lab graphs"},
   {id:"student",name:"Student Tools",sub:"Assignment covers and college paperwork"},
   {id:"tuition",name:"Tuition",sub:"Receipts, QR codes and fee charts"},
   {id:"calc",name:"Calculators",sub:"Everyday maths, done on-device"},
@@ -980,7 +980,6 @@ const TOOLS=[
   {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
   {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
   {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
-  {id:"lab-calc",cat:"science",icon:"flask",name:"Lab Calculator",desc:"Mean, median, SD, errors, uncertainty propagation, least count, sig figs and linear regression — with formulas, substitutions and exportable summaries.",kw:"lab calculator mean median standard deviation error uncertainty least count significant figures regression practical"},
   {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",desc:"18 unit categories with correct factors, plus CODATA / SI scientific constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
   {id:"graph-plotter",cat:"science",icon:"graph",name:"Lab Graph Plotter",desc:"Observation tables, transforms, scatter / line / best-fit / log graphs with regression stats, error bars and PNG · SVG · PDF export.",kw:"graph plotter scatter best fit regression log semilog chart observations lab"},
   {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
@@ -999,7 +998,7 @@ function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.sl
 function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc"};
-const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","lab-calc":"Lab","unit-converter":"Units","graph-plotter":"Graph"};
+const SHORT={"scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph"};
 let expandedCats=new Set();
 function shortLabel(t){return SHORT[t.id]||t.name.split(" ")[0].slice(0,7)}
 function toolRowHTML(t){
@@ -1261,7 +1260,7 @@ initServiceWorker();
    Storage on this device, and the service worker answers fetches with caches.match(), which
    searches every cache — so files saved here are found whichever cache they landed in. */
 const OFFLINE_LIBS=["assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.js","assets/lib-7.js","assets/lib-8.js","assets/lib-9.js"];
-const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-lab-calc.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js"];
+const OFFLINE_TOOLS=["assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const OFFLINE_FALLBACK_CACHE="chirags-toolbox-offline";
 const OFFLINE_UNAVAILABLE="The offline pack applies to the published web version — the one behind your home-screen shortcut or installed app — where the tool libraries are separate files the browser can save. In this preview the libraries are built into the page itself, so there is nothing separate to download here.";
@@ -1442,7 +1441,7 @@ function takeHandoff(id){const f=handoff[id];delete handoff[id];return f||null}
    step) and register themselves on the shared RENDER table. Every other
    tool also renders only on open, and each heavy library loads only
    inside the tool/action that needs it. */
-const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","lab-calc":"assets/tool-lab-calc.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js"};
+const TOOL_MODULES={"scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js"};
 const RENDER={};
 
 /* ============ shared spreadsheet loading ============ */
