@@ -511,13 +511,18 @@ footer{font-size:12.5px;margin-top:28px}
         <button data-lowmem-set="off" aria-pressed="true">Off</button>
         <button data-lowmem-set="on" aria-pressed="false">On</button>
       </div>
+      <div class="setrow"><div class="grow"><b>Keep screen awake during processing</b><p>While a long job runs — PDF compression, document scanning, batch imports, large exports and the offline pack download — the screen stays on so the job is not interrupted by the display sleeping. The lock is released the moment the job finishes, is cancelled or fails, and when you leave the tool, so it never keeps the screen on at other times. On by default. Browsers without Screen Wake Lock support simply ignore this setting.</p></div></div>
+      <div class="seg" role="group" aria-label="Keep screen awake during processing">
+        <button data-wakelock-set="off" aria-pressed="false">Off</button>
+        <button data-wakelock-set="on" aria-pressed="true">On</button>
+      </div>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
       <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.1.1</p></div></div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Your current offline pack keeps working until a new pack has fully downloaded and validated — only then are old caches cleaned up. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
     </div>
     <div class="panel">
       <h2>Privacy</h2>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, Low Memory Mode and scan quality choices, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Every tool runs on this device. Files, passwords and numbers you enter are never uploaded, and there are no accounts, analytics or tracking. Only your theme choice, Low Memory Mode, scan quality and keep-screen-awake choices, favourite tools and recent tool names are saved — on this device only — and you can clear them above.</p>
     </div>
     <div class="panel">
       <h2>About</h2>
@@ -733,6 +738,50 @@ async function qpdfRunMain(args,inputBytes){
   return out;
 }
 function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=msg}
+/* ---- Screen Wake Lock (Stage 3 processing experience): keep the
+   display awake ONLY while a long job is actually running, so a
+   750-page compression, a scan session or a big export is not
+   interrupted by the screen sleeping. Preference ptb-wakelock,
+   default ON — it only ever engages during processing and is released
+   the instant the job ends, is cancelled or fails, so idle battery
+   use is zero. Reference-counted: overlapping/reused progress blocks
+   share one sentinel. The browser auto-releases the sentinel when
+   the page is hidden; the visibilitychange handler re-requests it on
+   return ONLY while a job is still active and the preference is on.
+   Unsupported browsers (no navigator.wakeLock) are a silent no-op.
+   runToolCleanups() calls releaseAll(), so leaving a tool can never
+   strand the lock. No external dependencies. ---- */
+function getWakeLockPref(){try{const v=localStorage.getItem("ptb-wakelock");return v===null?true:v==="1"}catch(e){return true}}
+function setWakeLockPref(on){try{localStorage.setItem("ptb-wakelock",on?"1":"0")}catch(e){}}
+const WakeLock={
+  count:0,sentinel:null,requesting:false,
+  supported:function(){return "wakeLock" in navigator&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==="function"},
+  _request:function(){
+    if(this.sentinel||this.requesting)return;
+    if(!getWakeLockPref()||!this.supported())return;
+    if(typeof document!=="undefined"&&document.visibilityState==="hidden")return;
+    this.requesting=true;
+    const self=this;
+    try{
+      navigator.wakeLock.request("screen").then(function(s){
+        self.requesting=false;
+        if(self.count<=0){try{s.release()}catch(e){}return}
+        self.sentinel=s;
+        s.addEventListener("release",function(){if(self.sentinel===s)self.sentinel=null});
+      },function(){self.requesting=false});
+    }catch(e){this.requesting=false}
+  },
+  acquire:function(){this.count++;this._request()},
+  release:function(){
+    if(this.count>0)this.count--;
+    if(this.count===0&&this.sentinel){const s=this.sentinel;this.sentinel=null;try{const p=s.release();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  },
+  releaseAll:function(){
+    this.count=0;
+    if(this.sentinel){const s=this.sentinel;this.sentinel=null;try{const p=s.release();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  }
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&WakeLock.count>0)WakeLock._request()});
 /* ================= shared progress + accessibility =================
    createProgress(statusEl): one lightweight progress block reused by every
    heavy tool. Percentages come ONLY from real completed/total counts —
@@ -742,38 +791,75 @@ function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=ms
    cleared on finish, and Cancel is offered only where stopping between
    pages/files is safe — a cancelled job never downloads a partial result
    as if it were complete. Completion and errors are announced through the
-   tool's status box, which is given role="status" + aria-live="polite". */
+   tool's status box, which is given role="status" + aria-live="polite".
+   Stage 3: a determinate block also shows an estimated remaining time
+   computed from a rolling average of REAL per-item durations (see
+   markProgress/etaText below) — "Calculating…" until at least 3 items
+   and 2 s of measurements exist, and never for indeterminate steps.
+   Every start() also acquires the screen wake lock (when the user
+   preference allows it) and done()/fail() release it, so the display
+   stays awake exactly as long as the job runs and no longer. */
 function fmtElapsed(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function uiYield(){return new Promise(r=>setTimeout(r,0))}
 function createProgress(statusEl){
   if(statusEl.parentElement){const old=statusEl.parentElement.querySelector(":scope > .progwrap");if(old)old.remove()}
   const wrap=document.createElement("div");wrap.className="progwrap hidden";
   wrap.innerHTML='<div class="progstage" data-pstage></div><progress data-pbar max="100" aria-label="Processing progress"></progress>'
-    +'<div class="progmeta"><span data-pcount></span><span data-pelapsed></span></div>'
+    +'<div class="progmeta"><span data-pcount></span><span data-pelapsed></span><span data-peta></span></div>'
     +'<div style="margin-top:8px"><button type="button" class="btn small hidden" data-pcancel>Cancel</button></div>';
   statusEl.insertAdjacentElement("afterend",wrap);
-  const bar=wrap.querySelector("[data-pbar]"),stageEl=wrap.querySelector("[data-pstage]"),countEl=wrap.querySelector("[data-pcount]"),elEl=wrap.querySelector("[data-pelapsed]"),cancelBtn=wrap.querySelector("[data-pcancel]");
+  const bar=wrap.querySelector("[data-pbar]"),stageEl=wrap.querySelector("[data-pstage]"),countEl=wrap.querySelector("[data-pcount]"),elEl=wrap.querySelector("[data-pelapsed]"),etaEl=wrap.querySelector("[data-peta]"),cancelBtn=wrap.querySelector("[data-pcancel]");
   statusEl.setAttribute("role","status");statusEl.setAttribute("aria-live","polite");
-  let t0=0,timer=null,lastWrite=0,total=0,doneCount=0,unit="items",cancelled=false,active=false;
+  let t0=0,timer=null,lastWrite=0,total=0,doneCount=0,unit="items",cancelled=false,active=false,indet=false,lockHeld=false;
+  /* ETA from REAL measurements only: each update() that advances the
+     completed count contributes the average milliseconds per item since
+     the previous advance; the last 10 samples form a rolling average,
+     so one slow page or a fast stretch moves the estimate gradually
+     instead of swinging it. Until at least 3 items are done AND 2 s
+     have elapsed there is not enough signal, so the UI shows
+     "Calculating…" rather than a guess. Indeterminate steps (no total)
+     never show an ETA — elapsed time only. The existing 500 ms clock
+     interval repaints, so estimates refresh at a sane rate without
+     extra timers or DOM churn. */
+  let samples=[],lastMarkAt=0,lastMarkCount=0;
+  function markProgress(){
+    const now=Date.now();
+    if(doneCount>lastMarkCount){
+      if(lastMarkAt)samples.push((now-lastMarkAt)/(doneCount-lastMarkCount));
+      if(samples.length>10)samples.shift();
+      lastMarkAt=now;lastMarkCount=doneCount;
+    }
+  }
+  function etaText(now){
+    if(indet||total<=0||doneCount>=total)return "";
+    if(doneCount<3||(now-t0)<2000||!samples.length)return "Remaining: Calculating…";
+    let sum=0;samples.forEach(v=>sum+=v);
+    const rem=(sum/samples.length)*(total-doneCount);
+    return rem<1500?"Remaining: under 2s":"Remaining: ~"+fmtElapsed(rem);
+  }
   function paint(force){
     const now=Date.now();if(!force&&now-lastWrite<100)return;lastWrite=now;
     if(total>0){bar.max=total;bar.value=doneCount;bar.setAttribute("aria-valuenow",String(Math.round(doneCount/total*100)));countEl.textContent=doneCount+" of "+total+" "+unit+" done · "+(total-doneCount)+" left · "+Math.round(doneCount/total*100)+"%";}
     else{bar.removeAttribute("value");bar.removeAttribute("aria-valuenow");countEl.textContent="";}
     elEl.textContent=t0?("Elapsed "+fmtElapsed(now-t0)):"";
+    etaEl.textContent=active?etaText(now):"";
   }
+  function releaseLock(){if(lockHeld){lockHeld=false;WakeLock.release()}}
   cancelBtn.addEventListener("click",()=>{cancelled=true;cancelBtn.disabled=true;stageEl.textContent="Cancelling — finishing the current step safely…";paint(true)});
   return {
-    start(o){o=o||{};total=o.total||0;doneCount=0;unit=o.unit||"items";cancelled=false;active=true;t0=Date.now();
+    start(o){o=o||{};total=o.total||0;doneCount=0;unit=o.unit||"items";cancelled=false;active=true;indet=!(total>0);t0=Date.now();
+      samples=[];lastMarkAt=t0;lastMarkCount=0;
       wrap.classList.remove("hidden");stageEl.textContent=o.stage||"Working…";
       cancelBtn.classList.toggle("hidden",!o.cancellable);cancelBtn.disabled=false;
+      if(!lockHeld){lockHeld=true;WakeLock.acquire()}
       clearInterval(timer);timer=setInterval(()=>{if(active)paint(true)},500);paint(true)},
-    setTotal(n){if(n&&n!==total){total=n;paint(true)}},
-    update(n,stageText){doneCount=n;if(stageText)stageEl.textContent=stageText;paint(false)},
+    setTotal(n){if(n&&n!==total){total=n;indet=false;paint(true)}},
+    update(n,stageText){doneCount=n;markProgress();if(stageText)stageEl.textContent=stageText;paint(false)},
     stage(t){stageEl.textContent=t;paint(true)},
-    indeterminate(stageText){total=0;if(stageText)stageEl.textContent=stageText;paint(true)},
+    indeterminate(stageText){total=0;indet=true;if(stageText)stageEl.textContent=stageText;paint(true)},
     cancelled(){return cancelled},
-    done(){active=false;clearInterval(timer);if(total>0){doneCount=total;paint(true)}wrap.classList.add("hidden")},
-    fail(){active=false;clearInterval(timer);wrap.classList.add("hidden")}
+    done(){active=false;clearInterval(timer);releaseLock();if(total>0){doneCount=total;paint(true)}wrap.classList.add("hidden")},
+    fail(){active=false;clearInterval(timer);releaseLock();wrap.classList.add("hidden")}
   };
 }
 /* ---- accessibility fix-up: tools build their controls as HTML strings,
@@ -882,7 +968,7 @@ async function decodeFullImage(blob){
    full-resolution photos and processed canvases hostage. */
 let _toolCleanups=[];
 function onToolCleanup(fn){_toolCleanups.push(fn)}
-function runToolCleanups(){_opSeq++;terminateWorkers();if(window._calcPress)window._calcPress=null;const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
+function runToolCleanups(){_opSeq++;WakeLock.releaseAll();terminateWorkers();if(window._calcPress)window._calcPress=null;const fns=_toolCleanups;_toolCleanups=[];fns.forEach(f=>{try{f()}catch(e){}})}
 function fileMeta(f){return fmtBytes(f.size)}
 async function readBuf(f){return new Uint8Array(await f.arrayBuffer())}
 /* ---- file-type validation by magic bytes (Stage 2 security) ----
@@ -1203,6 +1289,7 @@ function applyTheme(t){
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
 $$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.dataset.lowmemSet==="on");renderSettings()}));
+$$("[data-wakelock-set]").forEach(b=>b.addEventListener("click",()=>{setWakeLockPref(b.dataset.wakelockSet==="on");renderSettings()}));
 /* Check for Updates: (1) ask the service worker to re-check its script, then
    (2) fetch the published page fresh (cache:"reload") and read its embedded
    APP_VERSION marker — the page and its version travel together, so this is
@@ -1243,6 +1330,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheetWrap").cl
 function renderSettings(){
   const f=getFavs().length,r=getRecent().length;
   $$("[data-lowmem-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lowmemSet===(getLowMem()?"on":"off")?"true":"false"));
+  $$("[data-wakelock-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wakelockSet===(getWakeLockPref()?"on":"off")?"true":"false"));
   const pi=$("#perfInfo");if(pi)pi.textContent="This device: "+(navigator.deviceMemory?("about "+navigator.deviceMemory+" GB RAM reported"):"RAM size not reported by this browser")+" · "+(navigator.hardwareConcurrency||"?")+" CPU cores · Automatic low-end protection: "+(lowEndDevice()?"on":"off")+" · Low-memory behaviour currently: "+(lowMemEffective()?"ON":"off")+".";
   const av=$("#appVersionLine");if(av)av.textContent="Version "+APP_VERSION;
   const iv=$("#installedVersionLine");if(iv)iv.textContent="Installed version: "+APP_VERSION;
@@ -1463,6 +1551,7 @@ async function downloadOfflinePack(){
   if(offlineBusy)return;
   if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");refreshOfflineStatus();return}
   offlineBusy=true; offlineCancel=false;
+  WakeLock.acquire(); /* long download: keep the screen awake until it finishes, is cancelled or fails (released on every exit path below) */
   const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn"), cancelBtn=$("#offlineCancelBtn");
   const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText");
   const total=OFFLINE_FILES.length, t0=Date.now();
@@ -1483,6 +1572,7 @@ async function downloadOfflinePack(){
     if(cancelBtn)cancelBtn.classList.add("hidden");
     setOfflineMsg("Couldn't open the offline cache on this device, so nothing was saved. Try again from the published site in Chrome.","err");
     if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+    WakeLock.release();
     offlineBusy=false; return;
   }
   let cancelled=false;
@@ -1506,13 +1596,14 @@ async function downloadOfflinePack(){
       ok++;
     }catch(e){failed.push(f)}
     if(bar){bar.value=i+1;bar.setAttribute("aria-valuenow",String(Math.round((i+1)/total*100)))}
-    if(txt)txt.textContent="Saving "+(i+1)+" of "+total+" files ("+Math.round((i+1)/total*100)+"%) · "+(total-i-1)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(Date.now()-t0)+" elapsed";
+    if(txt){const _doneN=i+1,_el=Date.now()-t0;const _eta=_doneN>=3?(" · ~"+fmtElapsed(_el/_doneN*(total-_doneN))+" remaining"):(_doneN>0?" · remaining: calculating…":"");txt.textContent="Saving "+_doneN+" of "+total+" files ("+Math.round(_doneN/total*100)+"%) · "+(total-_doneN)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(_el)+" elapsed"+_eta}
   }
   if(cancelBtn)cancelBtn.classList.add("hidden");
   if(txt)txt.textContent=(cancelled?"Cancelled: ":"Finished: ")+ok+" of "+total+" files saved in "+fmtElapsed(Date.now()-t0)+".";
   if(cancelled){
     setOfflineMsg("Download cancelled — "+ok+" of "+total+" new files were saved into the version "+APP_VERSION+" cache, and any previous version's pack is untouched and still works. Tap Download again to finish.","info");
     if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+    WakeLock.release();
     offlineBusy=false;
     refreshOfflineStatus();
     return;
@@ -1543,6 +1634,7 @@ async function downloadOfflinePack(){
     setOfflineMsg("Nothing could be saved — all "+total+" files failed. Any previous version's pack is untouched and still works. Check your connection and try again from the published site.","err");
   }
   if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+  WakeLock.release();
   offlineBusy=false;
   refreshOfflineStatus();
 }
@@ -2810,7 +2902,7 @@ function scanEditor(root,withCamera){
        The capture handler never touches the torch, so it stays on
        between consecutive pages. Pure getUserMedia APIs — works fully
        offline, no dependency. */
-    let torchOn=false,torchSupported=false,torchPending=false,camOpen=false;
+    let torchOn=false,torchSupported=false,torchPending=false,camOpen=false,camLockHeld=false;
     const torchBtn=root.querySelector("[data-torch]");
     function paintTorch(){
       if(!torchBtn)return;
@@ -2840,6 +2932,7 @@ function scanEditor(root,withCamera){
        lag on track.stop()). Used by Close camera and backgrounding. */
     async function stopCamera(){
       captureSeq++;camCaps=null;camOpen=false;
+      if(camLockHeld){camLockHeld=false;WakeLock.release()}
       const track=stream&&stream.getVideoTracks()[0];
       if(track&&torchOn){try{await track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}
       torchOn=false;torchPending=false;torchSupported=false;
@@ -2853,6 +2946,7 @@ function scanEditor(root,withCamera){
        stop the tracks immediately (which releases the camera + LED). */
     function shutdownCameraSync(){
       captureSeq++;camCaps=null;camOpen=false;
+      if(camLockHeld){camLockHeld=false;WakeLock.release()}
       const track=stream&&stream.getVideoTracks()[0];
       if(track&&torchOn){try{track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}
       torchOn=false;torchPending=false;torchSupported=false;
@@ -2887,7 +2981,7 @@ function scanEditor(root,withCamera){
            same cache entry). The torch always starts OFF. */
         torchOn=false;torchPending=false;torchSupported=false;
         try{const vtrack=stream.getVideoTracks()[0];const vcaps=vtrack&&vtrack.getCapabilities?vtrack.getCapabilities():{};torchSupported=vcaps.torch===true;if(vtrack)camCaps={track:vtrack,torch:torchSupported}}catch(e){torchSupported=false}
-        camOpen=true;paintTorch();
+        camOpen=true;if(!camLockHeld){camLockHeld=true;WakeLock.acquire()}paintTorch();
         video.srcObject=stream;await video.play();wrap.classList.remove("hidden");
         if(bar)bar.classList.add("hidden"); /* keep the preview and Capture/Close controls fully visible while framing */
         wrap.scrollIntoView({block:"start"});
