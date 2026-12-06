@@ -243,7 +243,7 @@ RENDER["delhi-metro"]=function(root){
  const hist=()=>loadJSON(HIS_KEY,[]);
  const metaLine="DMRC lines only · "+D.stations.length+" stations · "+D.lines.length+" lines · Data: "+esc(D.meta.source)+(D.meta.attribution?" · "+esc(D.meta.attribution):"")+" · verified "+esc(D.meta.verified)+" · dataset v"+esc(D.meta.version)+(D.meta.notes?" · "+esc(D.meta.notes):"");
  root.innerHTML=
- '<div class="panel"><p class="tool-desc">Plan a Delhi Metro journey offline — route, fare and map.</p><p class="kbd-note">'+metaLine+'</p>'
+ '<div class="panel"><p class="tool-desc">Plan a Delhi Metro journey offline — route, fare and map.</p>'
  +'<div style="position:relative"><label class="f">From<input type="text" data-from-input placeholder="Search station…" autocomplete="off" aria-label="From station"></label><div data-from-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div>'
  +'<div style="margin:8px 0"><button class="btn" data-swap aria-label="Swap source and destination">⇅ Swap</button></div>'
  +'<div style="position:relative"><label class="f">To<input type="text" data-to-input placeholder="Search station…" autocomplete="off" aria-label="To station"></label><div data-to-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div>'
@@ -256,6 +256,7 @@ RENDER["delhi-metro"]=function(root){
  +'<div class="panel" data-results hidden></div>'
  +'<div class="panel" data-mappanel hidden><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong>Network map</strong><span class="kbd-note">Schematic — not geographically accurate.</span><span style="flex:1"></span><button class="btn small" data-zoomin aria-label="Zoom in">+</button><button class="btn small" data-zoomout aria-label="Zoom out">−</button><button class="btn small" data-zoomreset>Reset zoom</button></div><div data-mapwrap style="overflow:hidden;touch-action:none;border:1px solid var(--line);border-radius:10px;background:var(--surface2);margin-top:8px"></div><div data-mapinfo class="kbd-note" style="margin-top:8px">Tap a station on the map for details.</div></div>'
  +'<div class="panel"><h2>Saved journeys</h2><div data-favs></div><h2 style="margin-top:14px">Recent journeys</h2><div data-hist></div><button class="btn small danger" data-clearhist>Clear journey history</button></div>'
+ +'<p class="kbd-note" data-metro-meta>'+metaLine+'</p>'
  +'<p class="kbd-note">Fares: DMRC distance slabs effective 25 Aug 2025. Confirm before travelling: <a href="https://delhimetrorail.com/" target="_blank" rel="noopener">delhimetrorail.com</a>. Live arrivals, disruptions and crowd levels are not available offline.</p>';
  const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
  const msg=(t,k)=>statusBox(q("[data-status]"),k||"info",esc(t));
@@ -399,7 +400,7 @@ RENDER["delhi-metro"]=function(root){
      const on=routeIds.has(s.id);
      const inter=(LINE_OF[s.id]||[]).length>1;
      svg+='<g data-station="'+s.id+'" style="cursor:pointer"><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(on?7:(inter?6:4.5))+'" style="fill:'+(on?"#ffffff":"var(--surface)")+';stroke:'+(inter?"var(--ink)":LINES[s.l[0]].color)+'" stroke-width="'+(on?3:2)+'"/>'
-       +(on||inter?'<text x="'+(s.x+10)+'" y="'+(s.y+4)+'" style="fill:var(--ink);font-size:13px;font-family:inherit">'+esc(s.n)+'</text>':"")+'</g>';
+       +(on?'<text x="'+(s.x+10)+'" y="'+(s.y+4)+'" style="fill:var(--ink);font-size:13px;font-family:inherit">'+esc(s.n)+'</text>':"")+'</g>';
    });
    if(fromId&&ST[fromId]) svg+='<circle cx="'+ST[fromId].x+'" cy="'+ST[fromId].y+'" r="11" fill="none" stroke="#2e7d32" stroke-width="2.5"/>';
    if(toId&&ST[toId]) svg+='<circle cx="'+ST[toId].x+'" cy="'+ST[toId].y+'" r="11" fill="none" stroke="#c62828" stroke-width="2.5"/>';

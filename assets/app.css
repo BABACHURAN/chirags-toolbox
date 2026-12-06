@@ -175,7 +175,8 @@ input[type="text"],input[type="number"],input[type="date"],input[type="password"
 textarea{resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 150px}
-.checkline{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:15px;cursor:pointer}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px;cursor:pointer}
+.checkline input[type="checkbox"],.checkline input[type="radio"]{flex:none;margin-top:2px}
 .filepick{border:1.5px dashed var(--line);border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;background:var(--surface)}
 .filepick:hover{border-color:var(--brand)}
 .filepick .fname{font-weight:600;word-break:break-all}
