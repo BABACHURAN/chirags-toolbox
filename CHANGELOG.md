@@ -2,6 +2,13 @@
 
 Development versions are listed separately from official GitHub releases. Intermediate versions are included in later releases; they need not be published independently. See [GitHub Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) for published packages.
 
+## 1.3.1 — Development update (branch feature/v1.3.1, not merged/deployed)
+- New: Delhi Metro Route & Fare Planner (Travel & Transport). Offline Dijkstra routing with fastest / fewest-interchanges / shortest-distance options, station search with aliases and Hindi names, DMRC fare calculator (25 Aug 2025 slabs, Sunday/holiday fares, smart-card/NCMC discounts, Airport Express pair fares), schematic SVG network map with zoom/pan/tap, saved journeys and recents (local only, managed in Settings → Privacy & data). Dataset: 244 stations, 9 DMRC lines, verified 2026-12-06 from Delhi Open Transit Data static GTFS (patched with Phase-4 openings). DMRC lines only — Rapid Metro Gurugram and the Noida Aqua Line are excluded at the owner's request. Offline pack grows 33 → 35 files, 5,907,145 → 6,109,135 bytes.
+- Redesigned AI Background Remover: Passport-style upload screen (no actions before a photo), tabbed editor (Background / Refine / Shadow / Export), tiled brush history (no full-resolution snapshot per stroke), original-pixel Restore, Turnstile/cloud flow unchanged (explicit consent, fresh token, no auto-retry).
+- Rebuilt Resume / CV Builder: Edit / Templates / Preview / Profiles tabs, structured data model with versioned migration from v1.3.0 profiles and backups, 6 genuinely distinct PDF templates rendered by a redesigned jsPDF engine (real miniature previews, pdf.js preview that matches the export, searchable text), fictional sample prefilled on first open (clearly labelled, Start blank available), ATS checklist and offline writing help. Latin-script export only.
+- Settings polish kept (7 categories); resume label overlap on narrow screens fixed by the redesign.
+- Known limitations: metro offline data may become outdated; Airport Express smart-card discount unverified (QR fare shown); brush history budget is bounded on very large images; Resume export is Latin-script only. Real-device acceptance testing pending. See V1.3.1_REPORT.md.
+
 ## 1.3.0 — Development update (on main)
 - New: standalone AI Background Remover with local mask editing (brush, feather, backgrounds, shadow, target-KB export). Reuses the shared Cloudflare/Turnstile integration; a photo uploads only after explicit confirmation and Turnstile verification.
 - New: offline Resume / CV Builder (3 templates, PDF export, profiles saved only on this device). Latin-script text only.
