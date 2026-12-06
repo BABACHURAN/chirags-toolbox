@@ -24,9 +24,9 @@ A free, offline-first browser toolbox for students and everyday productivity. No
 
 ## At a glance
 
-| 33 tools | 35 offline resources | 512 automated tests passed | 0 new production dependencies |
+| 33 tools | 35 offline resources | 512 local automated tests passed | 0 new production dependencies |
 | :---: | :---: | :---: | :---: |
-| Local-first productivity | 5.95 MiB download | v1.3.4 CI | Vanilla HTML, CSS & JS |
+| Local-first productivity | 5.95 MiB download | v1.3.4 local test run | Vanilla HTML, CSS & JS |
 
 Optional AI background removal uses an online service with explicit consent. Other local workflows are designed to work offline after the resource pack is downloaded.
 
@@ -34,7 +34,7 @@ Optional AI background removal uses an online service with explicit consent. Oth
 
 - **Settings finished:** System theme, Compact layout, Reduced motion, a start-screen choice, and Quick Access you can add, reorder and reset.
 - **Offline you can trust:** Verify and Repair for the offline pack, honest Offline Ready states, and an on-demand storage breakdown.
-- **Backup & diagnostics:** settings backup/restore, on-demand diagnostics, Copy bug report, and Metro map labels that no longer overlap.
+- **Backup & diagnostics:** settings backup/restore, on-demand diagnostics, Copy bug report, and improved collision-aware Metro map labels.
 
 [Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.4_REPORT.md)
 
@@ -49,7 +49,7 @@ Optional AI background removal uses an online service with explicit consent. Oth
 
 [Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.3_REPORT.md) · [CI evidence](https://github.com/BABACHURAN/chirags-toolbox/actions/runs/47612694255)
 
-Real-device acceptance remains pending.
+Selected Android workloads have been tested; full real-device acceptance remains pending.
 
 ## Explore the toolbox
 
@@ -82,15 +82,42 @@ Download the new version's pack after an update. Optional cloud background remov
 
 Vanilla JavaScript, HTML, CSS, WebAssembly and a service worker. Heavy libraries and tools load on demand; memory-conscious processing targets low-RAM phones.
 
-Historical user-reported results on a 4 GB Android device (earlier versions, not controlled v1.3.3 benchmarks):
+### v1.3.4 · Real-device benchmarks
 
-| Operation | Result |
-| --- | --- |
-| 10-page PDF generation | 5 s |
-| 58-page PDF generation | 21 s |
-| 91-page PDF generation | 47 s |
-| 91-page PDF compression | 45 MB → 4 MB in 25 s |
-| 750+ page PDF compression | 190 MB → 43 MB in 8 min |
+Device: POCO M5, 4 GB RAM. Informal user-reported timings and screenshot estimates; not controlled measurements or guaranteed performance.
+
+| Operation | Workload | Time | Output |
+| --- | --- | ---: | ---: |
+| PDF generation | Mixed-resolution photos | 2 s | — |
+| PDF generation | 50 photos, 1080p | 20 s | 21 MB |
+| PDF compression | 50 pages, 21 MB input | 10 s | 1.46 MB |
+| PDF generation | 101 pages, 1080p | ~66 s | 34 MB |
+| PDF compression | 101 pages, 34 MB input | ~10 s | 6 MB |
+| PDF to JPG | 101 pages, 300 DPI, 100% quality | 8 s | 71 MB |
+| Passport sheet | 300 copies of one photo | 2 s | 65 KB |
+| PDF merge | Five PDFs, 505 expected pages | ~1 s | 186 MB |
+
+The 50-page compression reduced file size by approximately **93%**, with no reported UI freezing. Merge output opened successfully; timing was informal and may exclude final saving.
+
+**Stress-test limitations:** Compressing the 186 MB, approximately 505-page merged PDF to a 20 MB target caused intermittent freezes and crashes. One large gallery import also skipped 12 of 52 selected photos. These workloads require further investigation; use smaller batches where practical.
+
+### Reproducible desktop benchmarks
+
+Headless Chromium, identical fixtures, median timings reported by the v1.3.4 implementation report.
+
+| Metric | v1.3.3 | v1.3.4 |
+| --- | ---: | ---: |
+| Cold startup | 199 ms | 200 ms |
+| Warm startup | 119 ms | 134 ms |
+| Scanner PDF generation | 481 ms | 486 ms |
+| Light PDF compression | 82 ms | 78 ms |
+| Metro route results | 71 ms | 61 ms |
+| Initial network payload | 458,958 B | 633,184 B |
+| Offline pack | 5.86 MiB | 5.95 MiB |
+
+The expanded Settings increased initial payload by 38%. Processing timings remain broadly comparable within benchmark variability. Final PR-based CI was blocked by a GitHub mergeability issue; 445 regression and 67 browser tests passed locally, and deployment was reported verified.
+
+[Benchmark data](benchmarks/) · [Benchmark harness](tools/benchmark.mjs) · [Detailed report](docs/reports/V1.3.4_REPORT.md)
 
 ## Repository layout
 
@@ -98,6 +125,7 @@ Historical user-reported results on a 4 GB Android device (earlier versions, not
 chirags-toolbox/
 ├── .github/             # CI workflows
 ├── assets/              # Tool modules, CSS, libraries, Metro data
+├── benchmarks/          # Benchmark results and fixture metadata
 ├── docs/                # Architecture and developer documentation
 │   └── reports/         # Historical release and audit reports
 ├── tests/               # Regression and browser tests
