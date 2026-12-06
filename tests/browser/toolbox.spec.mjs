@@ -166,10 +166,14 @@ test('resume: preview, selectable PDF, profile lifecycle and backup', async ({pa
   page.on('dialog', d=>d.accept());
   await openTool(page,'Resume / CV Builder');
   const root=page.locator('#toolBody');
+  const sheetYes=async()=>{await page.locator('#sheetYes').click()};
   await root.locator('[data-field="name"]').fill('Sample Student');
   await root.locator('[data-field="email"]').fill('student@example.test');
+  // Sections other than Personal start collapsed; expand Education first.
+  await root.locator('[data-toggle]').filter({ hasText: 'Education' }).click();
   await root.locator('[data-body="1"]').fill('Bachelor of Science\n2024 - 2027');
   await root.locator('[data-template]').selectOption('academic');
+  await root.locator('[data-tab="preview"]').click();
   await expect(root.locator('[data-preview] canvas').first()).toBeVisible({timeout:20000});
   await expect(root.locator('[data-pages]')).toContainText('1 page');
   const dl=page.waitForEvent('download');
@@ -187,6 +191,7 @@ test('resume: preview, selectable PDF, profile lifecycle and backup', async ({pa
   },Array.from(data));
   expect(extracted).toContain('Sample Student');
   expect(extracted).toContain('Bachelor of Science');
+  await root.locator('[data-tab="profiles"]').click();
   await root.locator('[data-profile-name]').fill('Student');
   await root.locator('[data-save]').click();
   await expect(root.locator('[data-profiles]')).toHaveValue('Student');
@@ -195,17 +200,24 @@ test('resume: preview, selectable PDF, profile lifecycle and backup', async ({pa
   await expect(root.locator('[data-profiles]')).toHaveValue('Copy');
   await root.locator('[data-profile-name]').fill('Renamed');
   await root.locator('[data-rename]').click();
+  await root.locator('[data-tab="edit"]').click();
   await root.locator('[data-field="name"]').fill('Changed');
+  await root.locator('[data-tab="profiles"]').click();
   await root.locator('[data-load]').click();
+  await sheetYes(); // unsaved-changes confirmation sheet
   await expect(root.locator('[data-field="name"]')).toHaveValue('Sample Student');
   const backup=page.waitForEvent('download');
   await root.locator('[data-backup]').click();
   const json=JSON.parse(await fs.readFile(await (await backup).path(),'utf8'));
   expect(json.contact.name).toBe('Sample Student');
+  await root.locator('[data-tab="edit"]').click();
   await root.locator('[data-field="name"]').fill('Changed again');
+  await root.locator('[data-tab="profiles"]').click();
   await root.locator('[data-file]').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(json))});
+  await sheetYes(); // unsaved-changes confirmation sheet
   await expect(root.locator('[data-field="name"]')).toHaveValue('Sample Student');
   await root.locator('[data-delete]').click();
+  await sheetYes(); // delete confirmation sheet
   expect(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('ptb-resume-profiles'))))).toEqual(['Student']);
 });
 
@@ -226,17 +238,16 @@ test('background remover: explicit consent, verified upload, local brush and off
   });
   await root.locator('[data-photo]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:png});
   await expect(root.locator('[data-remove]')).toBeEnabled();
-  expect(calls).toBe(0);
-  page.once('dialog',d=>d.dismiss());
+  // No upload before the styled confirmation is accepted.
   await root.locator('[data-remove]').click();
   expect(calls).toBe(0);
-  page.once('dialog',d=>d.accept());
-  await root.locator('[data-remove]').click();
+  await page.locator('#sheetYes').click();
   await expect(root.locator('[data-status]')).toContainText('Background removed.',{timeout:20000});
   expect(calls).toBe(1);expect(token).toBe('mock-token');
   await context.setOffline(true);
   await root.locator('[data-brush]').selectOption('restore');
   const canvas=root.locator('[data-preview]');
+  await canvas.scrollIntoViewIfNeeded(); // the editor sits below the fold at 1280x720; mouse coords are viewport-relative
   const rect=await canvas.boundingBox();
   await page.mouse.move(rect.x+rect.width*.15,rect.y+rect.height*.15);
   await page.mouse.down();await page.mouse.move(rect.x+rect.width*.25,rect.y+rect.height*.2,{steps:5});await page.mouse.up();
@@ -245,6 +256,7 @@ test('background remover: explicit consent, verified upload, local brush and off
   await expect(root.locator('[data-redo]')).toBeEnabled();
   await root.locator('[data-redo]').click();
   await root.locator('[data-mode]').selectOption('linear');
+  await root.locator('[data-tab="export"]').click();
   const dl=page.waitForEvent('download');
   await root.locator('[data-export]').click();
   expect(await (await dl).failure()).toBeNull();
@@ -261,6 +273,7 @@ test('background remover: cancelled verification never uploads',async({page})=>{
   await root.locator('[data-photo]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:await syntheticPng(page,320,240)});
   await expect(root.locator('[data-remove]')).toBeEnabled();
   await root.locator('[data-remove]').click();
+  await page.locator('#sheetYes').click();
   await expect(root.locator('[data-photo]')).toBeDisabled();
   await root.locator('[data-cancel]').click();
   await expect(root.locator('[data-photo]')).toBeEnabled();
@@ -280,4 +293,192 @@ test('settings: seven categories collapsed, original preferences work',async({pa
   await expect(settings.locator('[data-theme-set="dark"]')).toHaveAttribute('aria-pressed','true');
   await settings.locator('[data-theme-set="light"]').click();
   await expect(settings.locator('[data-theme-set="light"]')).toHaveAttribute('aria-pressed','true');
+});
+
+// v1.3.1 Delhi Metro Route & Fare Planner. No network access in tests.
+async function pickMetroStation(page, sel, query, id) {
+  const root = page.locator('#toolBody');
+  await root.locator(sel).fill(query);
+  const btn = root.locator(`[data-id="${id}"]`).first();
+  await expect(btn).toBeVisible();
+  // Plain .click() is flaky here: the input's blur timer clears the
+  // suggestion list 200 ms after mousedown, which can detach the button
+  // mid-click. A direct DOM click is deterministic.
+  await btn.evaluate(el => el.click());
+  await expect(root.locator(sel)).toHaveValue(/./);
+}
+
+test('metro: commute journey, fare, swap and same-station validation', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await expect(root.locator('[data-from-input]')).toBeVisible();
+  await pickMetroStation(page, '[data-from-input]', 'Mohit Sharma', 'major-mohit-sharma-rajender-nagar');
+  await pickMetroStation(page, '[data-to-input]', 'Welcome', 'welcome');
+  await root.locator('[data-find]').click();
+  const res = root.locator('[data-results]');
+  await expect(res).toContainText('₹32');
+  await expect(res).toContainText('8 stations');
+  await expect(res).toContainText('8.0 km');
+  await expect(res).toContainText('Red Line');
+  // Swap exchanges the journey.
+  await root.locator('[data-swap]').click();
+  await expect(root.locator('[data-from-input]')).toHaveValue('Welcome');
+  await expect(root.locator('[data-to-input]')).toHaveValue('Major Mohit Sharma Rajender Nagar');
+  // Same station is blocked.
+  await pickMetroStation(page, '[data-to-input]', 'Welcome', 'welcome');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-status]')).toContainText('same station');
+});
+
+test('metro: search aliases, routing engine and fare rules (test hook)', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  // The module loads lazily after the catalogue click; wait for its UI so
+  // RENDER['delhi-metro'] (and the _test hook) is registered.
+  await expect(page.locator('#toolBody [data-from-input]')).toBeVisible();
+  const out = await page.evaluate(() => {
+    const T = RENDER['delhi-metro']._test;
+    const names = q => T.searchStations(q).map(s => s.id);
+    const r = (a, b, m) => T.dijkstra(a, b, m || 'shortest');
+    const fare = (route, o) => T.fareFor(route, o);
+    return {
+      huda: names('huda'),
+      connaught: names('connaught place'),
+      kashmiri: names('kashmiri gate'),
+      slab3weekday: T.slabFare(3, false),
+      slab3sunday: T.slabFare(3, true),
+      slab36: T.slabFare(36, false),
+      airport: fare(r('new-delhi', 'igi-airport'), { ticket: 'token', day: 'weekday' }).fare,
+      airportCard: fare(r('new-delhi', 'igi-airport'), { ticket: 'card', day: 'weekday' }).fare,
+      airportSunday: fare(r('new-delhi', 'igi-airport'), { ticket: 'token', day: 'holiday' }).fare,
+      mixed: fare(r('rajiv-chowk', 'dwarka-sector-21'), { ticket: 'token', day: 'weekday' }).fare,
+      commuteCardPeak: fare(r('major-mohit-sharma-rajender-nagar', 'welcome'), { ticket: 'card', day: 'weekday', offpeak: false }).fare,
+      commuteCardOffpeak: fare(r('major-mohit-sharma-rajender-nagar', 'welcome'), { ticket: 'card', day: 'weekday', offpeak: true }).fare,
+      commuteSunday: fare(r('major-mohit-sharma-rajender-nagar', 'welcome'), { ticket: 'token', day: 'holiday' }).fare,
+      magentaGap: r('krishna-park-extension', 'deepali-chowk'),
+      ring: r('majlis-park', 'shiv-vihar'),
+      alts: T.findAlternatives('rithala', 'noida-electronic-city').length,
+    };
+  });
+  expect(out.huda).toContain('millennium-city-centre');
+  expect(out.connaught).toContain('rajiv-chowk');
+  expect(out.kashmiri).toContain('kashmere-gate');
+  expect(out.slab3weekday).toBe(21);
+  expect(out.slab3sunday).toBe(11);
+  expect(out.slab36).toBe(64);
+  expect(out.airport).toBe(64);
+  expect(out.airportCard).toBe(64); // no verified card discount on Airport Express
+  expect(out.airportSunday).toBe(64); // no Sunday discount on Airport Express
+  expect(out.mixed).toBe(75); // Airport ₹64 + main-network ₹11
+  expect(out.commuteCardPeak).toBe(29); // ₹32 less 10%
+  expect(out.commuteCardOffpeak).toBe(26); // ₹32 less 20%
+  expect(out.commuteSunday).toBe(21);
+  expect(out.magentaGap.km).toBeGreaterThan(20); // gap not crossed directly
+  expect(out.magentaGap.stations.length).toBe(20);
+  expect(out.ring.stations.length - 1).toBe(11);
+  expect(out.alts).toBeGreaterThanOrEqual(2);
+});
+
+test('metro: airport express fare in the UI, saved journeys and history', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'New Delhi', 'new-delhi');
+  await pickMetroStation(page, '[data-to-input]', 'IGI Airport', 'igi-airport');
+  await root.locator('[data-find]').click();
+  const res = root.locator('[data-results]');
+  await expect(res).toContainText('₹64');
+  await expect(res).toContainText('Airport Express');
+  // Save the journey; it survives a reload.
+  await root.locator('[data-savejourney]').click();
+  await expect(root.locator('[data-favs]')).toContainText('New Delhi → IGI Airport');
+  await expect(root.locator('[data-hist]')).toContainText('New Delhi → IGI Airport');
+  await page.reload();
+  await openTool(page, 'Delhi Metro');
+  await expect(page.locator('#toolBody [data-favs]')).toContainText('New Delhi → IGI Airport');
+  await expect(page.locator('#toolBody [data-hist]')).toContainText('New Delhi → IGI Airport');
+  // Clear history removes recent journeys but keeps favourites.
+  await page.locator('#toolBody [data-clearhist]').click();
+  await expect(page.locator('#toolBody [data-hist]')).toContainText('No recent journeys yet');
+  await expect(page.locator('#toolBody [data-favs]')).toContainText('New Delhi → IGI Airport');
+  // Favourite can be deleted.
+  await page.locator('#toolBody [data-favdel]').first().click();
+  await expect(page.locator('#toolBody [data-favs]')).toContainText('No saved journeys yet');
+});
+
+test('metro: map renders, station tap, zoom reset; no overflow at mobile widths', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  const circles = await wrap.locator('svg g[data-station]').count();
+  expect(circles).toBe(244);
+  await wrap.locator('svg g[data-station="rajiv-chowk"]').click();
+  await expect(root.locator('[data-mapinfo]')).toContainText('Rajiv Chowk');
+  const vb0 = await wrap.locator('svg').getAttribute('viewBox');
+  await root.locator('[data-zoomin]').click();
+  const vb1 = await wrap.locator('svg').getAttribute('viewBox');
+  expect(vb1).not.toBe(vb0);
+  await root.locator('[data-zoomreset]').click();
+  expect(await wrap.locator('svg').getAttribute('viewBox')).toBe(vb0);
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('metro: offline cold start (no network) still routes and prices', async ({ page, context }) => {
+  test.setTimeout(180000); // the 6 MB pack download + hash verification is slow on this VM
+  await openTool(page, 'Delhi Metro');
+  // The app's offline model needs the pack downloaded once while online.
+  await page.goto('/index.html');
+  await page.locator('#headerSettingsBtn').click();
+  const settings = page.locator('#settingsView');
+  await settings.locator('details > summary', { hasText: 'Offline' }).click();
+  await settings.locator('#offlineDownloadBtn').click();
+  await expect(settings.locator('#offlineStatus')).toContainText('Offline Ready', { timeout: 120000 });
+  await context.setOffline(true);
+  await page.reload();
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Rithala', 'rithala');
+  await pickMetroStation(page, '[data-to-input]', 'Noida Electronic City', 'noida-electronic-city');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-results]')).toContainText('₹');
+  await expect(root.locator('[data-results]')).toContainText('interchange');
+});
+
+// v1.3.1 Resume redesign: sample prefill + 360px label layout.
+test('resume: sample prefilled and labelled, Start blank clears it; no label overlap at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Resume / CV Builder');
+  const root = page.locator('#toolBody');
+  await expect(root.locator('.rs-sample')).toContainText('Sample resume — replace with your details');
+  await expect(root.locator('[data-field="name"]')).toHaveValue('Aarav Sharma');
+  // Section heading label sits above its input (no overlap) at 360px.
+  const overlap = await root.evaluate(() => {
+    const bad = [];
+    document.querySelectorAll('[data-heading]').forEach(inp => {
+      const span = inp.closest('label').querySelector('span');
+      const s = span.getBoundingClientRect(), i = inp.getBoundingClientRect();
+      if (s.bottom > i.top + 1) bad.push(inp.dataset.heading);
+    });
+    return { bad, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  expect(overlap.bad).toEqual([]);
+  expect(overlap.overflow).toBeLessThanOrEqual(0);
+  await root.locator('[data-act="sample-clear"]').click();
+  await expect(root.locator('[data-field="name"]')).toHaveValue('');
+  await expect(root.locator('.rs-sample')).toHaveCount(0);
+});
+
+// v1.3.1 Background Remover redesign: upload screen first, no actions before a photo.
+test('background remover: upload screen has no Remove button before a photo', async ({ page }) => {
+  await openTool(page, 'AI Background Remover');
+  const root = page.locator('#toolBody');
+  await expect(root.getByText('Add a photo')).toBeVisible();
+  await expect(root.locator('[data-remove]')).toBeHidden();
+  await expect(root.locator('[data-cancel]')).toBeHidden();
+  const png = await syntheticPng(page, 320, 240);
+  await root.locator('[data-photo]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await expect(root.locator('[data-remove]')).toBeVisible();
 });

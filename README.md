@@ -3,15 +3,18 @@
 A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.0 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+**Current source version:** 1.3.1 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
 
-**v1.3.0 adds:** standalone AI Background Remover (with local mask editing) and an offline Resume / CV Builder, plus Settings grouped into seven categories.
+**v1.3.1 adds:** Delhi Metro Route & Fare Planner (offline Dijkstra routing, DMRC fares, network map, saved journeys — DMRC lines only) and a professional UI/UX + Resume Engine overhaul: redesigned AI Background Remover (tabbed editor, tiled brush history) and a rebuilt Resume / CV Builder (4 tabs, structured data, 6 real PDF templates, real pdf.js preview, fictional sample prefilled on first open).
 
 **Technology:** Vanilla JavaScript · HTML · CSS · WebAssembly · PWA
 
 Made with ❤️ Chirag (baba_churan)
 
-## Tools (30)
+## Tools (33)
+
+### Travel & Transport
+Delhi Metro — Route & Fare Planner (offline; DMRC lines only)
 
 ### Audit & Excel
 Excel to PDF · Excel/CSV Analyzer · Duplicate Row Finder · Missing Value
@@ -24,14 +27,14 @@ PDF Signature · PDF Page Organizer · PDF N-up
 
 ### Images
 Compress, Resize and Convert Images · Blur/Redact Screenshot ·
-Remove Photo Metadata · Passport Photo Studio
+Remove Photo Metadata · Passport Photo Studio · AI Background Remover
 
 ### Tuition & Utilities
 Receipt Generator · QR Code Generator · CSV Charts
 
 ### Calculators & Student Tools
 Scientific Calculator · Assignment Front Page Generator ·
-Unit Converter + Scientific Constants · Graph Plotter
+Unit Converter + Scientific Constants · Graph Plotter · Resume / CV Builder
 
 ## Installation and offline use
 
@@ -46,7 +49,7 @@ Unit Converter + Scientific Constants · Graph Plotter
 
 - Files are processed locally in your browser (JavaScript/WebAssembly).
 - Internet is needed for the first load, updates and the offline pack.
-- One optional exception: Passport Photo Studio background removal uploads
+- One optional exception: Passport Photo Studio and AI Background Remover background removal uploads
   the chosen photo to a Cloudflare Worker only when you explicitly request
   background removal and complete Turnstile verification. Keeping the original stays on-device. Retention by
   Cloudflare is governed by their policies; no zero-retention claim is made.
@@ -61,11 +64,13 @@ Unit Converter + Scientific Constants · Graph Plotter
 ## Architecture
 
 Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
-all 32 tools are lazy-loaded through 17 tool modules; expensive work uses Web Workers where
+all 33 tools are lazy-loaded through 20 tool modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.3.0`) ; offline packs are per-version, so after an update the new version
-needs its own offline download before it is offline-ready.
+(`chirags-toolbox-v1.3.1`) ; offline packs are per-version, so after an update the new version
+needs its own offline download before it is offline-ready. The Delhi Metro dataset
+(`assets/metro-data.js`, 244 stations, 9 DMRC lines) is a separate data file bundled
+with the offline pack — no new production dependency.
 
 Shared CSS lives in `assets/app.css`, and the reusable Cloudflare integration in `assets/cloud-api.js`. The development-time `tools/generate-manifest.mjs` regenerates resource hashes. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
@@ -91,6 +96,13 @@ Android phone. Not guaranteed for every device or file.
   feature.
 - Hindi/Devanagari text in generated documents is rendered with device
   fonts where standard PDF fonts cannot encode it.
+- The Resume / CV Builder exports Latin-script text only; on first open it
+  shows a clearly labelled fictional sample resume — replace it with your
+  details (Start blank is one tap away). Saved profiles load instead.
+- Delhi Metro data is bundled offline and may become outdated after network
+  extensions or fare revisions; fares are estimates — confirm at
+  delhimetrorail.com. DMRC lines only: Rapid Metro Gurugram and the Noida
+  Aqua Line are not included. Live arrivals and disruptions are out of scope.
 - Torch, camera resolution and install prompts depend on device/browser
   support.
 

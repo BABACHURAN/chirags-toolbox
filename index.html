@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
@@ -181,6 +181,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page and resume profiles, plus a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Saved metro journeys</b><p>Favourite and recent Delhi Metro journeys saved in the Route &amp; Fare Planner on this device.</p></div><button class="btn danger" id="clearMetroBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries and the QPDF engine) stored in the browser cache. The app shell stays cached.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
       <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
@@ -199,7 +200,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.0</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.1</p></div></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
@@ -693,7 +694,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.3.1";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -872,6 +873,7 @@ const ICONS={
   ruler:'<rect x="2.5" y="9" width="19" height="6.5" rx="1"/><path d="M6.5 9v3M10.5 9v3M14.5 9v3M18.5 9v3"/>',
   graph:'<path d="M4 3v18h17"/><circle cx="9" cy="14.5" r="1.5"/><circle cx="13.5" cy="9" r="1.5"/><circle cx="18" cy="11.5" r="1.5"/><path d="M9 14.5l4.5-5.5 4.5 2.5"/>',
   idphoto:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 19.2c.9-3 3-4.4 5.7-4.4s4.8 1.4 5.7 4.4"/>',
+  metro:'<rect x="6" y="2.5" width="12" height="13" rx="3"/><path d="M6 9.5h12"/><path d="M9.5 13h.01M14.5 13h.01"/><path d="M8 15.5V21M16 15.5V21M5 21h14"/>',
 };
 function icon(name,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.pdf)+'</svg>'}
 const CATS=[
@@ -882,6 +884,7 @@ const CATS=[
   {id:"student",name:"Student Tools",sub:"Assignment covers and college paperwork"},
   {id:"tuition",name:"Tuition",sub:"Receipts, QR codes and fee charts"},
   {id:"calc",name:"Calculators",sub:"Everyday maths, done on-device"},
+  {id:"travel",name:"Travel & Transport",sub:"Delhi Metro routes, fares and timings"},
 ];
 const TOOLS=[
   {id:"tagbag",cat:"audit",icon:"tag",name:"TAG_BAG Generator",desc:"Tata expiry audit: extract tags from the audit file, enter physical weights, export the exact TAG_BAG.xlsx.",kw:"tata expiry audit tags bag weight"},
@@ -906,16 +909,17 @@ const TOOLS=[
   {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",short:"Image Tools",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
   {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
   {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
-  {id:"background-remover",cat:"images",icon:"img",name:"AI Background Remover",desc:"Remove backgrounds online, refine the subject and export locally.",kw:"remove background transparent png cutout ai photo"},
+  {id:"background-remover",cat:"images",icon:"img",name:"AI Background Remover",short:"Remove BG",desc:"Remove backgrounds online, refine the subject and export locally.",kw:"remove background transparent png cutout ai photo"},
   {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",desc:"Make exact-size passport & ID photos: optional AI background removal, white/blue/red backgrounds, crop & align, and print-ready sheets (PDF/JPG/PNG) at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
   {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",desc:"18 unit categories with correct factors, plus CODATA / SI scientific constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
   {id:"graph-plotter",cat:"science",icon:"graph",name:"Graph Plotter",desc:"Enter your readings, name the axes, and get the graph with best-fit line, slope and equation — automatically.",kw:"graph plotter scatter best fit slope regression log semilog chart observations lab"},
-  {id:"resume",cat:"student",icon:"doc",name:"Resume / CV Builder",desc:"Build a text-based student resume offline with templates, profiles and PDF export.",kw:"ats resume cv curriculum vitae internship job"},
+  {id:"resume",cat:"student",icon:"doc",name:"Resume / CV Builder",short:"Resume",desc:"Build a text-based student resume offline with templates, profiles and PDF export.",kw:"ats resume cv curriculum vitae internship job"},
   {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
   {id:"receipt",cat:"tuition",icon:"receipt",name:"Receipt Generator",desc:"Clean fee receipt PDF with the amount written in words.",kw:"fee payment receipt lalit tuition"},
   {id:"qr",cat:"tuition",icon:"qr",name:"QR Code Generator",desc:"QR codes for links, text or contact cards — PNG and SVG.",kw:"qr code link contact"},
   {id:"charts",cat:"tuition",icon:"chart",name:"CSV Charts",desc:"Bar, line and pie charts from CSV / Excel columns, saved as PNG.",kw:"graph chart fees collection plot"},
   {id:"scicalc",cat:"calc",icon:"calc",name:"Scientific Calculator",desc:"Trig, logs, powers, factorials and brackets — with DEG/RAD, Ans and history.",kw:"calculator maths scientific sin cos tan log trigonometry"},
+  {id:"delhi-metro",cat:"travel",icon:"metro",name:"Delhi Metro",desc:"Route & Fare Planner — fastest, fewest interchanges or shortest route, with fares, a network map and saved journeys. Fully offline.",kw:"delhi metro route fare dmrc station journey planner airport express"},
 ];
 const TOOLMAP={}; TOOLS.forEach(t=>TOOLMAP[t.id]=t);
 
@@ -926,8 +930,8 @@ function getRecent(){try{return JSON.parse(localStorage.getItem("ptb-recent")||"
 function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,4);try{localStorage.setItem("ptb-recent",JSON.stringify(r))}catch(e){}}
 function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
-const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc"};
-const SHORT={"resume":"Resume","background-remover":"Remove BG","scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo"};
+const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc",travel:"metro"};
+const SHORT={"resume":"Resume","background-remover":"Remove BG","scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo","delhi-metro":"Metro"};
 let expandedCats=new Set();
 /* v1.2.3: the fallback no longer slices the first word to 7 chars —
    that is what rendered "Passport Photo Studio" as "Passpor". It now
@@ -1191,6 +1195,7 @@ const _shS=$("#shareBtnSettings");if(_shS)_shS.addEventListener("click",()=>shar
 const _shH=$("#shareBtnHome");if(_shH)_shH.addEventListener("click",()=>shareToolbox($("#shareMsgHome")));
 $("#clearFavsBtn").addEventListener("click",()=>confirmSheet("Clear favourites?","All starred tools will be unstarred. This only affects this device.","Clear favourites",()=>{setFavs([]);renderSettings()}));
 $("#clearRecentBtn").addEventListener("click",()=>confirmSheet("Clear recent tools?","The Recent tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderSettings()}));
+const _cmb=$("#clearMetroBtn");if(_cmb)_cmb.addEventListener("click",()=>confirmSheet("Clear saved metro journeys?","Favourite journeys and recent metro searches saved in the Delhi Metro planner will be deleted from this device. Tools and other data are not affected.","Clear journeys",()=>{let had=false;try{had=!!(localStorage.getItem("ptb-metro-favs")||localStorage.getItem("ptb-metro-history"));localStorage.removeItem("ptb-metro-favs");localStorage.removeItem("ptb-metro-history")}catch(e){}renderSettings();dataReport(had?"Cleared: saved metro journeys were deleted from this device.":"No saved metro journeys were stored, so nothing was cleared.")}));
 
 /* ============ Privacy & data controls (Stage 5) ============
    Every destructive action goes through confirmSheet first, performs
@@ -1340,7 +1345,7 @@ initServiceWorker();
    byte-identical duplicate of assets/qpdf.js (same SHA-256),
    so it is gone: qpdf.js is listed once, in OFFLINE_FILES. */
 const OFFLINE_LIBS=["assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js"];
-const OFFLINE_TOOLS=["assets/tool-resume.js","assets/tool-background-remover.js","assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/cloud-api.js","assets/tool-passport.js","assets/tool-spreadsheet.js","assets/tool-pdf-tools.js","assets/tool-scanner.js","assets/tool-image-tools.js"];
+const OFFLINE_TOOLS=["assets/tool-resume.js","assets/tool-background-remover.js","assets/tool-delhi-metro.js","assets/metro-data.js","assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/cloud-api.js","assets/tool-passport.js","assets/tool-spreadsheet.js","assets/tool-pdf-tools.js","assets/tool-scanner.js","assets/tool-image-tools.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/app.css","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
 const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
 const STAGING_CACHE_NAME=APP_CACHE_NAME+"-staging";
@@ -1348,7 +1353,7 @@ const LEGACY_CACHE_PREFIX="chirags-toolbox-";
 /* Resources of tools and libraries removed in earlier versions (Lab
    Calculator, ExcelJS): purged from every cache during migration and
    when the pack is cleared, so removed code never lingers on a device. */
-const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/lib-1.js","assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js","assets/lib-9.js"];
+const OBSOLETE_RESOURCES=["assets/tool-lab-calc.js","assets/tool-question-paper.js","assets/lib-1.js","assets/lib-6.js","assets/lib-7.js","assets/lib-9.js"];
 /* SHA-256 fingerprints (hex) of the offline files, keyed by canonical
    path. index.html is deliberately absent — a file cannot carry its own
    fingerprint. The manifest and icons are generated at deployment time;
@@ -1371,8 +1376,10 @@ const OFFLINE_HASHES={
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"2ad89ed71e6cb3b6ba477a9651cecb3c978065cb4af59d7cc5ea3f2690750c7c",
-  "assets/tool-background-remover.js":"50149fe7f0196a17a47ad99dd111259c8654c6ad48033681e74f5c857849dc09",
+  "assets/tool-resume.js":"231a6b4e2c62cf7aed7067b5806438656c92bb98d1a16926d7676705f5abc56f",
+  "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
+  "assets/tool-delhi-metro.js":"41c8afad957e86b1611119c9881ea9ad6a937e23598a9a4b0f295683344bcdd3",
+  "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
   "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
   "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
@@ -1789,11 +1796,11 @@ function takeHandoff(id){const f=handoff[id];delete handoff[id];return f||null}
    step) and register themselves on the shared RENDER table. Every other
    tool also renders only on open, and each heavy library loads only
    inside the tool/action that needs it. */
-const TOOL_MODULES={"resume":"assets/tool-resume.js","background-remover":"assets/tool-background-remover.js","scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js","passport-photo":"assets/tool-passport.js","analyzer":"assets/tool-spreadsheet.js","duplicates":"assets/tool-spreadsheet.js","missing":"assets/tool-spreadsheet.js","compare":"assets/tool-spreadsheet.js","excel-pdf":"assets/tool-spreadsheet.js","tagbag":"assets/tool-spreadsheet.js","merge":"assets/tool-pdf-tools.js","split":"assets/tool-pdf-tools.js","compress":"assets/tool-pdf-tools.js","pdf-images":"assets/tool-pdf-tools.js","pagenumbers":"assets/tool-pdf-tools.js","protect":"assets/tool-pdf-tools.js","unlock":"assets/tool-pdf-tools.js","scanner":"assets/tool-scanner.js","photo-pdf":"assets/tool-scanner.js","img-tools":"assets/tool-image-tools.js","redact":"assets/tool-image-tools.js","metadata":"assets/tool-image-tools.js","charts":"assets/tool-image-tools.js"};
+const TOOL_MODULES={"resume":"assets/tool-resume.js","background-remover":"assets/tool-background-remover.js","delhi-metro":"assets/tool-delhi-metro.js","scicalc":"assets/tool-scicalc.js","qr":"assets/tool-qr.js","receipt":"assets/tool-receipt.js","watermark":"assets/tool-pdf-watermark.js","pdf-sign":"assets/tool-pdf-sign.js","pdf-organizer":"assets/tool-pdf-organizer.js","pdf-nup":"assets/tool-pdf-nup.js","frontpage":"assets/tool-frontpage.js","unit-converter":"assets/tool-unit-converter.js","graph-plotter":"assets/tool-graph-plotter.js","passport-photo":"assets/tool-passport.js","analyzer":"assets/tool-spreadsheet.js","duplicates":"assets/tool-spreadsheet.js","missing":"assets/tool-spreadsheet.js","compare":"assets/tool-spreadsheet.js","excel-pdf":"assets/tool-spreadsheet.js","tagbag":"assets/tool-spreadsheet.js","merge":"assets/tool-pdf-tools.js","split":"assets/tool-pdf-tools.js","compress":"assets/tool-pdf-tools.js","pdf-images":"assets/tool-pdf-tools.js","pagenumbers":"assets/tool-pdf-tools.js","protect":"assets/tool-pdf-tools.js","unlock":"assets/tool-pdf-tools.js","scanner":"assets/tool-scanner.js","photo-pdf":"assets/tool-scanner.js","img-tools":"assets/tool-image-tools.js","redact":"assets/tool-image-tools.js","metadata":"assets/tool-image-tools.js","charts":"assets/tool-image-tools.js"};
 /* Shared modules a tool needs loaded BEFORE its own module (v1.2.6):
    Passport Photo Studio uses the shared cloud module for its one
    cloud step; every other tool is self-contained. */
-const TOOL_DEPS={"background-remover":["assets/cloud-api.js"],"passport-photo":["assets/cloud-api.js"]};
+const TOOL_DEPS={"background-remover":["assets/cloud-api.js"],"passport-photo":["assets/cloud-api.js"],"delhi-metro":["assets/metro-data.js"]};
 const RENDER={};
 
 /* ============ shared spreadsheet loading ============ */
