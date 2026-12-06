@@ -1,4 +1,4 @@
-# Dependency Inventory — Chirag's Toolbox v1.3.3
+# Dependency Inventory — Chirag's Toolbox v1.3.4
 
 All libraries are bundled locally (no runtime CDN) and lazy-loaded where practical.
 Versions below are taken from the bundled files themselves and verified against
@@ -53,6 +53,10 @@ and jsPDF generates simple documents/tables.
 - CSV exports neutralise spreadsheet formula injection.
 - Offline assets are versioned (`?v=<APP_VERSION>`), SHA-256 verified before
   caching, staged, and promoted atomically; see `sw.js`.
+
+## v1.3.4 — no new production dependencies
+
+v1.3.4 is a Settings-completion release (System theme, compact layout, reduced motion, start screen, independent Quick Access, offline Verify/Repair, storage breakdown, tool defaults, per-tool reset, settings backup/restore, diagnostics, Copy bug report, real preference migration, Metro measured-bounds labels) plus the first benchmark harness (`tools/benchmark.mjs`, dev-only, Playwright). No library added, removed or upgraded.
 
 ## v1.3.3 — no new production dependencies
 
