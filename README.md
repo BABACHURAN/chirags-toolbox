@@ -1,140 +1,155 @@
+<div align="center">
+
+<img src="icon.svg" width="88" alt="Chirag's Toolbox logo">
+
 # Chirag's Toolbox
 
-A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
+**33 tools. One lightweight workspace.**
 
-**Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.3 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+PDFs · Scanning · Images · Spreadsheets · Study · Delhi Metro
 
-**v1.3.3 adds:** Global UI cleanup across all 33 tools (concise copy + progressive disclosure), a redesigned Document Scanner, a fixed Delhi Metro map (auto-fit, collision-aware labels, Journey/Network modes, route diagram), a new Home (title, Quick Access with Edit, Recent Tools), a Tools catalogue with filter chips and one-line blurbs, redesigned Settings rows, and future-proof architecture (central registry, shared components, versioned preferences, resource packs — see ADDING_NEW_TOOLS.md). No new tools; no behaviour, fare, routing, data or default changes.
+[**Open Toolbox ↗**](https://babachuran.github.io/chirags-toolbox/) · [Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Report an issue](https://github.com/BABACHURAN/chirags-toolbox/issues)
 
-**v1.3.2 fixes:** Delhi Metro dataset text moved to the bottom of the tool; the network map labels only the selected route's stations; Document Scanner draft checkboxes are compact and first-line aligned; Resume section overflow (•••) menu no longer clipped on collapsed sections.
+![Source version](https://img.shields.io/badge/source-v1.3.3-2563eb?style=flat-square)
+![Tools](https://img.shields.io/badge/tools-33-334155?style=flat-square)
+![Offline pack](https://img.shields.io/badge/offline%20pack-5.86%20MiB-0d9488?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-installable-334155?style=flat-square)
+![Tests](https://github.com/BABACHURAN/chirags-toolbox/actions/workflows/toolbox-tests.yml/badge.svg)
 
-**v1.3.1 adds:** Delhi Metro Route & Fare Planner (offline Dijkstra routing, DMRC fares, network map, saved journeys — DMRC lines only) and a professional UI/UX + Resume Engine overhaul: redesigned AI Background Remover (tabbed editor, tiled brush history) and a rebuilt Resume / CV Builder (4 tabs, structured data, 6 real PDF templates, real pdf.js preview, fictional sample prefilled on first open).
+A free, offline-first browser toolbox for students and everyday productivity. No account required.
 
-**Technology:** Vanilla JavaScript · HTML · CSS · WebAssembly · PWA
+</div>
 
-Made with ❤️ Chirag (baba_churan)
+---
 
-## Tools (33)
+## At a glance
 
-### Travel & Transport
-Delhi Metro — Route & Fare Planner (offline; DMRC lines only)
+| 33 tools | 35 offline resources | 317 automated tests passed | 0 new production dependencies |
+| :---: | :---: | :---: | :---: |
+| Local-first productivity | 5.86 MiB download | v1.3.3 CI | Vanilla HTML, CSS & JS |
 
-### Audit & Excel
-Excel to PDF · Excel/CSV Analyzer · Duplicate Row Finder · Missing Value
-Finder · Compare Two Sheets/Files · Tata Expiry Audit TAG_BAG Generator
+Optional AI background removal uses an online service with explicit consent. Other local workflows are designed to work offline after the resource pack is downloaded.
 
-### PDF & Scanning
-Document Scanner · Photo to PDF · Merge PDF · Split PDF · Compress PDF ·
-PDF to Image · Add Page Numbers · Protect PDF · Unlock PDF · PDF Watermark ·
-PDF Signature · PDF Page Organizer · PDF N-up
+## What's new · v1.3.3
 
-### Images
-Compress, Resize and Convert Images · Blur/Redact Screenshot ·
-Remove Photo Metadata · Passport Photo Studio · AI Background Remover
+- **Home & catalogue:** category cards, compact tool lists, search, filters and Quick Access editing.
+- **Delhi Metro:** journey/network views, automatic fitting, collision-aware station labels, route diagram and fare statistics.
+- **Scanner:** action-first layout, concise quality choices and conditional draft controls.
+- **Interface:** clearer copy across all 33 tools, expandable help and eight organized Settings categories.
+- **Reliability:** v1.3.2 offline stylesheet fix, versioned assets and SHA-256 verification.
+- **Architecture:** central registry, shared components, versioned preferences and optional resource-pack foundations.
 
-### Tuition & Utilities
-Receipt Generator · QR Code Generator · CSV Charts
+[Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.3_REPORT.md) · [CI evidence](https://github.com/BABACHURAN/chirags-toolbox/actions/runs/47612694255)
 
-### Calculators & Student Tools
-Scientific Calculator · Assignment Front Page Generator ·
-Unit Converter + Scientific Constants · Graph Plotter · Resume / CV Builder
+Advanced Settings customization and comparative runtime benchmarks are not yet included. Real-device acceptance remains pending.
 
-## Installation and offline use
+## Explore the toolbox
 
-1. Open the live app in Chrome (Android) or any modern browser.
-2. Use **Install app / Add to Home screen** if offered.
-3. Open **Settings → Download offline pack** once while online.
-4. When Settings shows **Offline Ready**, every tool works without internet,
-   including in airplane mode after a cold reopen (except optional cloud
-   background removal, which needs internet).
+| Workspace | Tools |
+| --- | --- |
+| **PDF & scanning** | Document Scanner · Photo to PDF · Merge · Split · Compress · PDF to Image · Page Numbers · Protect · Unlock · Watermark · Signature · Page Organizer · N-up |
+| **Images** | Compress, Resize & Convert · Blur/Redact Screenshot · Remove Metadata · Passport Photo Studio · AI Background Remover |
+| **Audit & Excel** | Excel to PDF · Excel/CSV Analyzer · Duplicate Row Finder · Missing Value Finder · Compare Two Sheets/Files · Tata Expiry Audit TAG_BAG Generator |
+| **Study & utilities** | Scientific Calculator · Assignment Front Page · Unit Converter & Constants · Graph Plotter · Resume / CV Builder · Receipt Generator · QR Code · CSV Charts |
+| **Travel** | Delhi Metro Route & Fare Planner |
 
-## Privacy
+## Get started
 
-- Files are processed locally in your browser (JavaScript/WebAssembly).
-- Internet is needed for the first load, updates and the offline pack.
-- One optional exception: Passport Photo Studio and AI Background Remover background removal uploads
-  the chosen photo to a Cloudflare Worker only when you explicitly request
-  background removal and complete Turnstile verification. Keeping the original stays on-device. Retention by
-  Cloudflare is governed by their policies; no zero-retention claim is made.
-- Offline resources live in the browser cache; preferences, favourites,
-  optional profiles and optional scanner drafts are stored locally.
-- Camera permission is used for document scanning (including torch) and photo capture in Passport Photo Studio.
-- Browser storage can be cleared or evicted by the browser/OS.
-- GitHub Pages hosts the static application files.
-- Data controls (clear recents, favourites, profiles, drafts, offline
-  resources, reset preferences, clear all) are in Settings → Privacy & data.
+1. [Open Chirag's Toolbox](https://babachuran.github.io/chirags-toolbox/) in a modern browser.
+2. Install it using **Install app** or **Add to Home screen**, if available.
+3. Go to **Settings → Offline & Storage → Download offline pack** while online.
+4. Confirm the pack is downloaded, then try reopening in airplane mode.
 
-## Architecture
+Download the new version's pack after an update. Optional cloud background removal requires internet. Browser storage may be evicted by the device or browser.
 
-Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
-all 33 tools are lazy-loaded through 20 tool modules; expensive work uses Web Workers where
-practical; processing is sequential and memory-conscious for low-RAM Android
-phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.3.1`) ; offline packs are per-version, so after an update the new version
-needs its own offline download before it is offline-ready. The Delhi Metro dataset
-(`assets/metro-data.js`, 244 stations, 9 DMRC lines) is a separate data file bundled
-with the offline pack — no new production dependency.
+## Privacy & security
 
-Shared CSS lives in `assets/app.css`, and the reusable Cloudflare integration in `assets/cloud-api.js`. The development-time `tools/generate-manifest.mjs` regenerates resource hashes. See [ARCHITECTURE.md](ARCHITECTURE.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
+- Local tools process documents, images and passwords on the device.
+- Optional AI background removal uploads only the selected photo after explicit consent and Cloudflare Turnstile verification. Cloudflare retention follows its policies.
+- Preferences, favourites, optional profiles and opt-in scanner drafts remain in browser storage.
+- Server-side token verification, upload validation and rate limits protect the optional cloud service; they are not guarantees against abuse.
+- Camera permission is used only for scanning or photo capture. Data-clearing controls are available in Settings.
 
-## Real-device performance benchmarks
+## Built for lightweight devices
 
-User-reported results from previous application versions on a 4 GB RAM
-Android phone. Not guaranteed for every device or file.
+Vanilla JavaScript, HTML, CSS, WebAssembly and a service worker. Heavy libraries and tools load on demand; memory-conscious processing targets low-RAM phones.
 
-- 10-page PDF generation: 5 seconds
-- 58-page PDF generation: 21 seconds
-- 91-page PDF generation: 47 seconds
-- 91-page PDF compression: 45 MB to 4 MB in 25 seconds
-- 750+ page PDF compression: 190 MB to 43 MB in 8 minutes
-- All tools reported working offline after downloading the offline pack
+Historical user-reported results on a 4 GB Android device (earlier versions, not controlled v1.3.3 benchmarks):
 
-## Known limitations
+| Operation | Result |
+| --- | --- |
+| 10-page PDF generation | 5 s |
+| 58-page PDF generation | 21 s |
+| 91-page PDF generation | 47 s |
+| 91-page PDF compression | 45 MB → 4 MB in 25 s |
+| 750+ page PDF compression | 190 MB → 43 MB in 8 min |
 
-- Unlock PDF removes restrictions or opens PDFs with a password you know;
-  it does not guess or brute-force unknown passwords.
-- PDF Signature is a visual electronic signature, not a cryptographic
-  digital signature.
-- Excel-to-PDF preserves data and basic formatting, not every Excel layout
-  feature.
-- Hindi/Devanagari text in generated documents is rendered with device
-  fonts where standard PDF fonts cannot encode it.
-- The Resume / CV Builder exports Latin-script text only; on first open it
-  shows a clearly labelled fictional sample resume — replace it with your
-  details (Start blank is one tap away). Saved profiles load instead.
-- Delhi Metro data is bundled offline and may become outdated after network
-  extensions or fare revisions; fares are estimates — confirm at
-  delhimetrorail.com. DMRC lines only: Rapid Metro Gurugram and the Noida
-  Aqua Line are not included. Live arrivals and disruptions are out of scope.
-- Torch, camera resolution and install prompts depend on device/browser
-  support.
+## Repository layout
+
+```text
+chirags-toolbox/
+├── .github/             # CI workflows
+├── assets/              # Tool modules, CSS, libraries, Metro data
+├── docs/                # Architecture and developer documentation
+│   └── reports/         # Historical release and audit reports
+├── tests/               # Regression and browser tests
+├── tools/               # Manifest and dataset build scripts
+├── index.html           # App shell and registry
+├── sw.js                # Service worker
+├── manifest.webmanifest # PWA metadata
+├── README.md
+└── CHANGELOG.md
+```
+
+Runtime entry points, icons, package files and hosting metadata remain at root to preserve deployment and cache paths.
 
 ## Development
 
-Static site: `index.html`, `sw.js`, `manifest.webmanifest`, `assets/`.
-Serve the folder over HTTPS or localhost to test the service worker.
-Keep tool modules lazy-loaded, add new resources to the offline manifest,
-and bump the central app version and service-worker cache together. Run `node tools/generate-manifest.mjs`, `npm test`, and `npm run test:browser` before deploying.
+Serve the repository over localhost or HTTPS. Install development dependencies and run:
 
-## Bug reports
+```sh
+npm ci
+npx playwright install chromium
+node tools/generate-manifest.mjs
+npm test
+npm run test:browser
+```
 
-Open an issue in this repository with your device, browser, tool name,
-steps to reproduce, and the exact error message. Do not attach private
-documents.
+Keep new tools lazy-loaded and resource hashes synchronized with the service worker.
 
-## Public releases
-
-Only published GitHub Releases are listed here. Intermediate versions, including the architecture update, are documented in [CHANGELOG.md](CHANGELOG.md).
-
-| Version | Highlights |
+| Documentation | Purpose |
 | --- | --- |
-| [v1.2.5](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.25) | Stability fixes, Turnstile security and site-key hotfix |
-| [v1.2.1](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.2.1) | Passport Photo Studio and Android file handling |
-| [v1.1.0](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.1.0) | Major productivity update |
-| [v1.0.1](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.0.1) | Offline stability |
-| [v1.0.0](https://github.com/BABACHURAN/chirags-toolbox/releases/tag/v1.0.0) | Scanner stable |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime, caching and module design |
+| [Adding new tools](docs/ADDING_NEW_TOOLS.md) | Registry, preferences, components and tests |
+| [Dependencies](docs/DEPENDENCIES.md) | Bundled libraries and licenses |
+| [Release history](CHANGELOG.md) | Version-by-version changes |
+| [Reports archive](docs/reports/) | Implementation and remediation evidence |
 
-## Online service security
+## Known limitations
 
-Optional AI background removal uses Cloudflare Turnstile and mandatory server-side token verification. The public site key is frontend configuration; the private verification secret belongs only in the Worker environment. Rate limiting and upload validation provide additional safeguards, not guarantees against abuse. The owner tested missing-token rejection and legitimate requests before the v1.2.6 refactor; real-device verification of the refactored integration remains pending. Cloudflare retention is governed by its policies.
+- PDF unlocking requires a known password when applicable; it does not brute-force passwords.
+- PDF signatures are visual, not cryptographic. Excel-to-PDF preserves basic formatting, not every workbook feature.
+- Resume PDF export is Latin-script only; fictional sample data is clearly labeled.
+- Metro fares are estimates; bundled DMRC data may become outdated. Rapid Metro and Noida Aqua Line are excluded. No live arrivals or disruptions.
+- Camera, torch and installation support depend on the device/browser.
+
+<details>
+<summary><strong>Reporting a bug</strong></summary>
+
+Include the app version, device, browser, tool name, reproduction steps and exact error. Do not attach private documents.
+
+[Open an issue](https://github.com/BABACHURAN/chirags-toolbox/issues)
+
+</details>
+
+---
+
+<div align="center">
+
+**Free · Lightweight · Offline-first**
+
+Made with ❤️ Chirag (baba_churan)
+
+[Launch Toolbox](https://babachuran.github.io/chirags-toolbox/) · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases)
+
+</div>
