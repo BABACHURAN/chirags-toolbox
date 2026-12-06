@@ -652,6 +652,99 @@ RENDER["delhi-metro"]=function(root){
    if(mapRelayoutTimer) clearTimeout(mapRelayoutTimer);
    mapRelayoutTimer=setTimeout(()=>{mapRelayoutTimer=null;if(layoutNeedsRefresh()) drawMap();},250);
  }
+ /* Pure label placement (v1.3.5 Phase 6): no DOM access, so the layout is
+    unit-testable. items: [{id,x,y,name,pri,nonRoute}]; opts: {placeBox,
+    viewBox, measure, slideExtra, extraLanes, initialPlaced}. Returns
+    {labels:{id:{lines,x,y,anchor,pri,nonRoute,box,leader}}, unplaced:[id]}.
+    Pass 1 uses the normal slide cap and lanes; pass 2 (slideExtra /
+    extraLanes) lets a label slide further from its dot — a longer leader
+    instead of a dropped label. A placement is only accepted when its box
+    is free (inside placeBox, no overlap with any placed box), so the
+    relaxed pass can never force an overlap. Endpoints (pri 0) keep the
+    least-overlap fallback from before. */
+ function placeLabels(items,opts){
+   const placeBox=opts.placeBox, viewBox=opts.viewBox, measure=opts.measure;
+   const slideExtra=opts.slideExtra||0;
+   const lanes=LABEL_LANES.concat(opts.extraLanes||[]);
+   const placed=(opts.initialPlaced||[]).slice();
+   const labels={};
+   function boxFree(b){
+     if(b.x0<placeBox.x0||b.y0<placeBox.y0||b.x1>placeBox.x1||b.y1>placeBox.y1) return false;
+     for(const p of placed){
+       if(b.x0<p.x1+LABEL_GAP&&b.x1>p.x0-LABEL_GAP&&b.y0<p.y1+LABEL_GAP&&b.y1>p.y0-LABEL_GAP) return false;
+     }
+     return true;
+   }
+   function slotBox(s,sl,w,h){
+     const x=s.x+sl.dx, y=s.y+sl.dy;
+     return sl.anchor==="start"?{x0:x,y0:y-13,x1:x+w,y1:y-13+h}:{x0:x-w,y0:y-13,x1:x,y1:y-13+h};
+   }
+   function laneCenters(s,cand){
+     const out=[];
+     for(const dy of lanes){
+       const y0=s.y+dy-13, y1=y0+cand.h;
+       const cc=new Set([s.x]);
+       for(const p of placed){
+         if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
+         cc.add(p.x1+LABEL_GAP+cand.w/2);
+         cc.add(p.x0-LABEL_GAP-cand.w/2);
+       }
+       const slide=Math.max(0,cand.w/2-6+slideExtra);
+       [...cc].filter(c=>Math.abs(c-s.x)<=slide).sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x))
+         .forEach(c=>out.push({x:c,y:s.y+dy,anchor:"middle",box:{x0:c-cand.w/2,y0:y0,x1:c+cand.w/2,y1:y1}}));
+     }
+     return out;
+   }
+   function tryPlace(s,cand){
+     for(const sl of LABEL_SLOTS){
+       const box=slotBox(s,sl,cand.w,cand.h);
+       if(boxFree(box)) return {cand:cand,x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:box};
+     }
+     for(const lane of laneCenters(s,cand)){
+       if(boxFree(lane.box)) return {cand:cand,x:lane.x,y:lane.y,anchor:"middle",box:lane.box};
+     }
+     return null;
+   }
+   function leaderFor(s,box){
+     const cx=Math.min(Math.max(s.x,box.x0),box.x1);
+     const cy=Math.min(Math.max(s.y,box.y0),box.y1);
+     if(Math.hypot(cx-s.x,cy-s.y)<=12) return null;
+     return {x1:cx,y1:cy,x2:s.x,y2:s.y};
+   }
+   const ordered=items.slice().sort((a,b)=>a.pri-b.pri);
+   for(const it of ordered){
+     const s={x:it.x,y:it.y,n:it.name};
+     let got=null;
+     const cands=labelCandidates(s.n,measure);
+     for(const cand of cands){ got=tryPlace(s,cand); if(got) break; }
+     if(!got&&it.pri===0){
+       const cand=cands[0];
+       const all=[];
+       for(const sl of LABEL_SLOTS) all.push({x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:slotBox(s,sl,cand.w,cand.h)});
+       laneCenters(s,cand).forEach(l=>all.push(l));
+       let best=null, bestScore=Infinity;
+       for(const c of all){
+         let ov=0;
+         for(const p of placed){
+           const ox=Math.max(0,Math.min(c.box.x1,p.x1)-Math.max(c.box.x0,p.x0));
+           const oy=Math.max(0,Math.min(c.box.y1,p.y1)-Math.max(c.box.y0,p.y0));
+           ov+=ox*oy;
+         }
+         const outside=(c.box.x0<viewBox[0]+4?viewBox[0]+4-c.box.x0:0)+(c.box.x1>viewBox[0]+viewBox[2]-4?c.box.x1-(viewBox[0]+viewBox[2]-4):0)+(c.box.y0<viewBox[1]+4?viewBox[1]+4-c.box.y0:0)+(c.box.y1>viewBox[1]+viewBox[3]-4?c.box.y1-(viewBox[1]+viewBox[3]-4):0);
+         const score=ov+outside*1000;
+         if(score<bestScore){bestScore=score;best=c;}
+       }
+       if(best) got={cand:cand,x:best.x,y:best.y,anchor:best.anchor,box:best.box,fallback:true};
+     }
+     if(got){
+       labels[it.id]={lines:got.cand.lines,x:got.x,y:got.y,anchor:got.anchor,pri:it.pri,nonRoute:!!it.nonRoute,box:got.box,leader:got.box?leaderFor(s,got.box):null};
+       if(got.box&&!got.fallback) placed.push(got.box);
+     }
+   }
+   const unplaced=ordered.filter(it=>!labels[it.id]).map(it=>it.id);
+   return {labels:labels,unplaced:unplaced};
+ }
+
  function drawMap(){
    const wrap=q("[data-mapwrap]"); if(!wrap) return;
    paintMode();
@@ -683,65 +776,12 @@ RENDER["delhi-metro"]=function(root){
      return (LINE_OF[id]||[]).length>1?1:2;
    };
    /* --- measured, collision-aware label layout --- */
-   const placed=[];
-   const labels={};
-   /* Route mode labels only the selected route (unchanged from v1.3.2).
-      Network mode labels the route plus every interchange, and — once
-      zoomed in (tier 2) — the other stations around the current view.
-      Labels may be placed in a margin around the viewport so a moderate
-      pan still shows placed labels; a bigger move re-runs the layout
-      (scheduleMapRelayout, debounced). */
+   /* --- measured, collision-aware label layout (pure placeLabels) --- */
    const placeBox=mapMode==="network"
      ?{x0:vb[0]-vb[2]*0.35,y0:vb[1]-vb[3]*0.35,x1:vb[0]+vb[2]*1.35,y1:vb[1]+vb[3]*1.35}
      :{x0:vb[0]+4,y0:vb[1]+4,x1:vb[0]+vb[2]-4,y1:vb[1]+vb[3]-4};
    const tierNow=labelTier();
    lastLayoutTier=tierNow; lastPlaceBox=placeBox;
-   function boxFree(b){
-     if(b.x0<placeBox.x0||b.y0<placeBox.y0||b.x1>placeBox.x1||b.y1>placeBox.y1) return false;
-     for(const p of placed){
-       if(b.x0<p.x1+LABEL_GAP&&b.x1>p.x0-LABEL_GAP&&b.y0<p.y1+LABEL_GAP&&b.y1>p.y0-LABEL_GAP) return false;
-     }
-     return true;
-   }
-   function slotBox(s,sl,w,h){
-     const x=s.x+sl.dx, y=s.y+sl.dy;
-     return sl.anchor==="start"?{x0:x,y0:y-13,x1:x+w,y1:y-13+h}:{x0:x-w,y0:y-13,x1:x,y1:y-13+h};
-   }
-   function laneCenters(s,cand){
-     const out=[];
-     for(const dy of LABEL_LANES){
-       const y0=s.y+dy-13, y1=y0+cand.h;
-       const cc=new Set([s.x]);
-       for(const p of placed){
-         if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
-         cc.add(p.x1+LABEL_GAP+cand.w/2);
-         cc.add(p.x0-LABEL_GAP-cand.w/2);
-       }
-       const slide=Math.max(0,cand.w/2-6);
-       [...cc].filter(c=>Math.abs(c-s.x)<=slide).sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x))
-         .forEach(c=>out.push({x:c,y:s.y+dy,anchor:"middle",box:{x0:c-cand.w/2,y0:y0,x1:c+cand.w/2,y1:y1}}));
-     }
-     return out;
-   }
-   function tryPlace(s,cand){
-     for(const sl of LABEL_SLOTS){
-       const box=slotBox(s,sl,cand.w,cand.h);
-       if(boxFree(box)) return {cand:cand,x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:box};
-     }
-     for(const lane of laneCenters(s,cand)){
-       if(boxFree(lane.box)) return {cand:cand,x:lane.x,y:lane.y,anchor:"middle",box:lane.box};
-     }
-     return null;
-   }
-   function leaderFor(s,box){
-     /* Shortest segment from the label box to the station dot; drawn
-        only when the label is displaced from the dot. Beside-the-dot
-        slots sit 10 units away and need no leader. */
-     const cx=Math.min(Math.max(s.x,box.x0),box.x1);
-     const cy=Math.min(Math.max(s.y,box.y0),box.y1);
-     if(Math.hypot(cx-s.x,cy-s.y)<=12) return null;
-     return {x1:cx,y1:cy,x2:s.x,y2:s.y};
-   }
    let placeIds=[];
    if(inRouteMode&&lastRoute) placeIds=lastRoute.stations.slice();
    else if(mapMode==="network"){
@@ -753,41 +793,19 @@ RENDER["delhi-metro"]=function(root){
        }
      }
    }
-   const ordered=placeIds.slice().sort((a,b)=>priOf(a)-priOf(b));
-   for(const id of ordered){
-     const s=ST[id]; if(!s) continue;
-     const pri=priOf(id);
-     let got=null;
-     const cands=labelCandidates(s.n,measureLabelWidth);
-     for(const cand of cands){ got=tryPlace(s,cand); if(got) break; }
-     if(!got&&pri===0){
-       /* Source / destination are never abbreviated or dropped: take
-          the slot or sliding-lane position with the least overlap
-          (preferring one fully inside the viewport). The fallback box
-          is not added to `placed`, so later labels may still overlap
-          the endpoint — same compromise as before. */
-       const cand=cands[0];
-       const all=[];
-       for(const sl of LABEL_SLOTS) all.push({x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:slotBox(s,sl,cand.w,cand.h)});
-       laneCenters(s,cand).forEach(l=>all.push(l));
-       let best=null, bestScore=Infinity;
-       for(const c of all){
-         let ov=0;
-         for(const p of placed){
-           const ox=Math.max(0,Math.min(c.box.x1,p.x1)-Math.max(c.box.x0,p.x0));
-           const oy=Math.max(0,Math.min(c.box.y1,p.y1)-Math.max(c.box.y0,p.y0));
-           ov+=ox*oy;
-         }
-         const outside=(c.box.x0<vb[0]+4?vb[0]+4-c.box.x0:0)+(c.box.x1>vb[0]+vb[2]-4?c.box.x1-(vb[0]+vb[2]-4):0)+(c.box.y0<vb[1]+4?vb[1]+4-c.box.y0:0)+(c.box.y1>vb[1]+vb[3]-4?c.box.y1-(vb[1]+vb[3]-4):0);
-         const score=ov+outside*1000;
-         if(score<bestScore){bestScore=score;best=c;}
-       }
-       if(best) got={cand:cand,x:best.x,y:best.y,anchor:best.anchor,box:best.box,fallback:true};
-     }
-     if(got){
-       labels[id]={lines:got.cand.lines,x:got.x,y:got.y,anchor:got.anchor,pri:pri,nonRoute:!routeIds.has(id),box:got.box,leader:got.box?leaderFor(s,got.box):null};
-       if(got.box&&!got.fallback) placed.push(got.box);
-     }
+   const items=placeIds.map(id=>({id:id,x:ST[id].x,y:ST[id].y,name:ST[id].n,pri:priOf(id),nonRoute:!routeIds.has(id)})).filter(it=>ST[it.id]);
+   const pass1=placeLabels(items,{placeBox:placeBox,viewBox:vb,measure:measureLabelWidth});
+   let labels=pass1.labels;
+   if(pass1.unplaced.length){
+     /* Second pass, relaxed: wider slide (+40) + two extra lanes, and the
+        place margin drops to the viewBox edge (the label still renders
+        inside the SVG, just closer to the edge), so a label in a dense
+        staircase slides further from its dot (longer leader) instead of
+        being dropped. Still collision-checked — nothing is forced to
+        overlap. */
+     const retry=items.filter(it=>pass1.unplaced.indexOf(it.id)>=0);
+     const pass2=placeLabels(retry,{placeBox:{x0:vb[0],y0:vb[1],x1:vb[0]+vb[2],y1:vb[1]+vb[3]},viewBox:vb,measure:measureLabelWidth,slideExtra:40,extraLanes:[-140,148,-164,172],initialPlaced:Object.keys(labels).map(k=>labels[k].box).filter(Boolean)});
+     labels=Object.assign({},labels,pass2.labels);
    }
    let svg='<svg viewBox="'+vb.join(" ")+'" role="img" aria-label="Delhi Metro map, schematic" style="display:block;width:100%;height:auto;touch-action:none">';
    if(inRouteMode){
@@ -918,6 +936,6 @@ RENDER["delhi-metro"]=function(root){
  syncOffpeak();
  /* Test hook (also used by the offline regression harness): pure routing
     and fare functions, callable without driving the UI. */
- RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,abbrevName:abbrevName,wrapLabelLines:wrapLabelLines,labelCandidates:labelCandidates,labelShown:labelShown,measureLabelWidth:measureLabelWidth,labelCacheSize:function(){return labelMeasurer.size()},clearLabelCache:function(){labelMeasurer.clear()},data:function(){return D}};
+ RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,abbrevName:abbrevName,wrapLabelLines:wrapLabelLines,labelCandidates:labelCandidates,placeLabels:placeLabels,labelShown:labelShown,measureLabelWidth:measureLabelWidth,labelCacheSize:function(){return labelMeasurer.size()},clearLabelCache:function(){labelMeasurer.clear()},data:function(){return D}};
  onToolCleanup(()=>{viewBox=null;mapMode="network";lastRoute=null;lastAlts=[];});
 };
