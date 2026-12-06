@@ -31,11 +31,11 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.3","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.4","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
-<script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
-try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css?v=1.3.3" />
+<script>/* Apply saved appearance before first paint: theme (System follows the OS; an explicit light/dark stored earlier keeps its meaning, a missing value means System), layout density and motion. */
+try{var _t=localStorage.getItem("ptb-theme"),_d=localStorage.getItem("ptb-density"),_m=localStorage.getItem("ptb-motion"),_os=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var _dark=_t==="dark"||(_t!=="light"&&_os);if(_dark)document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-density",_d==="compact"?"compact":"comfortable");if(_m==="reduced")document.documentElement.setAttribute("data-motion","reduced");}catch(e){}</script>
+<link rel="stylesheet" href="assets/app.css?v=1.3.4" />
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
 <body>
@@ -115,19 +115,42 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-.8 2-1.8 0-1.2-1-1.7-1-2.9 0-1.3 1-2.3 2.5-2.3H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Appearance</b><span>Theme, layout and animations</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <div class="setrow"><div class="grow"><b>Theme</b><p>Light by default. Dark is easier on the eyes at night.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Theme</b><p>System follows your device. Dark is easier on the eyes at night.</p></div></div>
       <div class="seg" role="group" aria-label="Theme">
+        <button data-theme-set="system" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg> System</button>
         <button data-theme-set="light" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> Light</button>
         <button data-theme-set="dark" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Dark</button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Layout</b><p>Compact fits more on screen with tighter spacing. Text size and touch targets stay the same.</p></div></div>
+      <div class="seg" role="group" aria-label="Layout density">
+        <button data-density-set="comfortable" aria-pressed="true">Comfortable</button>
+        <button data-density-set="compact" aria-pressed="false">Compact</button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Motion</b><p>Reduced motion turns off transitions and animations. Follow system uses your device&rsquo;s setting.</p></div></div>
+      <div class="seg" role="group" aria-label="Motion">
+        <button data-motion-set="system" aria-pressed="true">Follow system</button>
+        <button data-motion-set="reduced" aria-pressed="false">Reduced motion</button>
       </div>
       </div>
     </details>
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></span><span class="set-t"><b>Home &amp; Navigation</b><span>Start screen, Quick Access, recent tools</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <div class="setrow"><div class="grow"><b>Quick Access</b><p>Starred tools pinned on Home. Tap a tool&rsquo;s star anywhere to add or remove it.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Start screen</b><p>Which screen opens when the app launches.</p></div></div>
+      <div class="seg" role="group" aria-label="Start screen">
+        <button data-start-set="home" aria-pressed="true">Home</button>
+        <button data-start-set="tools" aria-pressed="false">Tools</button>
+        <button data-start-set="favs" aria-pressed="false">Saved</button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Quick Access</b><p id="qaCountLine"></p></div><button class="btn" id="qaCustomiseBtn">Customise</button></div>
       <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Show recent tools</b><p>Hide to remove Recent Tools from Home.</p></div></div>
+      <div class="seg" role="group" aria-label="Show recent tools">
+        <button data-recents-set="on" aria-pressed="true">Show</button>
+        <button data-recents-set="off" aria-pressed="false">Hide</button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Last category</b><p id="lastCatLine"></p></div></div>
       </div>
     </details>
     <details class="panel" style="padding:0">
@@ -136,7 +159,12 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut only saves the page you opened. The offline pack saves the app shell and <b>all</b> tool libraries in one go — download once while online, then all local features work offline (AI background removal needs internet). Packs are per-version: a new version needs its own pack.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="offlineInstalledVersion">Version 1.3.3</p></div></div>
+      <div class="setrow"><div class="grow"><b>Cached version</b><p id="offlineCachedVersion">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
+      <div class="setrow"><div class="grow"><b>Last successful download</b><p id="offlineLastDownload">Never downloaded</p></div></div>
       <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
+      <div class="setrow"><div class="grow"><b>Storage breakdown</b><p>How much space each kind of saved data uses. Measured where the app can measure it; anything else is labelled honestly.</p></div><button class="btn" id="storageBreakdownBtn" aria-expanded="false">Show breakdown</button></div>
+      <div id="storageBreakdown" class="hidden" style="padding:0 0 4px"></div>
       <div class="offline-progress hidden" id="offlineProgressWrap">
         <progress id="offlineProgress" max="26" value="0" aria-label="Offline pack download progress" aria-describedby="offlineProgressText"></progress>
         <p id="offlineProgressText" aria-live="polite"></p>
@@ -145,6 +173,8 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div class="status" id="offlineMsg" role="status" aria-live="polite"></div>
       <div class="offline-actions">
         <button class="btn primary" id="offlineDownloadBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Download offline pack</button>
+        <button class="btn" id="offlineVerifyBtn">Verify offline resources</button>
+        <button class="btn" id="offlineRepairBtn">Repair offline pack</button>
         <button class="btn danger" id="offlineClearBtn">Clear offline pack</button>
       </div>
       <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. After an update, download the new version&rsquo;s offline pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
@@ -166,6 +196,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
         <button data-wakelock-set="off" aria-pressed="false">Off</button>
         <button data-wakelock-set="on" aria-pressed="true">On</button>
       </div>
+      <p class="kbd-note" style="margin:8px 0 0">Keeping the screen awake uses more battery while a job runs. The lock is only held during a job — never while the app is idle — so it costs nothing when nothing is processing.</p>
       <p class="kbd-note" id="perfInfo" style="margin-top:10px"></p>
       </div>
     </details>
@@ -178,6 +209,27 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
         <button data-drafts-set="on" aria-pressed="false">On</button>
       </div>
       <div class="setrow"><div class="grow"><b>Saved drafts</b><p id="draftInfoLine">Checking saved drafts&hellip;</p></div><button class="btn danger" id="clearDraftsBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Default scan quality</b><p>The quality the Document Scanner opens with. Changing it here also resets the quality the scanner remembers from your last scan.</p></div></div>
+      <div class="seg quality" role="group" aria-label="Default scan quality">
+        <button data-def-scanq-set="fast" aria-pressed="false">Fast<small>720p</small></button>
+        <button data-def-scanq-set="balanced" aria-pressed="true">Balanced<small>1080p</small></button>
+        <button data-def-scanq-set="ultra" aria-pressed="false">Ultra<small>4K</small></button>
+      </div>
+      <div class="setrow"><div class="grow"><b>Default PDF compression</b><p>Compress PDF opens with this mode. Target size asks for the size each time — no size is stored.</p></div></div>
+      <select data-def-pdfmode aria-label="Default PDF compression mode" style="width:100%">
+        <option value="light">Light — lossless tidy-up (keeps text sharp)</option>
+        <option value="balanced">Balanced — 150 DPI images</option>
+        <option value="small">Small — 110 DPI images</option>
+        <option value="target">Target size…</option>
+      </select>
+      <div class="setrow"><div class="grow"><b>Default image export</b><p>Image Tools opens with this format and quality. A preset tapped inside the tool still overrides them for that photo.</p></div></div>
+      <div class="row"><div><label class="f">Format</label><select data-def-imgfmt aria-label="Default image export format"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="same">Keep original</option></select></div><div><label class="f">Quality %</label><input type="number" data-def-imgq min="5" max="100" value="82" aria-label="Default image export quality percent"></div></div>
+      <p class="kbd-note" style="margin:8px 0 0">Remembered settings: the Document Scanner remembers the quality you last picked inside it — the default above applies the first time, or after you change it here. PDF compression and Image Tools have no last-used memory; their defaults above are the whole setting.</p>
+      <div class="setrow"><div class="grow"><b>Reset one tool&rsquo;s preferences</b><p>Only that tool&rsquo;s settings return to defaults. Its files, drafts, profiles and saved journeys are never touched — and neither are other tools&rsquo; settings.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Document Scanner</b><p>Scan quality, default quality, draft recovery.</p></div><button class="btn danger" data-tool-reset="scanner">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Compress PDF</b><p>Default compression mode.</p></div><button class="btn danger" data-tool-reset="compress">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Image Tools</b><p>Default export format and quality.</p></div><button class="btn danger" data-tool-reset="img-tools">Reset</button></div>
+      <div class="status" id="toolResetMsg" role="status" aria-live="polite"></div>
 
       </div>
     </details>
@@ -185,13 +237,15 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/></svg></span><span class="set-t"><b>Privacy & Data</b><span>Clear data, backup and restore</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px">Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first downloads and app updates. Camera access is used only while you scan or capture a photo.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, profiles or a signature you chose to save, and &mdash; only if you turn it on &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if space runs very low. Each kind of data can be cleared separately below; every clear asks first.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: theme, layout, motion, start screen, Quick Access, recent-tools visibility, last category, Low Memory Mode, scan quality and tool defaults, and keep-screen-awake choices, favourite and recent tool names, profiles or a signature you chose to save, and &mdash; only if you turn it on &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if space runs very low. Each kind of data can be cleared separately below; every clear asks first.</p>
       <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Every tool is fully on-device — including Passport Photo Studio and AI Background Remover, unless you tap their &ldquo;Remove background&rdquo; button. That first runs a Cloudflare bot check, then uploads only that one photo to the toolbox&rsquo;s Cloudflare Worker for AI background removal. The upload never happens automatically, and the app never stores the photo.</p><details class="help"><summary>How background removal works</summary><p>The bot check is Cloudflare Turnstile: its script loads only at that moment, it may show a short challenge, and it confirms the request comes from a person rather than a bot. Only after it passes is the photo uploaded; the transparent PNG result comes straight back to this device. Cloudflare processes the photo and returns a cutout; its retention is governed by its policies. The verification token is single-use, travels only with that one upload, and is never stored — not in localStorage, not in IndexedDB, and never in the offline pack. Turnstile is not part of the offline pack, so background removal needs internet while everything else keeps working offline. Keeping the original photo stays fully on-device, and editing and export remain local.</p></details></div></div>
       <div class="setrow"><div class="grow"><b>Local storage</b><p>Preferences, lists, optional profiles and scanner drafts are saved on this device. Clearing data always asks for confirmation first.</p></div></div>
       <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page and resume profiles, plus a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Saved metro journeys</b><p>Favourite and recent Delhi Metro journeys saved in the Route &amp; Fare Planner on this device.</p></div><button class="btn danger" id="clearMetroBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries and the QPDF engine) stored in the browser cache. The app shell stays cached.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
-      <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to defaults. Favourites, recents, profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, layout, motion, start screen, Quick Access, recent-tools visibility, last category, Low Memory Mode, scan quality, tool defaults, keep-screen-awake and draft-recovery choices return to defaults. Favourites, recents, profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Back up settings</b><p>Downloads your settings as a small file on this device — appearance, navigation, Quick Access, favourites and tool defaults. No documents, drafts, profiles, photos, journeys or passwords are included, and nothing is uploaded anywhere.</p></div><button class="btn" id="backupExportBtn">Back up</button></div>
+      <div class="setrow"><div class="grow"><b>Restore settings</b><p>Load a settings file you backed up earlier. You see exactly what will change before anything is applied.</p></div><button class="btn" id="backupImportBtn">Restore&hellip;</button><input type="file" id="backupImportFile" accept=".json,application/json" class="hidden" aria-label="Choose a settings backup file"></div>
       <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
       <div class="status" id="dataMsg" role="status" aria-live="polite"></div>
       </div>
@@ -200,6 +254,19 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Help & Diagnostics</b><span>Diagnostics, bug report and help</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> keeps values and basic layout — charts, images and macros don&rsquo;t carry over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can soften text. <b>Password protection</b> uses 256-bit AES locally; a password is never guessed or brute-forced. Each tool page notes its own limits.</p>
+      <div class="setrow"><div class="grow"><b>Diagnostics</b><p>Run an on-demand check of this device — version, offline pack, storage and what this browser supports. Nothing is sent anywhere, and nothing is checked in the background.</p></div><button class="btn" id="diagnosticsBtn">Run diagnostics</button></div>
+      <div id="diagnosticsBox" class="hidden" style="padding:0 0 4px"></div>
+      <div class="setrow"><div class="grow"><b>Bug report</b><p>Copies a short technical report to the clipboard — app version, browser and offline status only. No names, files, journeys or passwords, and it is never sent automatically.</p></div><button class="btn" id="bugReportBtn">Copy bug report</button></div>
+      <div class="status" id="diagMsg" role="status" aria-live="polite"></div>
+      <details class="help"><summary>Troubleshooting</summary>
+      <p><b>The offline pack won&rsquo;t download.</b> Check you are online, then try again — downloads need internet the first time. If it keeps failing, use Check for updates in Offline &amp; Storage first, then download again.</p>
+      <p><b>A tool won&rsquo;t open offline.</b> The tool&rsquo;s library lives in the offline pack — download the pack while online (Offline &amp; Storage), then reopen the tool. AI background removal always needs internet.</p>
+      <p><b>The scanner camera won&rsquo;t open.</b> Allow camera permission when the browser asks — the permission is only used while you scan. If the browser blocked it, allow the camera for this site in the browser&rsquo;s site settings and try again. You can still add pages from your photos without the camera.</p>
+      <p><b>A file is too large.</b> Very large files can run a 2 GB phone out of memory. Turn on Low Memory Mode in Performance and try a smaller file, or fewer pages at a time.</p>
+      <p><b>The app doesn&rsquo;t look updated.</b> Use Check for updates in Offline &amp; Storage — if a newer version is published, reload, then download the new version&rsquo;s offline pack. Packs are per-version.</p>
+      <p><b>Something else is wrong.</b> Run diagnostics above and copy a bug report — it holds only technical details, no personal data — then paste it into a GitHub issue (Report an issue below).</p>
+      </details>
+      <details class="help"><summary>Install the app / add to Home screen</summary><p>Open Offline &amp; Storage and tap Install — the browser&rsquo;s install prompt appears when offered, otherwise the steps are shown. A home-screen shortcut opens the toolbox full-screen like an app; the offline pack is still a separate download.</p></details>
       <div class="setrow"><div class="grow"><b>Report an issue</b><p>Include your device, browser and steps to reproduce. Do not attach private files.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox/issues" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </details>
@@ -209,6 +276,20 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
       <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.3</p></div></div>
+      <details style="margin-top:4px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">What&rsquo;s new in 1.3.4</summary>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">Settings finally do what their labels promised:</p>
+      <ul style="margin:0 0 6px 18px;color:var(--ink2);font-size:14.5px;line-height:1.55">
+        <li>Appearance: System theme that follows your device, Comfortable/Compact layout, Reduced motion.</li>
+        <li>Home &amp; Navigation: start screen, customisable Quick Access, show/hide recents, remembered last category.</li>
+        <li>Offline &amp; Storage: Verify and Repair for the offline pack, last-download time, storage breakdown.</li>
+        <li>Tool Preferences: default scan quality, PDF compression and image export settings — plus reset one tool at a time.</li>
+        <li>Privacy &amp; Data: back up settings to a file and restore them with a preview first.</li>
+        <li>Help &amp; Diagnostics: on-demand diagnostics and a technical-only Copy bug report.</li>
+      </ul>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">No new tools, no new dependencies, all 33 tools unchanged.</p>
+      </details>
+      <div class="setrow"><div class="grow"><b>GitHub repository</b><p>Source code, issues and releases.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      <div class="setrow"><div class="grow"><b>Release notes</b><p>What changed in each published version.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox/releases" target="_blank" rel="noopener noreferrer">Releases</a></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
@@ -519,20 +600,86 @@ function setWakeLockPref(on){try{localStorage.setItem("ptb-wakelock",on?"1":"0")
    here — never by deleting them — and new keys are added with their
    defaults, so user data survives updates. To add a preference in a
    future version: add its get/set pair, bump the version, and add an
-   `if(v<NEW)` migration step below. */
-const PREFS_SCHEMA_VERSION=1;
+   `if(v<NEW)` migration step below.
+   v1.3.4 appearance keys: ptb-theme now holds "system" (default —
+   follows the OS), "light" or "dark"; ptb-density holds "comfortable"
+   (default) or "compact"; ptb-motion holds "system" (default —
+   honour prefers-reduced-motion) or "reduced".
+   v1.3.4 home & navigation keys: ptb-start holds "home" (default),
+   "tools" or "favs"; ptb-quick holds a versioned object {v:1, ids:[]}
+   — the Quick Access list, INDEPENDENT of ptb-favs (see
+   getQuickAccess); ptb-show-recents holds "1" (default, show) or "0"
+   (hide); ptb-home-cat holds the last category filter, "all"
+   (default) or a category id.
+   v1.3.4 offline & storage keys: ptb-offline-verified holds "1" only
+   when the pack was hash-verified for the version in
+   ptb-offline-verified-version; ptb-offline-last-download holds the
+   millisecond timestamp of the last successful download/verify/repair
+   (absent = never); ptb-offline-last-verify holds a JSON {version,
+   at, missing:[], corrupt:[], ok} record of the last verify run. All
+   three are cleared when the offline pack is cleared, and none of
+   them is a preference — Reset preferences does not touch them.
+   v1.3.4 tool-default keys (Stage 5): ptb-def-scanq, ptb-def-pdfmode,
+   ptb-def-imgfmt, ptb-def-imgq (see the tool-defaults model below).
+   migratePrefs() below performs the real steps: a stored v0 object
+   (no version stamp — the shape a pre-1.3.3 device has) and a stored
+   v1 object are both transformed into the current schema with no
+   data loss. Unknown or legacy keys are left alone — migration never
+   deletes data it does not own. The migratePrefs() CALL lives after
+   the offline-key constants below, because the function touches keys
+   defined across the file and must run only once they all exist. */
+const PREFS_SCHEMA_VERSION=2;
 function migratePrefs(){
   try{
     const v=+(localStorage.getItem("ptb-prefs-version")||"0");
-    if(v<PREFS_SCHEMA_VERSION){
-      /* v0 → v1: the v1 key shapes (ptb-theme, ptb-lowmem, ptb-wakelock,
-         ptb-scanq, ptb-drafts, ptb-drafts-autoclear) are the shapes
-         already in use — nothing to rewrite, just stamp the version. */
-      localStorage.setItem("ptb-prefs-version",String(PREFS_SCHEMA_VERSION));
+    if(v<1){
+      /* v0 → v1: pre-1.3.4 stored theme only as "dark"/"light" (or
+         absent). Anything else is not a theme — drop it so the
+         default (system) applies instead of a stale value. The other
+         v0 keys (ptb-lowmem, ptb-wakelock, ptb-scanq, ptb-drafts,
+         ptb-drafts-autoclear) already have their v1 shapes. */
+      const t=localStorage.getItem("ptb-theme");
+      if(t!==null&&t!=="dark"&&t!=="light"&&t!=="system")localStorage.removeItem("ptb-theme");
     }
+    if(v<2){
+      /* v1 → v2: materialise Quick Access from favourites (a v0
+         device, and a v1 device that never opened Home, has no
+         ptb-quick yet — getQuickAccess seeds it from favourites,
+         then recents, then the defaults, exactly as a fresh Home
+         would; ptb-favs is never written here), and normalise every
+         v1.3.4 key so a corrupt or legacy stored value cannot
+         survive as garbage. The resolvers already fall back safely;
+         this cleans the stored state itself. */
+      try{getQuickAccess()}catch(e){}
+      const dropIfBad=(key,ok)=>{try{const val=localStorage.getItem(key);if(val!==null&&!ok(val))localStorage.removeItem(key)}catch(e){}};
+      dropIfBad("ptb-start",x=>x==="home"||x==="tools"||x==="favs");
+      dropIfBad("ptb-show-recents",x=>x==="0"||x==="1");
+      dropIfBad("ptb-density",x=>x==="comfortable"||x==="compact");
+      dropIfBad("ptb-motion",x=>x==="system"||x==="reduced");
+      dropIfBad("ptb-home-cat",x=>x==="all"||CATS.some(c=>c.id===x));
+      dropIfBad("ptb-lowmem",x=>x==="0"||x==="1");
+      dropIfBad("ptb-wakelock",x=>x==="0"||x==="1");
+      dropIfBad("ptb-drafts",x=>x==="0"||x==="1");
+      dropIfBad("ptb-drafts-autoclear",x=>x==="0"||x==="1");
+      dropIfBad("ptb-scanq",x=>!!SCAN_QUALITY[x]);
+      dropIfBad("ptb-def-scanq",x=>!!SCAN_QUALITY[x]);
+      dropIfBad("ptb-def-pdfmode",x=>PDF_COMPRESS_MODES.indexOf(x)>=0);
+      dropIfBad("ptb-def-imgfmt",x=>IMAGE_EXPORT_FORMATS.indexOf(x)>=0);
+      dropIfBad("ptb-def-imgq",x=>{const n=+x;return Number.isFinite(n)&&n>=5&&n<=100});
+      /* Offline verification records: only shape-check here. Whether
+         a record counts for the CURRENT version is decided at read
+         time (getLastVerifyRecord / isOfflineVerified), so migration
+         never claims a pack verified. */
+      try{
+        const rec=JSON.parse(localStorage.getItem(OFFLINE_LAST_VERIFY_KEY)||"null");
+        if(rec!==null&&(!rec||typeof rec.version!=="string"||!Number.isFinite(+rec.at)||!Array.isArray(rec.missing)||!Array.isArray(rec.corrupt)||typeof rec.ok!=="boolean"))localStorage.removeItem(OFFLINE_LAST_VERIFY_KEY);
+      }catch(e){try{localStorage.removeItem(OFFLINE_LAST_VERIFY_KEY)}catch(e2){}}
+      dropIfBad(OFFLINE_VERIFIED_KEY,x=>x==="0"||x==="1");
+      dropIfBad(OFFLINE_LAST_DOWNLOAD_KEY,x=>Number.isFinite(+x));
+    }
+    localStorage.setItem("ptb-prefs-version",String(PREFS_SCHEMA_VERSION));
   }catch(e){}
 }
-migratePrefs();
 const WakeLock={
   count:0,sentinel:null,requesting:false,
   supported:function(){return "wakeLock" in navigator&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==="function"},
@@ -733,7 +880,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.3.3";
+const APP_VERSION="1.3.4";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -744,8 +891,67 @@ function lowMemEffective(){return getLowMem()||lowEndDevice()}
    overrides it. The modes steer still captures only; the live camera
    preview is always requested small (720p) so preview RAM stays low. */
 const SCAN_QUALITY={fast:{w:1280,h:720,label:"Fast · 720p"},balanced:{w:1920,h:1080,label:"Balanced · 1080p"},ultra:{w:3840,h:2160,label:"Ultra · 4K"}};
-function getScanQuality(){try{const q=localStorage.getItem("ptb-scanq");return SCAN_QUALITY[q]?q:"balanced"}catch(e){return "balanced"}}
+/* getScanQuality() resolves the quality the Document Scanner opens
+   with: the quality the user last picked inside the scanner
+   (ptb-scanq), or — when no scan has ever picked one — the central
+   default below. Changing the quality inside the scanner only ever
+   updates ptb-scanq, so the scanner remembers the last-used quality
+   (audit §12.2). */
+function getScanQuality(){try{const q=localStorage.getItem("ptb-scanq");if(SCAN_QUALITY[q])return q;return getScanDefault()}catch(e){return "balanced"}}
 function setScanQuality(q){try{if(SCAN_QUALITY[q])localStorage.setItem("ptb-scanq",q)}catch(e){}}
+/* ---- Centralised tool defaults (v1.3.4 Stage 5) ----
+   One place for the defaults the tools open with, set in Settings →
+   Tool Preferences and honoured by the tool itself:
+   - ptb-def-scanq: default scanner quality (fast/balanced/ultra).
+     Changing it also re-baselines the scanner's remembered quality
+     (ptb-scanq), so the scanner really does open with the new
+     default; picking a quality inside the scanner afterwards is
+     remembered again until the default changes.
+   - ptb-def-pdfmode: default Compress PDF mode (light/balanced/
+     small/target). "target" opens the target-size picker; the size
+     itself is always asked per file.
+   - ptb-def-imgfmt / ptb-def-imgq: default Image Tools export
+     format (jpeg/png/webp/same) and quality % (5–100, default 82).
+     Presets tapped inside Image Tools still override them for that
+     photo. PDF to Image keeps its own defaults (150 DPI, JPG 88%) —
+     it is a different export path, not Image Tools.
+   No other tool has a stored last-used setting to wire in: PDF
+   compression and Image Tools never remembered one, so none is
+   invented for them — their defaults above are the whole model. */
+const PDF_COMPRESS_MODES=["light","balanced","small","target"];
+const IMAGE_EXPORT_FORMATS=["jpeg","png","webp","same"];
+function resolveScanDefault(v){return SCAN_QUALITY[v]?v:"balanced"}
+function resolvePdfCompressMode(v){return PDF_COMPRESS_MODES.indexOf(v)>=0?v:"balanced"}
+function resolveImageExportFormat(v){return IMAGE_EXPORT_FORMATS.indexOf(v)>=0?v:"jpeg"}
+function resolveImageExportQuality(v){const n=Math.round(+v);return Number.isFinite(n)?Math.min(100,Math.max(5,n)):82}
+function getScanDefault(){try{return resolveScanDefault(localStorage.getItem("ptb-def-scanq"))}catch(e){return "balanced"}}
+function setScanDefault(q){q=resolveScanDefault(q);try{localStorage.setItem("ptb-def-scanq",q);localStorage.setItem("ptb-scanq",q)}catch(e){} $$("[data-def-scanq-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.defScanqSet===q?"true":"false"))}
+function getPdfCompressDefault(){try{return resolvePdfCompressMode(localStorage.getItem("ptb-def-pdfmode"))}catch(e){return "balanced"}}
+function setPdfCompressDefault(m){m=resolvePdfCompressMode(m);try{localStorage.setItem("ptb-def-pdfmode",m)}catch(e){} const s=$("[data-def-pdfmode]");if(s)s.value=m}
+function getImageExportFormatDefault(){try{return resolveImageExportFormat(localStorage.getItem("ptb-def-imgfmt"))}catch(e){return "jpeg"}}
+function setImageExportFormatDefault(f){f=resolveImageExportFormat(f);try{localStorage.setItem("ptb-def-imgfmt",f)}catch(e){} const s=$("[data-def-imgfmt]");if(s)s.value=f}
+function getImageExportQualityDefault(){try{return resolveImageExportQuality(localStorage.getItem("ptb-def-imgq"))}catch(e){return 82}}
+function setImageExportQualityDefault(q){q=resolveImageExportQuality(q);try{localStorage.setItem("ptb-def-imgq",String(q))}catch(e){} const s=$("[data-def-imgq]");if(s)s.value=String(q)}
+/* ---- Individual tool reset (v1.3.4 Stage 5) ----
+   Which stored PREFERENCES belong to which tool. Only preferences —
+   never documents, drafts, profiles, saved journeys or signatures,
+   which have their own clear actions elsewhere in Settings. The
+   Unit Converter's saved conversions (ptb-uc-favs) are saved data,
+   not a preference, so they are deliberately not listed here. */
+const TOOL_PREF_KEYS={
+  scanner:["ptb-scanq","ptb-def-scanq","ptb-drafts","ptb-drafts-autoclear"],
+  compress:["ptb-def-pdfmode"],
+  "img-tools":["ptb-def-imgfmt","ptb-def-imgq"]
+};
+const TOOL_PREF_LABELS={scanner:"Document Scanner",compress:"Compress PDF","img-tools":"Image Tools"};
+const TOOL_PREF_KEY_LABELS={"ptb-scanq":"last-used scan quality","ptb-def-scanq":"default scan quality","ptb-drafts":"draft recovery","ptb-drafts-autoclear":"delete draft after export","ptb-def-pdfmode":"default compression mode","ptb-def-imgfmt":"default image format","ptb-def-imgq":"default image quality"};
+function toolPrefKeyLabel(k){return TOOL_PREF_KEY_LABELS[k]||k}
+function toolPrefKeys(toolId){return (TOOL_PREF_KEYS[toolId]||[]).slice()}
+function resetToolPrefs(toolId){
+  const removed=[];
+  try{toolPrefKeys(toolId).forEach(k=>{if(localStorage.getItem(k)!==null){localStorage.removeItem(k);removed.push(k)}})}catch(e){}
+  return removed;
+}
 /* ---- one heavy job at a time + stale-task cancellation ----
    beginHeavy() returns a token, or null when another memory-intensive job
    is already running (callers then tell the user to wait instead of
@@ -967,6 +1173,71 @@ function getFavs(){try{return JSON.parse(localStorage.getItem("ptb-favs")||"[]")
 function setFavs(a){try{localStorage.setItem("ptb-favs",JSON.stringify(a))}catch(e){}}
 function getRecent(){try{return JSON.parse(localStorage.getItem("ptb-recent")||"[]")}catch(e){return[]}}
 function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,4);try{localStorage.setItem("ptb-recent",JSON.stringify(r))}catch(e){}}
+
+/* ============ home & navigation (v1.3.4) ============
+   Quick Access is INDEPENDENT of favourites (audit §3.10/§9.2): the old
+   code rendered favourites as Quick Access, so removing a tile also
+   unstarred the tool. ptb-quick now holds its own versioned object
+   {v:1, ids:[...]} — the v marker lets a later stage migrate it.
+   - getQuickAccess() seeds the list ONCE from the old favourites-derived
+     order (favourites, then recents, then the defaults, first 4) so an
+     existing user keeps exactly the tiles they saw before; a new user
+     gets the defaults. ptb-favs is never written here.
+   - Starring/un-starring a tool touches ptb-favs only; editing Quick
+     Access touches ptb-quick only. Neither can change the other.
+   - Start screen (ptb-start), recents visibility (ptb-show-recents)
+     and the last category filter (ptb-home-cat) are plain stored
+     values with safe defaults; the pure resolvers below are covered
+     by tests/regression.mjs. */
+const QUICK_ACCESS_DEFAULTS=["scicalc","qr","img-tools","merge"];
+const QUICK_ACCESS_MAX=8;
+const START_SCREENS=["home","tools","favs"];
+function resolveStartScreen(v){return START_SCREENS.indexOf(v)>=0?v:"home"}
+function resolveShowRecents(v){return v==="0"?false:true}
+function resolveHomeCat(v,valid){if(v==="all")return "all";return (valid||[]).indexOf(v)>=0?v:"all"}
+function cleanQuickIds(ids,valid){const out=[],seen={};(ids||[]).forEach(id=>{if(valid.indexOf(id)>=0&&!seen[id]){seen[id]=1;out.push(id)}});return out.slice(0,QUICK_ACCESS_MAX)}
+function seedQuickAccess(favs,recents,valid){return cleanQuickIds((favs||[]).concat(recents||[]).concat(QUICK_ACCESS_DEFAULTS),valid).slice(0,4)}
+function parseQuickAccess(raw,favs,recents,valid){
+  try{const p=JSON.parse(raw);
+    if(p&&Array.isArray(p.ids))return {v:1,ids:cleanQuickIds(p.ids,valid)};
+    if(Array.isArray(p))return {v:1,ids:cleanQuickIds(p,valid)};
+  }catch(e){}
+  return {v:1,ids:seedQuickAccess(favs,recents,valid)};
+}
+function quickAdd(ids,id,valid){const c=cleanQuickIds(ids,valid);if(valid.indexOf(id)<0||c.indexOf(id)>=0)return c;return c.concat([id]).slice(0,QUICK_ACCESS_MAX)}
+function quickRemove(ids,id){return (ids||[]).filter(x=>x!==id)}
+function quickMove(ids,id,dir){const a=(ids||[]).slice();const i=a.indexOf(id);const j=i+dir;if(i<0||j<0||j>=a.length)return a;const t=a[i];a[i]=a[j];a[j]=t;return a}
+function quickReset(valid){return cleanQuickIds(QUICK_ACCESS_DEFAULTS,valid)}
+function toolIds(){return TOOLS.map(t=>t.id)}
+function getQuickAccess(){
+  let raw=null;try{raw=localStorage.getItem("ptb-quick")}catch(e){}
+  const parsed=parseQuickAccess(raw,getFavs(),getRecent(),toolIds());
+  /* Persist the seeded/cleaned shape, so the stored value is always
+     the versioned object — a later migration can trust its shape. */
+  try{localStorage.setItem("ptb-quick",JSON.stringify(parsed))}catch(e){}
+  return parsed.ids;
+}
+function setQuickAccess(ids){try{localStorage.setItem("ptb-quick",JSON.stringify({v:1,ids:cleanQuickIds(ids,toolIds())}))}catch(e){}}
+function getStartScreen(){try{return resolveStartScreen(localStorage.getItem("ptb-start"))}catch(e){return "home"}}
+function setStartScreen(v){v=resolveStartScreen(v);try{localStorage.setItem("ptb-start",v)}catch(e){} $$("[data-start-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.startSet===v?"true":"false"))}
+function getShowRecents(){try{return resolveShowRecents(localStorage.getItem("ptb-show-recents"))}catch(e){return true}}
+function setShowRecents(on){try{localStorage.setItem("ptb-show-recents",on?"1":"0")}catch(e){} $$("[data-recents-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.recentsSet===(on?"on":"off")?"true":"false"))}
+function getStoredHomeCat(){try{return resolveHomeCat(localStorage.getItem("ptb-home-cat"),CATS.map(c=>c.id))}catch(e){return "all"}}
+function setHomeCat(v){homeCat=resolveHomeCat(v,CATS.map(c=>c.id));try{localStorage.setItem("ptb-home-cat",homeCat)}catch(e){}}
+/* Direct tool links (?tool=<id> or #tool=<id>) and file handoffs open
+   their tool, never the start screen: the start screen applies only
+   to a plain launch with no navigation intent. (No launchQueue /
+   file_handlers mechanism exists in v1.3.3; the drop-zone handoff is
+   in-session, after boot, so it is unaffected too.) */
+function bootTarget(){
+  try{
+    const q=new URLSearchParams(location.search).get("tool");
+    if(q&&TOOLMAP[q])return {tool:q};
+    const m=(location.hash||"").match(/#tool=([a-z0-9-]+)/);
+    if(m&&TOOLMAP[m[1]])return {tool:m[1]};
+  }catch(e){}
+  return {view:getStartScreen()};
+}
 function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from favourites":"Add to favourites";return '<button class="iconbtn star '+(f?"starred":"")+'" data-star="'+id+'" aria-label="'+lbl+'" title="'+lbl+'"><span class="sr-only">'+lbl+'</span><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button>'}
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc",travel:"metro"};
@@ -989,14 +1260,40 @@ function toolRowHTML(t){
 }
 function cardHTML(t){return toolRowHTML(t)}
 function favShortcutHTML(t){
-  /* The × appears only on real favourites: the fallback tiles (recents /
-     defaults) shown when nothing is starred are not removable. */
-  const removable=qaEditing&&getFavs().includes(t.id);
+  /* The × appears on every Quick Access tile while editing: tiles are
+     the independent ptb-quick list now, so any of them can be removed
+     without touching its favourite status. */
+  const removable=qaEditing;
   return '<button type="button" class="fav-item" data-open="'+t.id+'" aria-label="'+esc(t.name)+'"><span class="fav-ic">'+icon(t.icon,24)+'</span><span>'+esc(shortLabel(t))+'</span>'+(removable?'<span class="qa-x" data-qa-remove="'+t.id+'" role="button" tabindex="0" aria-label="Remove '+esc(t.name)+' from Quick Access">×</span>':'')+'</button>';
 }
 /* Quick Access (favourites) edit mode: Edit shows a × on each tile;
-   tapping × unstars that tool. Tiles do not open tools while editing. */
+   tapping × removes that tool from Quick Access only. Tiles do not
+   open tools while editing. */
 let qaEditing=false;
+let qaSearchQuery="";
+function qaAddListHTML(){
+  const q=qaSearchQuery.trim().toLowerCase();
+  if(!q)return '<p class="qa-hint">Type a tool name above to add it here.</p>';
+  const have=new Set(getQuickAccess());
+  const hits=TOOLS.filter(t=>!have.has(t.id)&&(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q)).slice(0,6);
+  if(!hits.length)return '<p class="empty-note">No tools match &ldquo;'+esc(qaSearchQuery.trim())+'&rdquo;.</p>';
+  return hits.map(t=>'<button type="button" class="qa-add" data-qa-add="'+t.id+'">+ '+esc(t.name)+'</button>').join("");
+}
+function qaEditorHTML(){
+  const qa=getQuickAccess();
+  const rows=qa.map((id,i)=>{
+    const t=TOOLMAP[id];if(!t)return "";
+    return '<div class="qa-row"><span class="qa-name">'+esc(t.name)+'</span>'
+      +'<button type="button" class="qa-btn" data-qa-move="'+id+'|-1" aria-label="Move '+esc(t.name)+' up"'+(i===0?" disabled":"")+'>↑</button>'
+      +'<button type="button" class="qa-btn" data-qa-move="'+id+'|1" aria-label="Move '+esc(t.name)+' down"'+(i===qa.length-1?" disabled":"")+'>↓</button>'
+      +'<button type="button" class="qa-btn" data-qa-remove="'+id+'" aria-label="Remove '+esc(t.name)+' from Quick Access">×</button></div>';
+  }).join("");
+  return '<div class="qa-editor" id="qaEditor">'
+    +'<input type="text" id="qaSearch" placeholder="Add a tool — type to search…" aria-label="Search tools to add to Quick Access" value="'+esc(qaSearchQuery)+'" autocomplete="off" />'
+    +'<div id="qaAddList">'+qaAddListHTML()+'</div>'
+    +(rows?'<div class="qa-list">'+rows+'</div>':'<p class="empty-note">Nothing pinned yet — search above to add a tool.</p>')
+    +'<button type="button" class="btn small" data-qa-reset>Reset to defaults</button></div>';
+}
 function renderHomeChips(){ /* category chips hidden in compact design; kept for compat */ const el=$("#homeCatChips"); if(el)el.innerHTML=""; }
 /* v1.3.3 (Part D): categories are cards in a grid, tools are compact
    rows — the two must never look alike. Tapping a card opens that
@@ -1023,7 +1320,7 @@ function renderHome(filter){
     /* Dedicated category view: no favourites/recents above it, just the
        category's own tools as compact rows. */
     const c=CATS.find(x=>x.id===homeCatView);
-    if(!c){homeCatView=null;homeCat="all"}
+    if(!c){homeCatView=null;setHomeCat("all")}
     else{
       const ts=TOOLS.filter(x=>x.cat===homeCatView);
       html+='<div class="catview"><button type="button" class="catback" data-cat-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> All categories</button>'
@@ -1032,14 +1329,21 @@ function renderHome(filter){
       box.innerHTML=html; return;
     }
   }
-  /* Quick Access: pinned favourites first, then recents, then sensible defaults — always real tools */
-  const seen=new Set(), favs=[];
-  getFavs().concat(getRecent(),["scicalc","qr","img-tools","merge"]).forEach(id=>{ if(TOOLMAP[id]&&!seen.has(id)){seen.add(id);favs.push(TOOLMAP[id])} });
-  const top=favs.slice(0,4);
-  if(top.length) html+='<div class="section-head"><span class="section-label" style="margin:0">Quick Access</span><button type="button" class="linkbtn" data-qa-edit>'+(qaEditing?"Done":"Edit")+'</button></div><div class="fav-row'+(qaEditing?" editing":"")+'">'+top.map(favShortcutHTML).join("")+'</div>';
-  /* Recent tools, newest first */
+  /* Quick Access: the user's own pinned list (ptb-quick), independent
+     of favourites — see getQuickAccess. First run seeds it from the
+     old favourites-derived list, so existing users keep the tiles
+     they had; new users get the defaults. The editor stays reachable
+     even when the list is empty, so tools can be added back. */
+  const top=getQuickAccess().map(id=>TOOLMAP[id]).filter(Boolean);
+  if(top.length||qaEditing){
+    html+='<div class="section-head"><span class="section-label" style="margin:0">Quick Access</span><button type="button" class="linkbtn" data-qa-edit>'+(qaEditing?"Done":"Edit")+'</button></div>';
+    if(top.length) html+='<div class="fav-row'+(qaEditing?" editing":"")+'">'+top.map(favShortcutHTML).join("")+'</div>';
+    if(qaEditing) html+=qaEditorHTML();
+  }
+  /* Recent tools, newest first — hidden entirely when the user turned
+     them off in Settings → Home & Navigation. */
   const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean);
-  if(rec.length) html+='<div class="section-head"><span class="section-label" style="margin:0">Recent Tools</span><button type="button" class="linkbtn" data-clear-recent>Clear</button></div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
+  if(getShowRecents()&&rec.length) html+='<div class="section-head"><span class="section-label" style="margin:0">Recent Tools</span><button type="button" class="linkbtn" data-clear-recent>Clear</button></div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
   if(homeCat!=="all"){
     const fc=CATS.find(c=>c.id===homeCat);
     html+='<div class="section-label">Showing: '+esc(fc?fc.name:homeCat)+'</div><p style="margin:0 2px 10px"><button class="chip" data-clear-home-cat>Show all categories</button></p>';
@@ -1058,11 +1362,11 @@ $("#homeFilterBtn").addEventListener("click",()=>{
   const chips=[{id:"all",name:"All tools"}].concat(CATS);
   openSheet("Filter by category","<p>Show tools from one category on the home screen.</p>",
     '<div class="chips">'+chips.map(c=>'<button class="chip" data-sheet-cat="'+c.id+'">'+esc(c.name)+'</button>').join("")+"</div>");
-  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;homeCatView=homeCat==="all"?null:homeCat;closeSheet();renderHome($("#searchInput").value)}));
+  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{setHomeCat(b.dataset.sheetCat);homeCatView=homeCat==="all"?null:homeCat;closeSheet();renderHome($("#searchInput").value)}));
 });
 
 /* navigation: tab views (home / tools / favourites / settings) + full-screen tool pages */
-let currentTool=null, handoff={}, currentView="home", toolsCat="all", homeCat="all", homeCatView=null; /* homeCatView: open category view on Home (null = category grid) */
+let currentTool=null, handoff={}, currentView="home", toolsCat="all", homeCat=getStoredHomeCat(), homeCatView=null; /* homeCat: last category filter, restored from ptb-home-cat (v1.3.4); homeCatView: open category view on Home (null = category grid) */
 const VIEWS=["homeView","toolsView","favsView","settingsView","toolView"];
 function setNavActive(){
   $$("[data-nav]").forEach(b=>b.setAttribute("aria-current",(!currentTool&&b.dataset.nav===currentView)?"page":"false"));
@@ -1140,44 +1444,105 @@ document.addEventListener("click",e=>{
     else if(currentView==="tools")renderTools();
     else if(currentView==="favs")renderFavs();
     return}
-  const qe=e.target.closest("[data-qa-edit]"); if(qe){qaEditing=!qaEditing;renderHome($("#searchInput").value);return}
-  const qx=e.target.closest("[data-qa-remove]"); if(qx){e.stopPropagation();const tn=TOOLMAP[qx.dataset.qaRemove];setFavs(getFavs().filter(x=>x!==qx.dataset.qaRemove));renderHome($("#searchInput").value);if(tn)showToast("Removed "+tn.name+" from Quick Access");return}
+  const qe=e.target.closest("[data-qa-edit]"); if(qe){qaEditing=!qaEditing;if(!qaEditing)qaSearchQuery="";renderHome($("#searchInput").value);return}
+  const qx=e.target.closest("[data-qa-remove]"); if(qx){e.stopPropagation();const id=qx.dataset.qaRemove;const tn=TOOLMAP[id];setQuickAccess(quickRemove(getQuickAccess(),id));renderHome($("#searchInput").value);if(tn)showToast("Removed "+tn.name+" from Quick Access");return}
+  const qaA=e.target.closest("[data-qa-add]"); if(qaA){e.stopPropagation();const id=qaA.dataset.qaAdd;const tn=TOOLMAP[id];setQuickAccess(quickAdd(getQuickAccess(),id,toolIds()));renderHome($("#searchInput").value);const inp=$("#qaSearch");if(inp)inp.focus();if(tn)showToast("Added "+tn.name+" to Quick Access");return}
+  const qaM=e.target.closest("[data-qa-move]"); if(qaM){e.stopPropagation();const parts=qaM.dataset.qaMove.split("|");setQuickAccess(quickMove(getQuickAccess(),parts[0],+parts[1]));renderHome($("#searchInput").value);return}
+  const qaR=e.target.closest("[data-qa-reset]"); if(qaR){e.stopPropagation();confirmSheet("Reset Quick Access?","Quick Access returns to the default tools. Your favourites are not affected.","Reset",()=>{setQuickAccess(quickReset(toolIds()));renderHome($("#searchInput").value);showToast("Quick Access reset to defaults")});return}
   const cr=e.target.closest("[data-clear-recent]"); if(cr){confirmSheet("Clear recent tools?","The Recent Tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderHome($("#searchInput").value)});return}
-  const cc=e.target.closest("[data-clear-home-cat]"); if(cc){homeCat="all";homeCatView=null;renderHome($("#searchInput").value);return}
-  const cb=e.target.closest("[data-cat-back]"); if(cb){homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0);return}
-  const co=e.target.closest("[data-cat-open]"); if(co){homeCat="all";homeCatView=co.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  const cc=e.target.closest("[data-clear-home-cat]"); if(cc){setHomeCat("all");homeCatView=null;renderHome($("#searchInput").value);return}
+  const cb=e.target.closest("[data-cat-back]"); if(cb){homeCatView=null; /* homeCat (the remembered filter) is left alone */renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  const co=e.target.closest("[data-cat-open]"); if(co){setHomeCat("all");homeCatView=co.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0);return}
   const card=e.target.closest("[data-open]"); if(card){if(qaEditing&&card.closest(".fav-row"))return;openTool(card.dataset.open);return}
 });
 document.addEventListener("keydown",e=>{
-  if((e.key==="Enter"||e.key===" ")&&e.target.matches){ if(e.target.matches("[data-cat-open]")){e.preventDefault();homeCat="all";homeCatView=e.target.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-cat-back]")){e.preventDefault();homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-open]")){e.preventDefault();openTool(e.target.dataset.open)} }
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches){ if(e.target.matches("[data-cat-open]")){e.preventDefault();setHomeCat("all");homeCatView=e.target.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-cat-back]")){e.preventDefault();homeCatView=null; /* homeCat (the remembered filter) is left alone */renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-open]")){e.preventDefault();openTool(e.target.dataset.open)} }
 });
 /* v1.3.3 (Part D): from a category view the top-bar back button leaves
    the view (same as "All categories"); from a tool it returns to the
    view underneath, as before. */
 $("#backBtn").addEventListener("click",()=>{
-  if(!currentTool&&currentView==="home"&&homeCatView){homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  if(!currentTool&&currentView==="home"&&homeCatView){homeCatView=null; /* homeCat (the remembered filter) is left alone */renderHome($("#searchInput").value);window.scrollTo(0,0);return}
   showView(currentView);
 });
 const _hsb=$("#headerSettingsBtn"); if(_hsb)_hsb.addEventListener("click",()=>showView("settings"));
 $("#searchInput").addEventListener("input",e=>renderHome(e.target.value));
+/* Quick Access editor search: re-render only the add list, so the
+   search field never loses focus or its text while typing. */
+document.addEventListener("input",e=>{
+  if(e.target&&e.target.id==="qaSearch"){qaSearchQuery=e.target.value;const l=$("#qaAddList");if(l)l.innerHTML=qaAddListHTML();}
+});
 $("#toolsSearch").addEventListener("input",()=>renderTools());
 $$("[data-nav]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.nav==="home")homeCatView=null; /* Home tab always lands on the category grid */ showView(b.dataset.nav)}));
 
-/* ============ theme: light by default, dark by choice (only this preference is stored) ============ */
+/* ============ appearance: theme, layout density, motion (v1.3.4) ============
+   Theme preference (ptb-theme): "system" (default — follows the OS),
+   "light" or "dark". An explicit light/dark stored by an earlier
+   version keeps exactly the meaning it had; only a missing value or
+   an explicit "system" follows the OS. System mode listens for OS
+   changes while the app is open. Density (ptb-density): "comfortable"
+   (default) or "compact". Motion (ptb-motion): "system" (default —
+   honour prefers-reduced-motion) or "reduced". The pure resolvers
+   below take the stored value (and, for theme, the OS state) and are
+   covered by tests/regression.mjs. */
+function resolveThemePref(pref,osDark){return pref==="dark"?"dark":pref==="light"?"light":(osDark?"dark":"light")}
+function resolveDensityPref(v){return v==="compact"?"compact":"comfortable"}
+function resolveMotionPref(v){return v==="reduced"?"reduced":"system"}
+function osPrefersDark(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){return false}}
+function getThemePref(){try{const v=localStorage.getItem("ptb-theme");return v==="light"||v==="dark"||v==="system"?v:"system"}catch(e){return "system"}}
+function getDensity(){try{return resolveDensityPref(localStorage.getItem("ptb-density"))}catch(e){return "comfortable"}}
+function getMotionPref(){try{return resolveMotionPref(localStorage.getItem("ptb-motion"))}catch(e){return "system"}}
 function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light"}
-function applyTheme(t){
-  if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
-  try{localStorage.setItem("ptb-theme",t)}catch(e){}
-  const dark=t==="dark";
+function applyTheme(pref){
+  if(pref!=="light"&&pref!=="dark"&&pref!=="system")pref="system";
+  const resolved=resolveThemePref(pref,osPrefersDark());
+  if(resolved==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");
+  try{localStorage.setItem("ptb-theme",pref)}catch(e){}
+  const dark=resolved==="dark";
   $$("[data-theme-icon]").forEach(el=>el.classList.toggle("hidden",el.dataset.themeIcon===(dark?"moon":"sun")));
-  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===t?"true":"false"));
+  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===pref?"true":"false"));
   const meta=$("#themeColorMeta");if(meta)meta.setAttribute("content",dark?"#0a0a0b":"#ffffff");
+}
+/* System mode follows the OS live: a single listener, applied only
+   while the stored preference is "system", so an explicit choice is
+   never overridden by an OS change. */
+function onOsThemeChange(){if(getThemePref()==="system")applyTheme("system")}
+try{const _mq=window.matchMedia("(prefers-color-scheme: dark)");if(_mq.addEventListener)_mq.addEventListener("change",onOsThemeChange);else if(_mq.addListener)_mq.addListener(onOsThemeChange)}catch(e){}
+function applyDensity(v){
+  v=resolveDensityPref(v);
+  document.documentElement.setAttribute("data-density",v);
+  try{localStorage.setItem("ptb-density",v)}catch(e){}
+  $$("[data-density-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.densitySet===v?"true":"false"));
+}
+function applyMotion(v){
+  v=resolveMotionPref(v);
+  if(v==="reduced")document.documentElement.setAttribute("data-motion","reduced");else document.documentElement.removeAttribute("data-motion");
+  try{localStorage.setItem("ptb-motion",v)}catch(e){}
+  $$("[data-motion-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.motionSet===v?"true":"false"));
 }
 $$("[data-theme-toggle]").forEach(b=>b.addEventListener("click",()=>applyTheme(currentTheme()==="dark"?"light":"dark")));
 $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
+$$("[data-density-set]").forEach(b=>b.addEventListener("click",()=>{applyDensity(b.dataset.densitySet);renderSettings()}));
+$$("[data-motion-set]").forEach(b=>b.addEventListener("click",()=>{applyMotion(b.dataset.motionSet);renderSettings()}));
 $$("[data-lowmem-set]").forEach(b=>b.addEventListener("click",()=>{setLowMem(b.dataset.lowmemSet==="on");renderSettings()}));
 $$("[data-wakelock-set]").forEach(b=>b.addEventListener("click",()=>{setWakeLockPref(b.dataset.wakelockSet==="on");renderSettings()}));
 $$("[data-drafts-set]").forEach(b=>b.addEventListener("click",()=>{setDraftPref(b.dataset.draftsSet==="on");renderSettings()}));
+$$("[data-def-scanq-set]").forEach(b=>b.addEventListener("click",()=>{setScanDefault(b.dataset.defScanqSet);renderSettings()}));
+const _dpmSet=$("[data-def-pdfmode]");if(_dpmSet)_dpmSet.addEventListener("change",()=>{setPdfCompressDefault(_dpmSet.value);renderSettings()});
+const _dimfSet=$("[data-def-imgfmt]");if(_dimfSet)_dimfSet.addEventListener("change",()=>{setImageExportFormatDefault(_dimfSet.value);renderSettings()});
+const _dimqSet=$("[data-def-imgq]");if(_dimqSet)_dimqSet.addEventListener("change",()=>{setImageExportQualityDefault(_dimqSet.value);renderSettings()});
+$$("[data-tool-reset]").forEach(b=>b.addEventListener("click",()=>{
+  const id=b.dataset.toolReset,label=TOOL_PREF_LABELS[id]||id;
+  const keys=toolPrefKeys(id);
+  confirmSheet("Reset "+label+" preferences?","Only these settings return to defaults: "+keys.map(toolPrefKeyLabel).join(", ")+". Files, drafts, profiles, saved journeys and other tools are not affected.","Reset "+label,()=>{
+    const removed=resetToolPrefs(id);renderSettings();
+    const el=$("#toolResetMsg");
+    if(el)statusBox(el,"ok",esc(removed.length?label+" preferences reset to defaults ("+removed.length+" setting"+(removed.length===1?"":"s")+" cleared).":label+" was already at its defaults — nothing changed."));
+  });
+}));
+$$("[data-start-set]").forEach(b=>b.addEventListener("click",()=>{setStartScreen(b.dataset.startSet);renderSettings()}));
+$$("[data-recents-set]").forEach(b=>b.addEventListener("click",()=>{setShowRecents(b.dataset.recentsSet==="on");renderSettings()}));
+const _qac=$("#qaCustomiseBtn");if(_qac)_qac.addEventListener("click",()=>{qaEditing=true;homeCatView=null;showView("home");const ed=$("#qaEditor");if(ed)ed.scrollIntoView();});
 /* Check for Updates: (1) ask the service worker to re-check its script, then
    (2) fetch the published page with cache:"no-store" — never from any
    cache, so a cached older index can never be mistaken for the latest —
@@ -1204,7 +1569,9 @@ const _urb=$("#updateReloadBtn");if(_urb)_urb.addEventListener("click",()=>locat
    an already-controlled page, offer a reload instead of silently swapping
    versions. The offline pack cache is never deleted by an update. */
 if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let _updShown=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_updShown)return;_updShown=true;const b=$("#updateBanner");if(b)b.classList.remove("hidden")})}
-applyTheme(currentTheme());
+applyTheme(getThemePref());
+applyDensity(getDensity());
+applyMotion(getMotionPref());
 
 /* ============ bottom sheet (install help, confirmations) ============ */
 /* Dialog focus management: opening a sheet remembers the control that
@@ -1250,19 +1617,31 @@ function renderSettings(){
   $$("[data-lowmem-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lowmemSet===(getLowMem()?"on":"off")?"true":"false"));
   $$("[data-wakelock-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wakelockSet===(getWakeLockPref()?"on":"off")?"true":"false"));
   $$("[data-drafts-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.draftsSet===(getDraftPref()?"on":"off")?"true":"false"));
+  $$("[data-def-scanq-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.defScanqSet===getScanDefault()?"true":"false"));
+  const _dpm=$("[data-def-pdfmode]");if(_dpm)_dpm.value=getPdfCompressDefault();
+  const _dimf=$("[data-def-imgfmt]");if(_dimf)_dimf.value=getImageExportFormatDefault();
+  const _dimq=$("[data-def-imgq]");if(_dimq)_dimq.value=String(getImageExportQualityDefault());
   refreshDraftInfo();
   const pi=$("#perfInfo");if(pi)pi.textContent="This device: "+(navigator.deviceMemory?("about "+navigator.deviceMemory+" GB RAM reported"):"RAM size not reported by this browser")+" · "+(navigator.hardwareConcurrency||"?")+" CPU cores · Automatic low-end protection: "+(lowEndDevice()?"on":"off")+" · Low-memory behaviour currently: "+(lowMemEffective()?"ON":"off")+".";
   const av=$("#appVersionLine");if(av)av.textContent="Version "+APP_VERSION;
   const iv=$("#installedVersionLine");if(iv)iv.textContent="Installed version: "+APP_VERSION;
   $("#favCountLine").textContent=f?f+" tool"+(f===1?"":"s")+" starred":"No favourites yet";
   $("#recentCountLine").textContent=r?r+" recent tool"+(r===1?"":"s"):"Nothing recent";
-  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
+  $$("[data-start-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.startSet===getStartScreen()?"true":"false"));
+  $$("[data-recents-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.recentsSet===(getShowRecents()?"on":"off")?"true":"false"));
+  const qa=getQuickAccess(),ql=$("#qaCountLine");if(ql)ql.textContent=qa.length?qa.length+" tool"+(qa.length===1?"":"s")+" pinned on Home":"Nothing pinned yet";
+  const lc=$("#lastCatLine");if(lc){const c=CATS.find(x=>x.id===homeCat);lc.textContent=homeCat==="all"?"All categories — your last filter is remembered.":(c?c.name:homeCat)+" — remembered from your last visit.";}
+  $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===getThemePref()?"true":"false"));
+  $$("[data-density-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.densitySet===getDensity()?"true":"false"));
+  $$("[data-motion-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.motionSet===getMotionPref()?"true":"false"));
   updateInstallBtn();
   refreshSwStatus();
-  /* Header card: version + whether the app can launch offline. */
-  const ready=SW_STATE.controlling&&SW_STATE.active;
-  const sv=$("#setVersionLine"); if(sv) sv.textContent="Version "+APP_VERSION+(ready?" · Offline ready":" · Offline pack not downloaded");
-  const sc=$("#setCheck"); if(sc) sc.classList.toggle("hidden",!ready);
+  /* Header card: version + offline readiness. The readiness text is set
+     by refreshOfflineStatus() (via refreshSwStatus above), from the
+     required resources for the CURRENT version — presence in the
+     versioned cache plus completed SHA-256 verification — never from
+     service-worker control alone. "Offline ready" appears only when
+     the pack is present AND verified for this version. */
 }
 function confirmSheet(title,text,btnLabel,onYes){
   openSheet(title,"<p>"+esc(text)+"</p>",
@@ -1298,9 +1677,10 @@ const _cmb=$("#clearMetroBtn");if(_cmb)_cmb.addEventListener("click",()=>confirm
    - Saved drafts: both IndexedDB draft records (scanner + photo-pdf).
    - Offline resources: the existing offline-pack clear (libraries only;
      the app shell stays cached, exactly as its own button describes).
-   - Reset preferences: theme, Low Memory Mode, scan quality,
-     keep-screen-awake, draft recovery + auto-delete return to defaults.
-     Favourites, recents, profiles and drafts are KEPT.
+   - Reset preferences: theme, layout density, motion, Low Memory Mode,
+     scan quality, tool defaults, keep-screen-awake, draft recovery +
+     auto-delete return to defaults. Favourites, recents, profiles and
+     drafts are KEPT.
    - Clear all: every ptb-* localStorage key + drafts + offline pack. */
 function dataReport(msg){const el=$("#dataMsg");if(el)statusBox(el,"ok",esc(msg))}
 function clearSavedProfiles(){
@@ -1309,15 +1689,18 @@ function clearSavedProfiles(){
   return had;
 }
 function resetPreferences(){
-  applyTheme("light"); /* also repaints the theme controls */
+  applyTheme("system"); /* also repaints the theme controls */
+  applyDensity("comfortable");
+  applyMotion("system");
+  setHomeCat("all");
   try{
-    ["ptb-theme","ptb-lowmem","ptb-wakelock","ptb-scanq","ptb-drafts","ptb-drafts-autoclear"].forEach(k=>localStorage.removeItem(k));
+    ["ptb-theme","ptb-density","ptb-motion","ptb-lowmem","ptb-wakelock","ptb-scanq","ptb-def-scanq","ptb-def-pdfmode","ptb-def-imgfmt","ptb-def-imgq","ptb-drafts","ptb-drafts-autoclear","ptb-start","ptb-quick","ptb-show-recents","ptb-home-cat"].forEach(k=>localStorage.removeItem(k));
   }catch(e){}
 }
 const _dpb=$("#clearProfilesBtn");if(_dpb)_dpb.addEventListener("click",()=>confirmSheet("Clear saved profiles?","Front-page and resume profiles and your saved signature will be deleted from this device. Tools and other data are not affected.","Clear profiles",()=>{const had=clearSavedProfiles();renderSettings();dataReport(had?"Cleared: saved profiles and saved signature were deleted from this device.":"No saved profiles or signature were stored, so nothing was cleared.")}));
 const _ddb=$("#clearDraftsBtn");if(_ddb)_ddb.addEventListener("click",()=>confirmSheet("Clear saved drafts?","Unfinished Document Scanner and Photo to PDF drafts kept on this device will be deleted. Pages currently open in a tool are not affected.","Clear drafts",async()=>{const info=await draftInfoAll();await draftDeleteAll();renderSettings();dataReport(info.count?("Cleared: "+info.count+" saved draft page"+(info.count===1?"":"s")+" (about "+fmtBytes(info.bytes)+") deleted."):"No saved drafts were stored, so nothing was cleared.")}));
 const _dob=$("#clearOfflineResBtn");if(_dob)_dob.addEventListener("click",()=>confirmSheet("Clear offline resources?","The saved tool libraries and the QPDF engine will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached.","Clear offline resources",async()=>{await clearOfflinePack();dataReport("Offline resources cleared — the saved tool libraries and QPDF engine were removed. Download the offline pack again before using tools offline.")}));
-const _rpb=$("#resetPrefsBtn");if(_rpb)_rpb.addEventListener("click",()=>confirmSheet("Reset preferences?","Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and saved drafts are kept.","Reset preferences",()=>{resetPreferences();renderSettings();dataReport("Preferences reset to defaults. Favourites, recent tools, saved profiles and drafts were kept.")}));
+const _rpb=$("#resetPrefsBtn");if(_rpb)_rpb.addEventListener("click",()=>confirmSheet("Reset preferences?","Theme, layout, motion, start screen, Quick Access, recent-tools visibility, last category, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and saved drafts are kept.","Reset preferences",()=>{resetPreferences();renderSettings();dataReport("Preferences reset to defaults. Favourites, recent tools, saved profiles and drafts were kept.")}));
 const _cab=$("#clearAllBtn");if(_cab)_cab.addEventListener("click",()=>confirmSheet("Clear all app data?","Favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences will be removed from this device. This cannot be undone.","Clear all data",async()=>{
   setFavs([]);
   try{localStorage.removeItem("ptb-recent")}catch(e){}
@@ -1329,6 +1712,315 @@ const _cab=$("#clearAllBtn");if(_cab)_cab.addEventListener("click",()=>confirmSh
   renderSettings();
   dataReport("Cleared everything: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences were removed from this device.");
 }));
+
+/* ============ Settings backup / restore (v1.3.4 Stage 5) ============
+   Export: a versioned JSON file, downloaded on this device only —
+   nothing is ever uploaded. Import: the file is validated, the
+   changes are previewed, and nothing is applied until the user
+   confirms. Included: appearance, navigation, Quick Access,
+   favourites and supported tool defaults. Excluded by design:
+   documents, scan drafts, resume/front-page profiles, saved
+   signature, photos, file contents, Metro journey history and
+   favourites, offline-pack state, and anything sensitive.
+   Safety: 64 KB cap; malformed JSON rejected; only a whitelist of
+   setting keys is ever read from a file, so __proto__ / constructor /
+   prototype keys (and any unknown key) can never reach storage —
+   they are listed as ignored instead. A backup from a NEWER schema
+   version is refused, so a newer file can never be half-applied by
+   this version. */
+const SETTINGS_BACKUP_APP="chirags-toolbox";
+const SETTINGS_BACKUP_KIND="settings-backup";
+const SETTINGS_BACKUP_MAX_BYTES=65536;
+const SETTINGS_BACKUP_LABELS={theme:"Theme",density:"Layout",motion:"Motion",lowmem:"Low Memory Mode",wakelock:"Keep screen awake",scanq:"Scanner last-used quality",defScanq:"Default scan quality",defPdfMode:"Default PDF compression",defImgFmt:"Default image format",defImgQ:"Default image quality",drafts:"Scanner draft recovery",draftsAutoclear:"Delete draft after export",start:"Start screen",quick:"Quick Access",showRecents:"Show recent tools",homeCat:"Last category",favs:"Favourites"};
+function backupByteLength(text){try{return new TextEncoder().encode(text).length}catch(e){return text.length}}
+function collectSettingsForBackup(){
+  const s={};
+  try{
+    s.theme=getThemePref();
+    s.density=getDensity();
+    s.motion=getMotionPref();
+    s.lowmem=getLowMem();
+    s.wakelock=getWakeLockPref();
+    const sq=localStorage.getItem("ptb-scanq");if(sq&&SCAN_QUALITY[sq])s.scanq=sq;
+    s.defScanq=getScanDefault();
+    s.defPdfMode=getPdfCompressDefault();
+    s.defImgFmt=getImageExportFormatDefault();
+    s.defImgQ=getImageExportQualityDefault();
+    s.drafts=getDraftPref();
+    s.draftsAutoclear=getDraftAutoClear();
+    s.start=getStartScreen();
+    s.quick=getQuickAccess();
+    s.showRecents=getShowRecents();
+    s.homeCat=getStoredHomeCat();
+    s.favs=getFavs();
+  }catch(e){}
+  return s;
+}
+function buildSettingsBackup(){
+  return {app:SETTINGS_BACKUP_APP,kind:SETTINGS_BACKUP_KIND,version:PREFS_SCHEMA_VERSION,exportedAt:new Date().toISOString(),settings:collectSettingsForBackup()};
+}
+function validateSettingsBackup(text){
+  if(typeof text!=="string"||!text.trim())return {ok:false,error:"The file is empty, so no settings were changed."};
+  if(backupByteLength(text)>SETTINGS_BACKUP_MAX_BYTES)return {ok:false,error:"The file is too large for a settings backup (over 64 KB). A real settings backup is only a few kilobytes — this file is not one, so no settings were changed."};
+  let data;
+  try{data=JSON.parse(text)}catch(e){return {ok:false,error:"The file is not valid JSON, so no settings were changed."}}
+  if(!data||typeof data!=="object"||Array.isArray(data))return {ok:false,error:"The file is not a settings backup, so no settings were changed."};
+  if(data.app!==SETTINGS_BACKUP_APP||data.kind!==SETTINGS_BACKUP_KIND)return {ok:false,error:"This file is not a Chirag's Toolbox settings backup, so no settings were changed."};
+  if(typeof data.version!=="number"||!Number.isFinite(data.version)||data.version<0)return {ok:false,error:"The backup has no usable version number, so no settings were changed."};
+  if(data.version>PREFS_SCHEMA_VERSION)return {ok:false,error:"This backup was made by a newer version of the toolbox (version "+data.version+") — update the app first, then restore it. No settings were changed."};
+  if(!data.settings||typeof data.settings!=="object"||Array.isArray(data.settings))return {ok:false,error:"The backup has no settings in it, so no settings were changed."};
+  const settings={},ignored=[];
+  const valid=toolIds();
+  const blocked=k=>k==="__proto__"||k==="constructor"||k==="prototype";
+  const takeString=(key,ok)=>{const v=data.settings[key];if(v===undefined)return;if(typeof v==="string"&&ok(v))settings[key]=v;else ignored.push(SETTINGS_BACKUP_LABELS[key]+" ignored — not a valid value")};
+  const takeBool=key=>{const v=data.settings[key];if(v===undefined)return;if(typeof v==="boolean")settings[key]=v;else ignored.push(SETTINGS_BACKUP_LABELS[key]+" ignored — not a valid value")};
+  takeString("theme",v=>v==="light"||v==="dark"||v==="system");
+  takeString("density",v=>v==="comfortable"||v==="compact");
+  takeString("motion",v=>v==="system"||v==="reduced");
+  takeBool("lowmem");takeBool("wakelock");
+  takeString("scanq",v=>!!SCAN_QUALITY[v]);
+  takeString("defScanq",v=>!!SCAN_QUALITY[v]);
+  takeString("defPdfMode",v=>PDF_COMPRESS_MODES.indexOf(v)>=0);
+  takeString("defImgFmt",v=>IMAGE_EXPORT_FORMATS.indexOf(v)>=0);
+  {const v=data.settings.defImgQ;if(v!==undefined){if(typeof v==="number"&&Number.isFinite(v)&&v>=5&&v<=100)settings.defImgQ=Math.round(v);else ignored.push("Default image quality ignored — not a valid value")}}
+  takeBool("drafts");takeBool("draftsAutoclear");
+  takeString("start",v=>START_SCREENS.indexOf(v)>=0);
+  {const v=data.settings.quick;if(v!==undefined){if(Array.isArray(v))settings.quick=cleanQuickIds(v,valid);else ignored.push("Quick Access ignored — not a list")}}
+  takeBool("showRecents");
+  takeString("homeCat",v=>v==="all"||CATS.some(c=>c.id===v));
+  {const v=data.settings.favs;if(v!==undefined){if(Array.isArray(v)){const out=[],seen={};v.forEach(id=>{if(typeof id==="string"&&valid.indexOf(id)>=0&&!seen[id]){seen[id]=1;out.push(id)}});settings.favs=out}else ignored.push("Favourites ignored — not a list")}}
+  Object.keys(data.settings).forEach(k=>{
+    if(blocked(k)){ignored.push("Blocked unsafe key ("+k+") — never applied");return}
+    if(!(k in SETTINGS_BACKUP_LABELS))ignored.push("Unknown setting ignored ("+k+")");
+  });
+  return {ok:true,settings:settings,ignored:ignored,version:data.version};
+}
+function backupDisplayValue(key,value){
+  if(value===undefined)return "not set";
+  switch(key){
+    case "theme":return value==="system"?"System":value==="dark"?"Dark":"Light";
+    case "density":return value==="comfortable"?"Comfortable":"Compact";
+    case "motion":return value==="system"?"Follow system":"Reduced motion";
+    case "lowmem":case "wakelock":case "drafts":case "draftsAutoclear":case "showRecents":return value?"On":"Off";
+    case "scanq":case "defScanq":return SCAN_QUALITY[value]?SCAN_QUALITY[value].label:value;
+    case "defPdfMode":return {light:"Light",balanced:"Balanced",small:"Small",target:"Target size"}[value]||value;
+    case "defImgFmt":return {jpeg:"JPG",png:"PNG",webp:"WebP",same:"Keep original"}[value]||value;
+    case "defImgQ":return value+"%";
+    case "start":return {home:"Home",tools:"Tools",favs:"Saved"}[value]||value;
+    case "quick":return (value||[]).length+" tool"+((value||[]).length===1?"":"s")+" pinned";
+    case "favs":return (value||[]).length+" tool"+((value||[]).length===1?"":"s")+" starred";
+    case "homeCat":return value==="all"?"All categories":value;
+    default:return String(value);
+  }
+}
+function describeSettingsChanges(current,incoming){
+  const rows=[];
+  Object.keys(incoming).forEach(k=>{
+    if(!(k in SETTINGS_BACKUP_LABELS))return;
+    const from=backupDisplayValue(k,current[k]),to=backupDisplayValue(k,incoming[k]);
+    if(from!==to)rows.push({key:k,label:SETTINGS_BACKUP_LABELS[k],from:from,to:to});
+  });
+  return rows;
+}
+function applySettingsBackup(s){
+  /* Default scan quality first, then the last-used quality: the
+     backup's last-used value wins for the scanner, exactly as it
+     did on the device the backup came from. */
+  if("theme" in s)applyTheme(s.theme);
+  if("density" in s)applyDensity(s.density);
+  if("motion" in s)applyMotion(s.motion);
+  if("lowmem" in s)setLowMem(s.lowmem);
+  if("wakelock" in s)setWakeLockPref(s.wakelock);
+  if("defScanq" in s)setScanDefault(s.defScanq);
+  if("scanq" in s)setScanQuality(s.scanq);
+  if("defPdfMode" in s)setPdfCompressDefault(s.defPdfMode);
+  if("defImgFmt" in s)setImageExportFormatDefault(s.defImgFmt);
+  if("defImgQ" in s)setImageExportQualityDefault(s.defImgQ);
+  if("drafts" in s)setDraftPref(s.drafts);
+  if("draftsAutoclear" in s)setDraftAutoClear(s.draftsAutoclear);
+  if("start" in s)setStartScreen(s.start);
+  if("quick" in s)setQuickAccess(s.quick);
+  if("showRecents" in s)setShowRecents(s.showRecents);
+  if("homeCat" in s)setHomeCat(s.homeCat);
+  if("favs" in s)setFavs(s.favs);
+}
+const _bke=$("#backupExportBtn");
+if(_bke)_bke.addEventListener("click",()=>{
+  try{
+    download(new Blob([JSON.stringify(buildSettingsBackup(),null,2)],{type:"application/json"}),smartName("chirags-toolbox-settings","json"));
+    dataReport("Settings backed up — the file holds appearance, navigation, Quick Access, favourites and tool defaults only. Nothing was uploaded.");
+  }catch(e){dataReport("Could not create the backup file on this device.")}
+});
+const _bki=$("#backupImportBtn"),_bkf=$("#backupImportFile");
+if(_bki&&_bkf)_bki.addEventListener("click",()=>_bkf.click());
+if(_bkf)_bkf.addEventListener("change",async()=>{
+  const f=_bkf.files&&_bkf.files[0];_bkf.value="";
+  if(!f)return;
+  let text="";
+  try{text=await f.text()}catch(e){dataReport("Could not read that file — no settings were changed.");return}
+  const res=validateSettingsBackup(text);
+  if(!res.ok){dataReport(res.error);return}
+  const current=collectSettingsForBackup();
+  const changes=describeSettingsChanges(current,res.settings);
+  const rowsHtml=changes.length
+    ?changes.map(c=>'<div class="setrow"><div class="grow"><b>'+esc(c.label)+'</b><p>'+esc(c.from)+' → '+esc(c.to)+'</p></div></div>').join("")
+    :'<p>No settings would change — everything in this backup already matches this device.</p>';
+  const notesHtml=res.ignored.length?'<p style="margin:10px 0 0;color:var(--ink2);font-size:13.5px">Ignored: '+esc(res.ignored.join("; "))+'.</p>':"";
+  openSheet("Restore settings?",rowsHtml+notesHtml,
+    '<div class="row"><button class="btn" data-sheet-close>Cancel</button><button class="btn primary" id="sheetApplyBackup"'+(changes.length?"":" disabled")+'>Apply settings</button></div>');
+  const ab=$("#sheetApplyBackup");
+  if(ab)ab.addEventListener("click",()=>{closeSheet();applySettingsBackup(res.settings);renderSettings();dataReport("Settings restored from the backup"+(res.ignored.length?" — "+res.ignored.length+" item"+(res.ignored.length===1?"":"s")+" ignored.":"."));});
+});
+
+/* ============ On-demand diagnostics (v1.3.4 Stage 5) ============
+   Runs ONLY when the Run diagnostics button is tapped — never at
+   startup, never in the background. The integrity row reports the
+   presence + last verify outcome recorded by Stage 4 (ptb-offline-
+   last-verify); it never re-runs the full SHA-256 verification here.
+   API support and permission are reported as different things (a
+   camera API can exist while permission is denied). Anything the
+   browser does not answer is labelled "not reported by this
+   browser" — never guessed, never shown as a failure. */
+function checkCapabilities(env){
+  const cap=(id,ok)=>({id:id,supported:ok===true?"supported":ok===false?"not-supported":"not-reported"});
+  return [
+    cap("wasm",env.wasm),cap("workers",env.workers),cap("camera",env.camera),
+    cap("wakelock",env.wakelock),cap("indexeddb",env.indexeddb),cap("localstorage",env.localstorage)
+  ];
+}
+const CAPABILITY_LABELS={wasm:"WebAssembly",workers:"Web Workers",camera:"Camera API",wakelock:"Wake Lock",indexeddb:"IndexedDB",localstorage:"localStorage"};
+function capabilitySupportText(s){return s==="supported"?"Supported":s==="not-supported"?"Not supported":"Not reported by this browser"}
+function realCapabilityEnv(){
+  let ls=null;
+  try{localStorage.setItem("__ptb-cap-test","1");localStorage.removeItem("__ptb-cap-test");ls=true}catch(e){ls=false}
+  return {
+    wasm:typeof WebAssembly!=="undefined"&&!!WebAssembly,
+    workers:typeof Worker!=="undefined",
+    camera:!!(navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==="function"),
+    wakelock:!!(navigator.wakeLock&&typeof navigator.wakeLock.request==="function"),
+    indexeddb:typeof indexedDB!=="undefined",
+    localstorage:ls
+  };
+}
+async function cameraPermissionState(){
+  try{
+    if(!navigator.permissions||typeof navigator.permissions.query!=="function")return "not-reported";
+    const r=await navigator.permissions.query({name:"camera"});
+    return r&&r.state?r.state:"not-reported";
+  }catch(e){return "not-reported"}
+}
+async function collectDiagnostics(){
+  const caps=checkCapabilities(realCapabilityEnv());
+  const camPerm=await cameraPermissionState();
+  let cacheLine="Not reported by this browser";
+  let cached=null;const total=OFFLINE_FILES.length;
+  try{
+    const missing=await listMissingInCache(APP_CACHE_NAME);
+    cached=total-missing.length;
+    cacheLine=cached+" of "+total+" files cached";
+  }catch(e){cacheLine="Not reported by this browser"}
+  let storageLine="Not reported by this browser";
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      if(est&&(est.usage!=null||est.quota!=null))storageLine="Using "+(est.usage!=null?fmtBytes(est.usage):"not reported")+(est.quota?" of about "+fmtBytes(est.quota):"");
+    }
+  }catch(e){storageLine="Not reported by this browser"}
+  const rec=getLastVerifyRecord();
+  const integrity=rec
+    ?(rec.ok?"Verified "+new Date(rec.at).toLocaleString()+" — 0 missing, 0 corrupted.":"Last check "+new Date(rec.at).toLocaleString()+" found "+rec.missing.length+" missing and "+rec.corrupt.length+" corrupted — run Verify offline resources in Offline & Storage.")
+    :"Not verified yet — run Verify offline resources in Offline & Storage to check the pack. (Presence above is not an integrity check.)";
+  const errors=rec&&!rec.ok?("Last verification: "+rec.missing.length+" missing, "+rec.corrupt.length+" corrupted."):"No errors recorded on this device.";
+  return {
+    version:APP_VERSION,
+    browser:typeof navigator!=="undefined"?navigator.userAgent:"not reported",
+    platform:typeof navigator!=="undefined"?(navigator.platform||"not reported"):"not reported",
+    online:typeof navigator!=="undefined"?navigator.onLine:true,
+    sw:swStatusText(),
+    cacheVersion:APP_CACHE_NAME,
+    cached:cached,total:total,cacheLine:cacheLine,
+    integrity:integrity,
+    storage:storageLine,
+    capabilities:caps,
+    cameraPermission:camPerm,
+    errors:errors
+  };
+}
+function diagnosticsRows(d){
+  const rows=[
+    {label:"App version",value:d.version},
+    {label:"Service worker",value:d.sw},
+    {label:"Cache version",value:d.cacheVersion},
+    {label:"Offline resources",value:d.cacheLine},
+    {label:"Connection",value:d.online?"Online":"Offline"},
+    {label:"Offline integrity",value:d.integrity},
+    {label:"Storage",value:d.storage}
+  ];
+  d.capabilities.forEach(c=>rows.push({label:CAPABILITY_LABELS[c.id]||c.id,value:capabilitySupportText(c.supported)}));
+  const cam=d.capabilities.find(c=>c.id==="camera");
+  rows.push({label:"Camera permission",value:cam&&cam.supported==="supported"
+    ?(d.cameraPermission==="not-reported"?"Not reported by this browser":"Permission "+d.cameraPermission+" (API supported — permission is separate)")
+    :"Camera API not supported, so no permission applies"});
+  rows.push({label:"Errors",value:d.errors});
+  return rows;
+}
+async function runDiagnostics(){
+  const box=$("#diagnosticsBox");if(!box)return;
+  box.classList.remove("hidden");
+  box.innerHTML='<div class="setrow"><div class="grow"><b>Running diagnostics…</b><p>Checking this device — nothing is sent anywhere.</p></div></div>';
+  let d;
+  try{d=await collectDiagnostics()}catch(e){box.innerHTML='<div class="setrow"><div class="grow"><b>Diagnostics unavailable</b><p>Couldn&rsquo;t read this device&rsquo;s status.</p></div></div>';return}
+  box.innerHTML=diagnosticsRows(d).map(r=>'<div class="setrow"><div class="grow"><b>'+esc(r.label)+'</b><p>'+esc(r.value)+'</p></div></div>').join("")
+    +'<p style="margin:0;color:var(--ink2);font-size:13.5px">Diagnostics run only when you tap the button. &ldquo;Not reported by this browser&rdquo; means the browser didn&rsquo;t answer that check — it is not a failure.</p>';
+  return d;
+}
+const _dgb=$("#diagnosticsBtn");if(_dgb)_dgb.addEventListener("click",()=>{runDiagnostics()});
+
+/* ---- Copy Bug Report (v1.3.4 Stage 5) ----
+   A concise TECHNICAL-ONLY report: only the whitelisted fields of
+   the diagnostics snapshot are ever included. The function never
+   receives filenames, journeys, profiles, usernames or tokens, so
+   they cannot leak into the report. The report is shown for preview
+   first and copied to the clipboard only on confirm — never sent
+   anywhere automatically. */
+function buildBugReport(d){
+  const capLine=c=>(CAPABILITY_LABELS[c.id]||c.id)+": "+capabilitySupportText(c.supported).toLowerCase();
+  return [
+    "Chirag's Toolbox — bug report",
+    "App version: "+d.version,
+    "Browser: "+d.browser,
+    "Platform: "+d.platform,
+    "Online: "+(d.online?"yes":"no"),
+    "Service worker: "+d.sw,
+    "Cache: "+d.cacheVersion+" ("+d.cacheLine+")",
+    "Offline integrity: "+d.integrity,
+    "Storage: "+d.storage,
+    "Capabilities: "+d.capabilities.map(capLine).join("; "),
+    "Camera permission: "+d.cameraPermission,
+    "Errors: "+d.errors
+  ].join("\n");
+}
+async function copyTextFallback(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  try{
+    const ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+    const ok=document.execCommand&&document.execCommand("copy");ta.remove();return !!ok;
+  }catch(e){return false}
+}
+async function copyBugReport(){
+  const msg=$("#diagMsg");
+  let d;
+  try{d=await collectDiagnostics()}catch(e){if(msg)statusBox(msg,"err","Couldn’t gather the bug report on this device.");return}
+  const report=buildBugReport(d);
+  openSheet("Bug report — preview","<p>This is everything that will be copied. It holds only technical details — no names, files, journeys or passwords — and it is never sent anywhere.</p><pre style=\"white-space:pre-wrap;word-break:break-word;font-size:13px;background:var(--surface-muted);border:1px solid var(--line-soft);border-radius:10px;padding:12px;margin:12px 0 0\">"+esc(report)+"</pre>",
+    '<div class="row"><button class="btn" data-sheet-close>Cancel</button><button class="btn primary" id="sheetCopyBug">Copy bug report</button></div>');
+  $("#sheetCopyBug").addEventListener("click",async()=>{
+    closeSheet();
+    const ok=await copyTextFallback(report);
+    if(msg)statusBox(msg,ok?"ok":"err",ok?"Bug report copied — paste it into a GitHub issue. Nothing was sent automatically.":"Couldn’t copy on this device — copy the text from the preview instead.");
+  });
+}
+const _brb=$("#bugReportBtn");if(_brb)_brb.addEventListener("click",()=>{copyBugReport()});
 
 /* ============ install (PWA): native prompt when the browser offers one, instructions otherwise ============ */
 let deferredInstall=null;
@@ -1418,16 +2110,21 @@ initServiceWorker();
      magic bytes for qpdf.wasm, and — for every file listed in
      OFFLINE_HASHES — a SHA-256 fingerprint match. A file that fails any
      check is never stored anywhere.
-   - Downloads land in the staging cache first. Only when all 31 files
+   - Downloads land in the staging cache first. Only when all 35 files
      are present and verified are they promoted into the current cache;
      only after promotion verifies are the previous version's caches
      deleted (migration), together with resources of removed tools and
      libraries (ExcelJS lib-1.js, Lab Calculator). A cancelled, failed or
      interrupted download deletes the staging cache and leaves the
      previous pack and the current cache completely untouched.
-   - "Offline Ready" requires all 31 versioned entries present in the
-     CURRENT cache, the service worker controlling this page, and no
-     staging/partial state left behind.
+   - "Offline Ready" requires all 35 required entries present in the
+     CURRENT cache AND verified (SHA-256 checked) for this version.
+     Presence alone is not readiness: a pack whose files were never
+     hash-checked, or whose last verify failed, reports "verification
+     required" / "damaged" until a verify run passes. The service
+     worker controlling the page is a separate launch concern, not
+     readiness — the header shows "Offline ready" only for a present
+     AND verified pack.
    - Favourites, recents, preferences and saved profiles live in
      localStorage, which cache migration never touches. */
 /* v1.2.6 dependency tidy-up: the pack list now names the library
@@ -1468,7 +2165,7 @@ const OFFLINE_HASHES={
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"de856b7ed954e101660d4750afccbe46957b49386445a3a5fedb08ac7d38f70c",
+  "assets/app.css":"15400ddeaa97e2bafd4d594aebc9cd60a0b0ea73848caef3ef588a50f63386d1",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -1480,7 +2177,7 @@ const OFFLINE_HASHES={
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "assets/tool-resume.js":"986b4294a23ac8c06f177edadea48646aa42dc5047760669cf44db51b311aa1c",
   "assets/tool-background-remover.js":"f46dcac61aed7e1152c515421113c2091a52ac5e475693849741a93a66474bc9",
-  "assets/tool-delhi-metro.js":"afa27b524088107127092cc8e530645c2083d61dfb2a71ecb4cadcf8c7692d6b",
+  "assets/tool-delhi-metro.js":"300e989e211ccfeacdf6c0294468f34340a4523b28c598778b3e626ca651f06f",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e4d9fa6f55f3abb489579005fa95963106d755516ae7882d441d6ac1f2b21800",
   "assets/tool-qr.js":"8ca0bcd0adcb8fb136a663fedf6add320a0838260a3e937251a5472c3c5231c3",
@@ -1495,9 +2192,9 @@ const OFFLINE_HASHES={
   "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
   "assets/tool-passport.js":"5eac59f0ab632e8508491cbf6a84972ca367778f0cff8e0603d6517814a1ae82",
   "assets/tool-spreadsheet.js":"eebabfd66a420fdd8129e3dfcb2e9f75213b48d076fce8bdc6e126e7d46ed11e",
-  "assets/tool-pdf-tools.js":"5fa283b5cd0b72478320c59dfeab39c4d044f42e8b52ca83e9f99a169c7cc9d0",
+  "assets/tool-pdf-tools.js":"3c21ef453404fc6a49db2a40477c2c2a0fdaa147294320823af275f3e39a45f0",
   "assets/tool-scanner.js":"8d359f662313649c0652e5ab018d892dbaeaf5b5846151479c1a66ceb46bcc33",
-  "assets/tool-image-tools.js":"7da80f60bada51b81d7522124dac0271814a26c24ac7deb588582ce907a46194"
+  "assets/tool-image-tools.js":"1f5aee9a09aee8fb1b187077d49abb5e1a4cdd9f530451bea3eda48ba36ae298"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -1551,19 +2248,28 @@ async function countInCache(cacheName){
   }catch(e){}
   return n;
 }
-async function countInPreviousCaches(){
-  /* Best count found in any OLD chirags-toolbox-* cache (never the
-     current or staging cache) — used only to report that a previous
-     version's pack exists. AUD-005: old packs store each asset under
-     the OLD version's versioned URL (e.g. ?v=1.2.1), so probing with
-     this version's exact keys can never find them — a real upgrade
-     was therefore never recognised as "a previous pack is saved".
-     Instead, list the old cache's actual keys and count how many of
-     them correspond to OFFLINE_FILES by canonical path (query string
-     stripped, absolute or relative). Files are never counted across
+/* The required files NOT in the named cache — the same exact matching
+   as countInCache, but naming the gaps (used by the status display,
+   Verify and Repair). */
+async function listMissingInCache(cacheName){
+  const missing=[];
+  try{
+    const c=await caches.open(cacheName);
+    for(const f of OFFLINE_FILES){if(!await cacheHasExact(c,f))missing.push(f)}
+  }catch(e){return OFFLINE_FILES.slice()}
+  return missing;
+}
+async function previousPackInfo(){
+  /* Best old chirags-toolbox-* cache (never the current or staging
+     cache): how many required files it holds (by canonical path, query
+     string stripped) and which version it belongs to. AUD-005: old
+     packs store each asset under the OLD version's versioned URL
+     (e.g. ?v=1.2.1), so probing with this version's exact keys can
+     never find them — a real upgrade was therefore never recognised
+     as "a previous pack is saved". Files are never counted across
      caches, and the current version's files are never reported as a
      previous pack. */
-  let best=0;
+  let best={count:0,version:null};
   try{
     const names=await caches.keys();
     for(const name of names){
@@ -1575,10 +2281,13 @@ async function countInPreviousCaches(){
         const raw=(typeof r==="string"?r:(r&&r.url)||"").split("?")[0];
         for(const f of OFFLINE_FILES){if(raw===f||raw.endsWith("/"+f)){found.add(f);break}}
       }
-      if(found.size>best)best=found.size;
+      if(found.size>best.count)best={count:found.size,version:name.slice(LEGACY_CACHE_PREFIX.length).replace(/^v/,"")};
     }
   }catch(e){}
   return best;
+}
+async function countInPreviousCaches(){
+  return (await previousPackInfo()).count;
 }
 async function offlinePackBytes(){
   /* Actual size of the current version's pack: sum of the stored response
@@ -1592,6 +2301,169 @@ async function offlinePackBytes(){
     }
   }catch(e){}
   return bytes;
+}
+/* ============ offline readiness (v1.3.4 Stage 4) ============
+   Readiness is a pure function of PRESENCE + VERSION + VERIFICATION
+   for the CURRENT version's required resources (OFFLINE_FILES) —
+   never of service-worker control alone. Presence (every required URL
+   in the versioned cache) is NOT the same as verified (every stored
+   file's SHA-256 checked): a fresh download verifies as it downloads,
+   so it is verified; a pack whose files were never hash-checked, or
+   whose last verify failed, is only "verification required" / "damaged"
+   until a verify run passes. States:
+   unavailable (Cache API / SW missing) · not-downloaded (nothing
+   cached for this version) · version-mismatch (only an older
+   version's pack is cached) · partial (some, not all, files present)
+   · verification-required (all present, hashes never checked for this
+   version) · ready (all present AND verified) · damaged (a verify run
+   found files missing or corrupted). `missing`/`corrupt` here mean
+   files a verify run actually found bad — mere absence is "partial",
+   not "damaged". */
+function resolveOfflineReadiness(o){
+  o=o||{};
+  if(o.supported===false)return "unavailable";
+  const total=o.total||0, present=o.present||0;
+  const missing=o.missing||[], corrupt=o.corrupt||[];
+  if(missing.length||corrupt.length)return "damaged";
+  if(o.versionMatch===false)return "version-mismatch";
+  if(total<=0)return "unavailable";
+  if(present<=0)return "not-downloaded";
+  if(present<total)return "partial";
+  if(!o.verified)return "verification-required";
+  return "ready";
+}
+function offlineReadinessLabel(state){
+  switch(state){
+    case "ready":return "Offline ready";
+    case "not-downloaded":return "Offline pack not downloaded";
+    case "version-mismatch":return "Offline pack is for an older version";
+    case "partial":return "Offline pack partially downloaded";
+    case "verification-required":return "Offline verification required";
+    case "damaged":return "Offline pack damaged";
+    default:return "Offline not available";
+  }
+}
+function offlineHeaderLine(version,state){return "Version "+version+" · "+offlineReadinessLabel(state)}
+function setHeaderReadiness(state){
+  const sv=$("#setVersionLine"); if(sv)sv.textContent=offlineHeaderLine(APP_VERSION,state);
+  const sc=$("#setCheck"); if(sc)sc.classList.toggle("hidden",state!=="ready");
+}
+/* Last successful offline-pack download / verify / repair, stored as
+   a millisecond timestamp under ptb-offline-last-download. Nothing is
+   ever fabricated: an absent or malformed value means "never". */
+function parseOfflineTimestamp(raw){
+  const n=Number(raw);
+  return (Number.isFinite(n)&&n>0)?n:null;
+}
+function formatLastDownload(ts){
+  const n=parseOfflineTimestamp(ts);
+  if(!n)return "Never downloaded";
+  try{return new Date(n).toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}
+  catch(e){return new Date(n).toString()}
+}
+/* Timestamp recording: a successful download/verify/repair stamps
+   `now`; anything else (failure, cancellation) keeps the previous
+   stamp untouched, so the displayed date is always a real success. */
+function nextOfflineTimestamp(prev,ok,now){
+  if(!ok)return parseOfflineTimestamp(prev);
+  const n=parseOfflineTimestamp(now);
+  return n||Date.now();
+}
+const OFFLINE_VERIFIED_KEY="ptb-offline-verified";
+const OFFLINE_VERIFIED_VERSION_KEY="ptb-offline-verified-version";
+const OFFLINE_LAST_DOWNLOAD_KEY="ptb-offline-last-download";
+const OFFLINE_LAST_VERIFY_KEY="ptb-offline-last-verify";
+/* migratePrefs() runs here — not at its definition — because it
+   touches keys defined across the whole script (registry, scan
+   defaults, offline records) and must run only once they all exist.
+   Every resolver it relies on already falls back safely, so nothing
+   above this point can read a corrupt stored value as truth. */
+migratePrefs();
+function getOfflineVerified(){
+  try{return localStorage.getItem(OFFLINE_VERIFIED_KEY)==="1"&&localStorage.getItem(OFFLINE_VERIFIED_VERSION_KEY)===APP_VERSION}
+  catch(e){return false}
+}
+function setOfflineVerified(on){
+  try{
+    if(on){localStorage.setItem(OFFLINE_VERIFIED_KEY,"1");localStorage.setItem(OFFLINE_VERIFIED_VERSION_KEY,APP_VERSION)}
+    else localStorage.setItem(OFFLINE_VERIFIED_KEY,"0");
+  }catch(e){}
+}
+function getLastOfflineDownload(){
+  try{return parseOfflineTimestamp(localStorage.getItem(OFFLINE_LAST_DOWNLOAD_KEY))}
+  catch(e){return null}
+}
+/* A download, verify or repair that completes successfully stamps the
+   last-successful-download time AND marks the pack verified for this
+   version (and records a clean verify result, so a stale "damaged"
+   record can never outlive a successful fix). */
+function recordOfflineSuccess(){
+  const now=nextOfflineTimestamp(getLastOfflineDownload(),true,Date.now());
+  try{localStorage.setItem(OFFLINE_LAST_DOWNLOAD_KEY,String(now))}catch(e){}
+  setOfflineVerified(true);
+  setLastVerifyRecord({version:APP_VERSION,at:now,missing:[],corrupt:[],ok:true});
+  return now;
+}
+function clearOfflineVerification(){
+  try{
+    localStorage.removeItem(OFFLINE_VERIFIED_KEY);
+    localStorage.removeItem(OFFLINE_VERIFIED_VERSION_KEY);
+    localStorage.removeItem(OFFLINE_LAST_DOWNLOAD_KEY);
+    localStorage.removeItem(OFFLINE_LAST_VERIFY_KEY);
+  }catch(e){}
+}
+function getLastVerifyRecord(){
+  try{
+    const rec=JSON.parse(localStorage.getItem(OFFLINE_LAST_VERIFY_KEY)||"null");
+    if(!rec||rec.version!==APP_VERSION)return null;
+    return {version:rec.version,at:parseOfflineTimestamp(rec.at),missing:Array.isArray(rec.missing)?rec.missing.filter(f=>typeof f==="string"):[],corrupt:Array.isArray(rec.corrupt)?rec.corrupt.filter(f=>typeof f==="string"):[],ok:rec.ok===true};
+  }catch(e){return null}
+}
+function setLastVerifyRecord(rec){
+  try{localStorage.setItem(OFFLINE_LAST_VERIFY_KEY,JSON.stringify(rec))}catch(e){}
+}
+/* Outcome of a verify run, in pure form: ok only when nothing is
+   missing, nothing is corrupted and the cached version matches. */
+function summariseVerify(r){
+  r=r||{};
+  const missing=(r.missing||[]).slice(), corrupt=(r.corrupt||[]).slice();
+  const total=r.total||0, checked=r.checked||0;
+  const ok=missing.length===0&&corrupt.length===0&&r.versionOk!==false&&total>0&&checked>=total;
+  const state=resolveOfflineReadiness({supported:true,present:Math.max(0,total-missing.length),total:total,verified:ok,versionMatch:r.versionOk!==false,missing:missing,corrupt:corrupt});
+  return {ok:ok,missing:missing,corrupt:corrupt,missingCount:missing.length,corruptCount:corrupt.length,checked:checked,total:total,state:state};
+}
+function listNames(names,max){
+  if(!names.length)return "none";
+  if(names.length<=max)return names.join(", ");
+  return names.slice(0,max).join(", ")+" and "+(names.length-max)+" more";
+}
+/* Storage breakdown, in pure form. `measured` holds real byte counts
+   (or null where a category cannot be measured in this browser);
+   `estimate` is navigator.storage.estimate() ({usage, quota}, either
+   may be null). "Other app data" is only an ESTIMATE — usage minus the
+   measured categories — and only when every measured category is
+   known; otherwise it is honestly "not measurable". The total is the
+   storage estimate when one exists, else the measured sum. */
+function storageBreakdownRows(measured,estimate){
+  measured=measured||{}; estimate=estimate||{};
+  const row=(id,label,bytes,estimated)=>{
+    if(bytes==null||!Number.isFinite(bytes)||bytes<0)return {id:id,label:label,bytes:null,kind:"not-measurable"};
+    return {id:id,label:label,bytes:bytes,kind:estimated?"estimate":"measured"};
+  };
+  const rows=[
+    row("offline","Offline resources",measured.offline,false),
+    row("drafts","Scanner drafts",measured.drafts,false),
+    row("profiles","Saved profiles",measured.profiles,false),
+    row("prefs","Preferences & saved lists",measured.prefs,false)
+  ];
+  const known=rows.every(r=>r.bytes!=null);
+  const usage=(estimate.usage!=null&&Number.isFinite(estimate.usage)&&estimate.usage>=0)?estimate.usage:null;
+  let otherBytes=null;
+  if(usage!=null&&known)otherBytes=Math.max(0,usage-rows.reduce((a,r)=>a+r.bytes,0));
+  rows.push(row("other","Other app data",otherBytes,true));
+  const sumMeasured=rows.slice(0,4).reduce((a,r)=>a+(r.bytes||0),0);
+  const total=(usage!=null)?{bytes:usage,kind:"estimate"}:(known?{bytes:sumMeasured,kind:"measured"}:{bytes:null,kind:"not-measurable"});
+  return {rows:rows,total:total};
 }
 async function refreshStorageStatus(){
   const el=$("#storageStatus"); if(!el)return;
@@ -1618,45 +2490,386 @@ async function requestPersistentStorage(){
   return false;
 }
 async function refreshOfflineStatus(){
-  const line=$("#offlineStatus"); if(!line)return;
+  const line=$("#offlineStatus");
+  const setRows=(state,present,total,prevVersion)=>{
+    const iv=$("#offlineInstalledVersion"); if(iv)iv.textContent="Installed version: "+APP_VERSION;
+    const cv=$("#offlineCachedVersion");
+    if(cv)cv.textContent=present>0
+      ?"Version "+APP_VERSION+" — "+present+" of "+total+" files cached"
+      :(prevVersion?"Previous version "+prevVersion+" only — not version "+APP_VERSION:"No pack cached for this version");
+    const ld=$("#offlineLastDownload");
+    if(ld){const ts=getLastOfflineDownload();ld.textContent=ts?("Last successful download: "+formatLastDownload(ts)+"."):"Never downloaded — no successful download recorded on this device."}
+  };
   if(!offlineSupported()){
-    line.textContent="Not available in this preview — it applies to the published site behind your shortcut.";
+    if(line)line.textContent="Not available in this preview — it applies to the published site behind your shortcut.";
+    setHeaderReadiness("unavailable");
+    setRows("unavailable",0,resourcePackFiles("core").length,null);
     return;
   }
   try{
     const total=resourcePackFiles("core").length;
-    const cur=await countInCache(APP_CACHE_NAME);
-    const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-    const stagingLeft=await caches.has(STAGING_CACHE_NAME);
+    const missing=await listMissingInCache(APP_CACHE_NAME);
+    const cur=total-missing.length;
+    const prev=cur<total?await previousPackInfo():{count:0,version:null};
+    const verified=getOfflineVerified();
+    const rec=getLastVerifyRecord();
+    const badMissing=rec?rec.missing:[], badCorrupt=rec?rec.corrupt:[];
+    const versionMatch=cur>0||prev.count===0;
+    const state=resolveOfflineReadiness({supported:true,present:cur,total:total,verified:verified,versionMatch:versionMatch,missing:badMissing,corrupt:badCorrupt});
+    setHeaderReadiness(state);
+    setRows(state,cur,total,prev.version);
+    if(!line)return;
     let sizeNote="";
     if(cur>0){const b=await offlinePackBytes();if(b>0)sizeNote=" Pack size on this device: "+fmtBytes(b)+"."}
-    if(cur>=total&&controlling&&!stagingLeft){
-      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved and the service worker is controlling this page. All local features work offline (AI background removal needs internet)."+sizeNote;
-    }else if(cur>=total&&!stagingLeft){
-      line.textContent="All "+total+" files for version "+APP_VERSION+" saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline."+sizeNote;
-    }else if(cur>=total){
-      line.textContent="All "+total+" files for version "+APP_VERSION+" are saved, but an interrupted download left temporary files behind — the pack isn't counted as finished. Download the pack once more to complete it."+sizeNote;
+    const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    const stagingLeft=await caches.has(STAGING_CACHE_NAME);
+    if(state==="ready"){
+      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved and verified (SHA-256 checked). All local features work offline (AI background removal needs internet)."+(controlling?"":" Reload the app once so the service worker controls this page and it can launch offline.")+sizeNote;
+    }else if(state==="verification-required"){
+      line.textContent="All "+total+" files for version "+APP_VERSION+" are saved, but their integrity hasn't been verified for this version — tap Verify offline resources to check them."+sizeNote;
+    }else if(state==="damaged"){
+      line.textContent="Offline pack damaged — missing ("+badMissing.length+"): "+listNames(badMissing,3)+"; corrupted ("+badCorrupt.length+"): "+listNames(badCorrupt,3)+". Tap Repair offline pack to re-download only the affected files."+sizeNote;
+    }else if(state==="version-mismatch"){
+      /* AUD-005: do NOT claim the previous pack "still works" for this
+         version — packs are per-version and there is no rollback: the
+         old pack can only run the old version. This version needs its
+         own download. */
+      line.textContent="A previous version's offline pack is saved, but it can't run version "+APP_VERSION+" — packs are per-version, with no rollback. Download the version "+APP_VERSION+" pack to use this version offline."+sizeNote;
+    }else if(state==="partial"){
+      line.textContent=cur+" of "+total+" version "+APP_VERSION+" offline files saved in the current cache — "+(total-cur)+" missing. Download the pack to save the rest."+sizeNote;
     }else{
-      const prev=await countInPreviousCaches();
-      if(prev>=total){
-        /* AUD-005: do NOT claim the previous pack "still works" for this
-           version — packs are per-version and there is no rollback: the
-           old pack can only run the old version. This version needs its
-           own download. */
-        line.textContent="A previous version's offline pack is saved, but it can't run version "+APP_VERSION+" — packs are per-version, with no rollback. Download the version "+APP_VERSION+" pack to use this version offline."+sizeNote;
-      }else if(cur>0||prev>0){
-        line.textContent=cur+" of "+total+" version "+APP_VERSION+" offline files saved in the current cache — "+(total-cur)+" missing. Download the pack to save the rest."+sizeNote;
-      }else{
-        line.textContent="Not downloaded yet — no offline files saved on this device.";
-      }
-      if(stagingLeft)line.textContent+=" An interrupted download left temporary files behind — they are not counted as a saved pack, and downloading again clears them.";
+      line.textContent="Not downloaded yet — no offline files saved on this device.";
     }
-    const missing=manifestMissingModules();
-    if(missing.length)line.textContent+=" Manifest warning: these tool modules are missing from the offline list: "+missing.join(", ")+".";
+    if(stagingLeft)line.textContent+=" An interrupted download left temporary files behind — they are not counted as a saved pack, and downloading again clears them.";
+    const missingMods=manifestMissingModules();
+    if(missingMods.length)line.textContent+=" Manifest warning: these tool modules are missing from the offline list: "+missingMods.join(", ")+".";
   }catch(e){
-    line.textContent="Couldn't check the offline cache on this device.";
+    if(line)line.textContent="Couldn't check the offline cache on this device.";
+    setHeaderReadiness("unavailable");
   }
   refreshStorageStatus();
+}
+/* ---- storage breakdown (v1.3.4 Stage 4, on-demand only) ----
+   Real sizes where the app can measure them: the offline pack from
+   the Cache API (actual stored response bodies), scanner drafts from
+   IndexedDB (actual page blobs), saved profiles and preferences from
+   localStorage (actual stored strings, UTF-8 bytes). Anything that
+   cannot be measured is labelled "Not measurable in this browser" —
+   never guessed. "Other app data" is an estimate (storage estimate
+   minus the measured categories) and is labelled as one. */
+function localStorageBytesFor(pred){
+  try{
+    let bytes=0;
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k||!pred(k))continue;
+      bytes+=new TextEncoder().encode(k+"="+(localStorage.getItem(k)||"")).length;
+    }
+    return bytes;
+  }catch(e){return null}
+}
+function breakdownKindLabel(kind){
+  return kind==="measured"?"Measured":(kind==="estimate"?"Estimate":"Not measurable in this browser");
+}
+async function measureStorageBreakdown(){
+  const measured={offline:null,drafts:null,profiles:null,prefs:null};
+  if(("caches" in window)){
+    try{measured.offline=await offlinePackBytes()}catch(e){measured.offline=null}
+  }
+  if(("indexedDB" in window)){
+    try{measured.drafts=(await draftInfoAll()).bytes}catch(e){measured.drafts=null}
+  }
+  const isProfileKey=k=>k==="ptb-fp-profiles"||k==="ptb-resume-profiles"||k==="ptb-sig";
+  const isOfflineMetaKey=k=>k.indexOf("ptb-offline-")===0;
+  measured.profiles=localStorageBytesFor(isProfileKey);
+  measured.prefs=localStorageBytesFor(k=>k.indexOf("ptb-")===0&&!isProfileKey(k)&&!isOfflineMetaKey(k));
+  let estimate={usage:null,quota:null};
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      if(est){estimate={usage:(est.usage!=null?est.usage:null),quota:(est.quota!=null?est.quota:null)}}
+    }
+  }catch(e){}
+  return storageBreakdownRows(measured,estimate);
+}
+async function refreshStorageBreakdown(){
+  const box=$("#storageBreakdown"); if(!box)return;
+  box.innerHTML='<div class="setrow"><div class="grow"><b>Measuring storage&hellip;</b><p>Reading the cache, drafts and saved data on this device.</p></div></div>';
+  let result;
+  try{result=await measureStorageBreakdown()}
+  catch(e){box.innerHTML='<div class="setrow"><div class="grow"><b>Storage breakdown unavailable</b><p>Couldn&rsquo;t measure storage on this device.</p></div></div>';return}
+  const sizeOf=r=>r.bytes==null?"—":fmtBytes(r.bytes);
+  box.innerHTML=result.rows.map(r=>'<div class="setrow"><div class="grow"><b>'+esc(r.label)+'</b><p>'+sizeOf(r)+' · '+breakdownKindLabel(r.kind)+'</p></div></div>').join("")
+    +'<div class="setrow"><div class="grow"><b>Total (all app data)</b><p>'+sizeOf(result.total)+' · '+breakdownKindLabel(result.total.kind)+'</p></div></div>'
+    +'<p style="margin:0;color:var(--ink2);font-size:13.5px">Measured rows are real sizes read from this device. The total and Other app data come from the browser&rsquo;s storage estimate, which covers everything the browser attributes to this site — including data this app cannot itemise.</p>';
+}
+const _sbb=$("#storageBreakdownBtn");
+if(_sbb)_sbb.addEventListener("click",async()=>{
+  const box=$("#storageBreakdown"); if(!box)return;
+  const opening=box.classList.contains("hidden");
+  box.classList.toggle("hidden",!opening);
+  _sbb.textContent=opening?"Hide breakdown":"Show breakdown";
+  _sbb.setAttribute("aria-expanded",opening?"true":"false");
+  if(opening)await refreshStorageBreakdown();
+});
+/* ---- shared offline-operation UI ----
+   Download, Verify and Repair share one busy flag and one Cancel
+   button: only one pack operation runs at a time, and cancelling
+   stops between files — never mid-file — so the current cache is
+   never left half-written. */
+function setOfflineButtonsDisabled(disabled){
+  ["#offlineDownloadBtn","#offlineVerifyBtn","#offlineRepairBtn","#offlineClearBtn"].forEach(sel=>{const b=$(sel);if(b)b.disabled=disabled});
+}
+function offlineProgressSetup(total,label){
+  const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText"), cancelBtn=$("#offlineCancelBtn");
+  if(wrap)wrap.classList.remove("hidden");
+  if(bar){bar.max=total;bar.value=0}
+  if(txt)txt.textContent=label;
+  if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false;cancelBtn.textContent=label.indexOf("Verifying")===0?"Cancel verification":(label.indexOf("Repairing")===0||label.indexOf("Checking")===0?"Cancel repair":"Cancel download")}
+}
+function offlineProgressDone(){
+  const cancelBtn=$("#offlineCancelBtn");
+  if(cancelBtn)cancelBtn.classList.add("hidden");
+  setOfflineButtonsDisabled(false);
+  WakeLock.release();
+  offlineBusy=false;
+  refreshOfflineStatus();
+}
+/* Fetch + validate ONE pack file, exactly as the download path does:
+   HTTP ok, content-type sanity, non-empty body, WASM magic bytes,
+   SHA-256 match when a fingerprint is listed. A file that fails any
+   check is never stored anywhere. Returns {buf, ctype, url}. */
+async function fetchAndValidatePackFile(f){
+  const url=packFetchUrl(f);
+  const res=await fetch(url,{credentials:"same-origin",cache:"no-store"});
+  if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
+  const ctype=res.headers.get("Content-Type")||"application/octet-stream";
+  validatePackContentType(f,ctype);
+  const buf=await res.arrayBuffer();
+  if(!buf.byteLength)throw new Error("empty response");
+  if(f.slice(-5)===".wasm"){
+    const head=new Uint8Array(buf.slice(0,4));
+    if(!(head[0]===0&&head[1]===0x61&&head[2]===0x73&&head[3]===0x6d))throw new Error("invalid WASM header");
+  }
+  const want=OFFLINE_HASHES[f];
+  if(want){
+    const got=await sha256Hex(buf);
+    if(got!==want)throw new Error("integrity check failed (SHA-256 mismatch)");
+  }
+  return {buf:buf,ctype:ctype,url:url};
+}
+/* Presence + SHA-256 check of the CURRENT cache, file by file.
+   index.html has no hash entry (a file cannot carry its own
+   fingerprint) so it is presence-checked only. Stops between files
+   when offlineCancel is set; reports {present,total,missing,corrupt,
+   cancelled, cacheError}. Never writes anything. */
+async function checkOfflinePack(onProgress){
+  const total=OFFLINE_FILES.length;
+  let present=0; const missing=[], corrupt=[];
+  let cache=null;
+  try{cache=await caches.open(APP_CACHE_NAME)}catch(e){cache=null}
+  if(!cache)return {present:0,total:total,missing:OFFLINE_FILES.slice(),corrupt:[],cancelled:false,cacheError:true};
+  for(let i=0;i<OFFLINE_FILES.length;i++){
+    if(offlineCancel)return {present:present,total:total,missing:missing,corrupt:corrupt,cancelled:true,cacheError:false};
+    const f=OFFLINE_FILES[i];
+    let res=null;
+    for(const k of packCacheKeys(f)){try{res=await cache.match(k);if(res)break}catch(e){}}
+    if(!res){missing.push(f)}
+    else{
+      present++;
+      const want=OFFLINE_HASHES[f];
+      if(want){
+        try{
+          const buf=await res.clone().arrayBuffer();
+          const got=await sha256Hex(buf);
+          if(got!==want)corrupt.push(f);
+        }catch(e){corrupt.push(f)}
+      }
+    }
+    if(onProgress)onProgress(i+1,total,f);
+    await uiYield();
+  }
+  return {present:present,total:total,missing:missing,corrupt:corrupt,cancelled:offlineCancel,cacheError:false};
+}
+/* ---- Verify offline resources (v1.3.4 Stage 4, on-demand only) ----
+   Never runs automatically: only the button tap starts it, and only
+   the cheap presence check runs when the Offline & Storage section
+   opens (refreshOfflineStatus). Full SHA-256 verification happens
+   here, on explicit tap, with progress + cancellation. A pass stamps
+   the pack verified and records the success time; a fail clears the
+   verified flag and records exactly which files are missing or
+   corrupted, so the status can say "damaged" instead of guessing. */
+async function verifyOfflinePack(){
+  if(offlineBusy)return;
+  if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");refreshOfflineStatus();return}
+  offlineBusy=true; offlineCancel=false;
+  WakeLock.acquire();
+  setOfflineButtonsDisabled(true);
+  setOfflineMsg("");
+  const total=OFFLINE_FILES.length, t0=Date.now();
+  const txt=$("#offlineProgressText"), bar=$("#offlineProgress");
+  offlineProgressSetup(total,"Verifying offline resources…");
+  const check=await checkOfflinePack((done,tot,f)=>{
+    if(bar)bar.value=done;
+    if(txt)txt.textContent="Verifying "+done+" of "+tot+" files ("+Math.round(done/tot*100)+"%) · "+f;
+  });
+  if(check.cancelled){
+    if(txt)txt.textContent="Verification cancelled after checking "+check.present+" file"+(check.present===1?"":"s")+" — nothing was changed.";
+    setOfflineMsg("Verification cancelled — nothing was changed and the previous verification result was kept. Tap Verify offline resources to run it again.","info");
+    offlineProgressDone();
+    return;
+  }
+  if(check.cacheError){
+    if(txt)txt.textContent="Verification couldn't open the offline cache.";
+    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was verified. Try again from the published site in Chrome.","err");
+    offlineProgressDone();
+    return;
+  }
+  let versionOk=true;
+  if(check.present===0){
+    const prev=await previousPackInfo();
+    versionOk=prev.count===0;
+  }
+  const summary=summariseVerify({checked:check.present,total:total,missing:check.missing,corrupt:check.corrupt,versionOk:versionOk});
+  setLastVerifyRecord({version:APP_VERSION,at:Date.now(),missing:summary.missing,corrupt:summary.corrupt,ok:summary.ok});
+  if(txt)txt.textContent="Verified "+summary.checked+" of "+summary.total+" files in "+fmtElapsed(Date.now()-t0)+" — "+summary.missingCount+" missing, "+summary.corruptCount+" corrupted.";
+  if(summary.ok){
+    recordOfflineSuccess();
+    setOfflineMsg("Verified — all "+summary.total+" files for version "+APP_VERSION+" are present and their SHA-256 fingerprints match (0 missing, 0 corrupted). The offline pack is ready.","ok");
+  }else{
+    setOfflineVerified(false);
+    setOfflineMsg("Verification found problems — missing ("+summary.missingCount+"): "+listNames(summary.missing,5)+"; corrupted ("+summary.corruptCount+"): "+listNames(summary.corrupt,5)+(versionOk?"":". Only a previous version's pack is cached, so this version has nothing verified.")+" Tap Repair offline pack to re-download only the affected files.","err");
+  }
+  offlineProgressDone();
+}
+/* ---- Repair offline pack (v1.3.4 Stage 4) ----
+   Reuses the staged-download + SHA-256 architecture: check first,
+   then re-download ONLY the missing/corrupt files into the staging
+   cache (each validated before it is stored), then promote just
+   those files into the current cache and re-verify them there. The
+   previous valid cache is never deleted and working files are never
+   re-downloaded or touched; a failed or cancelled repair discards
+   the staging cache and leaves the current cache exactly as it was.
+   Preferences, profiles and drafts are never touched. If nothing is
+   cached at all, repair is a full download (the existing download
+   path). A clean check is itself a verification: it records success
+   instead of reporting a repair. */
+async function repairOfflinePack(){
+  if(offlineBusy)return;
+  if(!offlineSupported()){setOfflineMsg(OFFLINE_UNAVAILABLE,"info");refreshOfflineStatus();return}
+  offlineBusy=true; offlineCancel=false;
+  WakeLock.acquire();
+  setOfflineButtonsDisabled(true);
+  setOfflineMsg("");
+  const total=OFFLINE_FILES.length, t0=Date.now();
+  const txt=$("#offlineProgressText"), bar=$("#offlineProgress");
+  offlineProgressSetup(total,"Checking offline resources…");
+  const check=await checkOfflinePack((done,tot,f)=>{
+    if(bar)bar.value=done;
+    if(txt)txt.textContent="Checking "+done+" of "+tot+" files ("+Math.round(done/tot*100)+"%) · "+f;
+  });
+  if(check.cancelled){
+    if(txt)txt.textContent="Repair cancelled during the check — nothing was changed.";
+    setOfflineMsg("Repair cancelled — nothing was changed and any pack already saved on this device is untouched.","info");
+    offlineProgressDone();
+    return;
+  }
+  if(check.cacheError){
+    if(txt)txt.textContent="Repair couldn't open the offline cache.";
+    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was repaired. Try again from the published site in Chrome.","err");
+    offlineProgressDone();
+    return;
+  }
+  if(!check.missing.length&&!check.corrupt.length&&check.present>=total){
+    /* Nothing to repair — and the check just hash-verified every file,
+       so this counts as a successful verification. */
+    setLastVerifyRecord({version:APP_VERSION,at:Date.now(),missing:[],corrupt:[],ok:true});
+    recordOfflineSuccess();
+    if(txt)txt.textContent="Checked all "+total+" files in "+fmtElapsed(Date.now()-t0)+" — nothing to repair.";
+    setOfflineMsg("Nothing to repair — all "+total+" files for version "+APP_VERSION+" are present and verified. The offline pack is ready.","ok");
+    offlineProgressDone();
+    return;
+  }
+  if(check.present===0){
+    /* Nothing usable to preserve: hand over to the full staged
+       download, which verifies and promotes the whole pack. */
+    offlineProgressDone();
+    await downloadOfflinePack();
+    return;
+  }
+  const targets=check.missing.concat(check.corrupt);
+  let staging=null;
+  try{await caches.delete(STAGING_CACHE_NAME);staging=await caches.open(STAGING_CACHE_NAME)}catch(e){staging=null}
+  if(!staging){
+    if(txt)txt.textContent="Repair couldn't open the offline cache.";
+    setOfflineMsg("Couldn't open the offline cache on this device, so nothing was repaired. Your existing offline pack is untouched.","err");
+    offlineProgressDone();
+    return;
+  }
+  const repaired=[], failed=[];
+  for(let i=0;i<targets.length;i++){
+    if(offlineCancel)break;
+    const f=targets[i];
+    if(bar){bar.max=targets.length;bar.value=i}
+    if(txt)txt.textContent="Repairing "+(i+1)+" of "+targets.length+" files ("+Math.round((i+1)/targets.length*100)+"%) · "+f;
+    try{
+      const v=await fetchAndValidatePackFile(f);
+      await staging.put(v.url,new Response(v.buf,{headers:{"Content-Type":v.ctype}}));
+      repaired.push(f);
+    }catch(e){failed.push(f)}
+    await uiYield();
+  }
+  if(offlineCancel){
+    try{await caches.delete(STAGING_CACHE_NAME)}catch(e){}
+    if(txt)txt.textContent="Repair cancelled — the partial repair was discarded and nothing was changed.";
+    setOfflineMsg("Repair cancelled — the partial repair was discarded and your existing offline pack is untouched. Tap Repair offline pack to try again.","info");
+    offlineProgressDone();
+    return;
+  }
+  if(failed.length){
+    try{await caches.delete(STAGING_CACHE_NAME)}catch(e){}
+    if(txt)txt.textContent="Repair couldn't re-download "+failed.length+" of "+targets.length+" file"+(targets.length===1?"":"s")+".";
+    setOfflineMsg("Repair couldn't fix: "+listNames(failed,5)+". The files that were already working were kept — check your connection and tap Repair offline pack to try the rest again.","err");
+    offlineProgressDone();
+    return;
+  }
+  /* Promotion — repaired files only, each already validated before it
+     reached staging. The current cache's working files are untouched. */
+  let promoteFailed=[];
+  try{
+    const cur=await caches.open(APP_CACHE_NAME);
+    for(const f of repaired){
+      const url=packFetchUrl(f);
+      let r=null;
+      for(const k of packCacheKeys(f)){try{r=await staging.match(k);if(r)break}catch(e){}}
+      if(!r){promoteFailed.push(f);continue}
+      await cur.put(url,r);
+    }
+  }catch(e){promoteFailed=repaired.slice()}
+  try{await caches.delete(STAGING_CACHE_NAME)}catch(e){}
+  if(promoteFailed.length){
+    if(txt)txt.textContent="Repair downloaded the files but couldn't save "+promoteFailed.length+" of them into the offline pack.";
+    setOfflineMsg("Repair downloaded "+repaired.length+" file"+(repaired.length===1?"":"s")+" but couldn't save: "+listNames(promoteFailed,5)+". Your existing offline pack is unchanged — free some space if the device is nearly full, then tap Repair offline pack again.","err");
+    offlineProgressDone();
+    return;
+  }
+  /* Re-verify the repaired files in place before claiming success. */
+  const recheck=await checkOfflinePack((done,tot,f)=>{
+    if(bar){bar.max=tot;bar.value=done}
+    if(txt)txt.textContent="Verifying repaired files — "+done+" of "+tot+" files checked.";
+  });
+  if(recheck.cancelled||recheck.missing.length||recheck.corrupt.length){
+    if(txt)txt.textContent="Repair finished, but the final check still found problems.";
+    setOfflineMsg("Repair finished, but the final check still found problems — missing ("+recheck.missing.length+"): "+listNames(recheck.missing,5)+"; corrupted ("+recheck.corrupt.length+"): "+listNames(recheck.corrupt,5)+". Tap Repair offline pack to try again.","err");
+    setOfflineVerified(false);
+    setLastVerifyRecord({version:APP_VERSION,at:Date.now(),missing:recheck.missing,corrupt:recheck.corrupt,ok:false});
+    offlineProgressDone();
+    return;
+  }
+  recordOfflineSuccess();
+  if(txt)txt.textContent="Repaired "+repaired.length+" file"+(repaired.length===1?"":"s")+" in "+fmtElapsed(Date.now()-t0)+" — all "+total+" files now verified.";
+  setOfflineMsg("Repaired "+repaired.length+" file"+(repaired.length===1?"":"s")+": "+listNames(repaired,5)+". All "+total+" files for version "+APP_VERSION+" are now present and verified.","ok");
+  offlineProgressDone();
 }
 let offlineBusy=false, offlineCancel=false;
 async function downloadOfflinePack(){
@@ -1667,8 +2880,8 @@ async function downloadOfflinePack(){
   const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn"), cancelBtn=$("#offlineCancelBtn");
   const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText");
   const total=resourcePackFiles("core").length, t0=Date.now();
-  if(btn)btn.disabled=true; if(clearBtn)clearBtn.disabled=true;
-  if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false}
+  setOfflineButtonsDisabled(true);
+  if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false;cancelBtn.textContent="Cancel download"}
   setOfflineMsg("");
   if(wrap)wrap.classList.remove("hidden");
   if(bar){bar.max=total;bar.value=0}
@@ -1678,7 +2891,7 @@ async function downloadOfflinePack(){
   requestPersistentStorage().then(()=>refreshStorageStatus());
   const finishUI=()=>{
     if(cancelBtn)cancelBtn.classList.add("hidden");
-    if(btn)btn.disabled=false; if(clearBtn)clearBtn.disabled=false;
+    setOfflineButtonsDisabled(false);
     WakeLock.release();
     offlineBusy=false;
     refreshOfflineStatus();
@@ -1702,36 +2915,21 @@ async function downloadOfflinePack(){
     if(offlineCancel){cancelled=true;break}
     const f=OFFLINE_FILES[i];
     try{
-      const url=packFetchUrl(f);
-      const res=await fetch(url,{credentials:"same-origin",cache:"no-store"});
-      if(!res||!res.ok)throw new Error("HTTP "+(res?res.status:"no response"));
-      const ctype=res.headers.get("Content-Type")||"application/octet-stream";
-      validatePackContentType(f,ctype);
-      /* Validate BEFORE storing: body must be non-empty, the QPDF engine
-         must carry the real WASM magic bytes (\0asm), and when a SHA-256
-         fingerprint is listed for the file the bytes must match it — an
-         error page, a truncated download or a wrong-version file is
-         never cached as if it were a resource. */
-      const buf=await res.arrayBuffer();
-      if(!buf.byteLength)throw new Error("empty response");
-      if(f.slice(-5)===".wasm"){
-        const head=new Uint8Array(buf.slice(0,4));
-        if(!(head[0]===0&&head[1]===0x61&&head[2]===0x73&&head[3]===0x6d))throw new Error("invalid WASM header");
-      }
-      const want=OFFLINE_HASHES[f];
-      if(want){
-        const got=await sha256Hex(buf);
-        if(got!==want)throw new Error("integrity check failed (SHA-256 mismatch)");
-      }
-      await staging.put(url,new Response(buf,{headers:{"Content-Type":ctype}}));
-      bytes+=buf.byteLength;
+      /* fetchAndValidatePackFile: HTTP ok, content-type sanity,
+         non-empty body, WASM magic bytes, SHA-256 match when listed —
+         validated BEFORE storing, so an error page, a truncated
+         download or a wrong-version file is never cached as if it
+         were a resource. */
+      const v=await fetchAndValidatePackFile(f);
+      await staging.put(v.url,new Response(v.buf,{headers:{"Content-Type":v.ctype}}));
+      bytes+=v.buf.byteLength;
       ok++;
     }catch(e){failed.push(f)}
     if(bar){bar.value=i+1}
     if(txt){const _doneN=i+1,_el=Date.now()-t0;const _eta=_doneN>=3?(" · ~"+fmtElapsed(_el/_doneN*(total-_doneN))+" remaining"):(_doneN>0?" · remaining: calculating…":"");txt.textContent="Saving "+_doneN+" of "+total+" files ("+Math.round(_doneN/total*100)+"%) · "+(total-_doneN)+" left · "+fmtBytes(bytes)+" downloaded · "+f+" · "+fmtElapsed(_el)+" elapsed"+_eta}
   }
   if(!cancelled&&!failed.length){
-    /* Promotion — all 31 files are in staging and verified. Copy them
+    /* Promotion — all 35 files are in staging and verified. Copy them
        into the current cache and re-count there; only a fully verified
        promotion counts, and only then are old caches migrated away. */
     try{
@@ -1773,6 +2971,10 @@ async function downloadOfflinePack(){
   if(cancelled){
     setOfflineMsg("Download cancelled — the partial download was discarded and nothing was changed: any pack already saved on this device is untouched. Tap Download again whenever you're ready.","info");
   }else if(promoted){
+    /* A promoted download is verified by construction (every file was
+       hash-checked before staging), so stamp it verified and record
+       the successful download time for the status display. */
+    recordOfflineSuccess();
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     setOfflineMsg(controlling
       ?"Offline Ready — all "+total+" files ("+fmtBytes(bytes)+") verified and saved for version "+APP_VERSION+", and the service worker is controlling this page. Open your home-screen shortcut or the installed app without internet and every tool will work."
@@ -1812,9 +3014,15 @@ async function clearOfflinePack(){
   setOfflineMsg(removed
     ?"Offline pack cleared ("+removed+" file"+(removed===1?"":"s")+" removed, including the QPDF engine). The app shell stays cached, so the toolbox still opens offline — download the pack again before using the tools offline. Your favourites, preferences and scanner drafts were not touched."
     :"No offline pack files were cached, so nothing was cleared.","info");
+  /* The pack is gone, so its verification record and last-download
+     time go with it — the status must not keep claiming a verified
+     pack or a download that no longer exists. */
+  clearOfflineVerification();
   refreshOfflineStatus();
 }
 $("#offlineDownloadBtn").addEventListener("click",downloadOfflinePack);
+const _ovb=$("#offlineVerifyBtn");if(_ovb)_ovb.addEventListener("click",verifyOfflinePack);
+const _orb=$("#offlineRepairBtn");if(_orb)_orb.addEventListener("click",()=>confirmSheet("Repair offline pack?","Only the missing or corrupted files are re-downloaded — the files that already work are kept, and your favourites, preferences, profiles and drafts are never touched. If the repair fails, your existing offline pack stays exactly as it is.","Repair offline pack",repairOfflinePack));
 const _ocb=$("#offlineCancelBtn");if(_ocb)_ocb.addEventListener("click",()=>{offlineCancel=true;_ocb.disabled=true;const t=$("#offlineProgressText");if(t)t.textContent="Cancelling — the file being downloaded will finish, then the download stops and the partial download is discarded. Your existing offline pack is not affected."});
 $("#offlineClearBtn").addEventListener("click",()=>confirmSheet("Clear offline pack?","The saved tool libraries and the QPDF engine will be removed from this device. Tools will then need internet the first time each one is opened again. The app shell stays cached, and your favourites, preferences and scanner drafts are kept — this is not the same as clearing all app data (that's in Privacy & data).","Clear offline pack",clearOfflinePack));
 
@@ -2077,8 +3285,9 @@ if(!window._calcKeyWired){
   });
 }
 
-/* ============ init ============ */
-renderHome("");
+/* ============ init: a fresh launch honours the start screen, unless a
+   direct tool link (?tool= / #tool=) names a tool instead ============ */
+(function(){const t=bootTarget();if(t.tool)openTool(t.tool);else showView(t.view)})();
 </script>
 </body>
 </html>
