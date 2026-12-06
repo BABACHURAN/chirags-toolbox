@@ -63,6 +63,14 @@ RENDER["delhi-metro"]=function(root){
    out.sort((x,y)=>x.score-y.score||x.idx-y.idx||x.s.n.localeCompare(y.s.n));
    return out.slice(0,8).map(o=>o.s);
  }
+ /* A stored station id is only valid while the visible input still shows
+    that station's name. Any manual edit invalidates it, so Find Route can
+    never silently use a stale id (Chirag's case: pick Rithala, retype the
+    input as "Rajiv Chowk", Find Route still started from Rithala). */
+ function resolveSelection(text,id){
+   if(!id||!ST[id]) return null;
+   return (text||"").trim()===ST[id].n?id:null;
+ }
  /* ---- routing: Dijkstra over (station, line) states ----
     Modes: "fastest" (minutes + 4-min interchange penalty),
     "fewest" (fewest interchanges, then minutes),
@@ -265,19 +273,26 @@ RENDER["delhi-metro"]=function(root){
    q("[data-offpeak-wrap]").hidden=!(ticket==="card"&&day==="weekday");
    if(!q("[data-offpeak-wrap]").hidden) q("[data-offpeak-wrap]").style.display="block"; else q("[data-offpeak-wrap]").style.display="none";
  }
- function wirePicker(inputSel,suggSel,setter){
+ function wirePicker(inputSel,suggSel,setter,getter){
    const inp=q(inputSel), box=q(suggSel);
    function render(){
      const list=searchStations(inp.value);
      box.innerHTML=list.map(s=>'<button type="button" data-id="'+s.id+'" style="display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line-soft);padding:9px 12px;color:var(--ink);cursor:pointer"><span>'+esc(s.n)+'</span><br><span class="kbd-note">'+esc((s.h||"")+" · "+s.l.map(l=>LINES[l].name).join(", "))+'</span></button>').join("");
      box.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{setter(b.dataset.id);inp.value=ST[b.dataset.id].n;box.innerHTML="";});
    }
-   inp.addEventListener("input",render);
+   inp.addEventListener("input",()=>{
+     /* Manual edit invalidates the previous selection: if the text no
+        longer matches the stored station's name, drop the id now so no
+        later Find Route can use it. */
+     const cur=getter?getter():null;
+     if(cur&&resolveSelection(inp.value,cur)===null) setter(null);
+     render();
+   });
    inp.addEventListener("focus",render);
    inp.addEventListener("blur",()=>setTimeout(()=>{box.innerHTML=""},200));
  }
- wirePicker("[data-from-input]","[data-from-sugg]",id=>{fromId=id});
- wirePicker("[data-to-input]","[data-to-sugg]",id=>{toId=id});
+ wirePicker("[data-from-input]","[data-from-sugg]",id=>{fromId=id},()=>fromId);
+ wirePicker("[data-to-input]","[data-to-sugg]",id=>{toId=id},()=>toId);
  q("[data-swap]").onclick=()=>{
    const t=fromId; fromId=toId; toId=t;
    q("[data-from-input]").value=fromId?ST[fromId].n:"";
@@ -331,7 +346,15 @@ RENDER["delhi-metro"]=function(root){
    q("[data-showmap]").onclick=()=>{q("[data-mappanel]").hidden=false;drawMap();q("[data-mappanel]").scrollIntoView({behavior:"smooth",block:"start"});};
  }
  function findRoute(){
-   if(!fromId||!toId){msg("Choose a From station and a To station.","err");return}
+   /* Defensive re-validation: a stored id is only used when the visible
+      text still names that station (covers selections made by swap,
+      favourites, history or map tap, which bypass the input handler). */
+   fromId=resolveSelection(q("[data-from-input]").value,fromId);
+   toId=resolveSelection(q("[data-to-input]").value,toId);
+   if(!fromId||!toId){
+     const fromTyped=q("[data-from-input]").value.trim(), toTyped=q("[data-to-input]").value.trim();
+     msg(((!fromId&&fromTyped)||(!toId&&toTyped))?"That station isn't selected — pick a station from the suggestions list.":"Choose a From station and a To station.","err");return;
+   }
    if(fromId===toId){msg("From and To are the same station — pick a different destination.","err");return}
    const alts=findAlternatives(fromId,toId);
    if(!alts.length){msg("No route found between these stations — they may be on disconnected networks. Check the map.","err");return}
@@ -379,7 +402,11 @@ RENDER["delhi-metro"]=function(root){
    const wrap=q("[data-mapwrap]"); if(!wrap) return;
    const xs=D.stations.map(s=>s.x), ys=D.stations.map(s=>s.y);
    const minX=Math.min.apply(null,xs)-30, maxX=Math.max.apply(null,xs)+30, minY=Math.min.apply(null,ys)-30, maxY=Math.max.apply(null,ys)+30;
-   const vb=viewBox||[minX,minY,maxX-minX,maxY-minY];
+   /* Zoom/pan state lives in viewBox and must exist from the first render:
+      the + / − buttons read it, so leaving it null until the first drag
+      made them no-ops on a freshly opened map. */
+   if(!viewBox) viewBox=[minX,minY,maxX-minX,maxY-minY];
+   const vb=viewBox;
    const routeIds=lastRoute?new Set(lastRoute.stations):new Set();
    let svg='<svg viewBox="'+vb.join(" ")+'" role="img" aria-label="Delhi Metro network map, schematic" style="display:block;width:100%;height:auto;touch-action:none">';
    Object.entries(D.lineOrder).forEach(([seq,stations])=>{
@@ -472,6 +499,6 @@ RENDER["delhi-metro"]=function(root){
  syncOffpeak();
  /* Test hook (also used by the offline regression harness): pure routing
     and fare functions, callable without driving the UI. */
- RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,data:function(){return D}};
+ RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,data:function(){return D}};
  onToolCleanup(()=>{viewBox=null;lastRoute=null;lastAlts=[];});
 };
