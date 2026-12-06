@@ -303,16 +303,18 @@ function scanEditor(root,withCamera){
   root.innerHTML='<div class="panel scanpanel">'
     +'<div class="steps" data-steps><div class="step on" data-step="1"><b>1</b><span>Add</span></div><div class="step" data-step="2"><b>2</b><span>Adjust</span></div><div class="step" data-step="3"><b>3</b><span>Create</span></div></div>'
     +'<div class="draftbox hidden" data-draftbox><p data-draftinfo></p><div class="row"><button type="button" class="btn primary" data-draftrestore>Restore unfinished scan</button><button type="button" class="btn danger" data-draftdiscard>Discard draft</button></div></div>'
-    +'<label class="checkline"><input type="checkbox" data-draft-toggle> Keep a draft of this scan on this device — restore it here after a refresh or if the browser closes. Off by default; pages stay only on this device and are never uploaded.</label>'
-    +'<label class="checkline"><input type="checkbox" data-draft-autoclear> Delete the saved draft automatically after a successful PDF export</label>'
-    +'<p class="kbd-note" data-draftstatus style="margin:0 0 10px"></p>'
     +(withCamera?'<label class="f">Scan quality</label><div class="seg quality" role="group" aria-label="Scan quality" data-scanq style="margin-bottom:6px"><button type="button" data-scanq-set="fast" aria-pressed="false">Fast<small>720p</small></button><button type="button" data-scanq-set="balanced" aria-pressed="false">Balanced<small>1080p</small></button><button type="button" data-scanq-set="ultra" aria-pressed="false">Ultra<small>4K</small></button></div>'
       +'<p class="kbd-note" data-scanq-note style="margin:0 0 10px"></p>'
-      +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button></div>'
+      +'<details class="help" style="margin:0 0 10px"><summary>About scan quality</summary><p style="margin:6px 0 0">Fast is lightest on memory — fine for quick notes and forms. Balanced is sharp for documents and light on memory. Ultra is sharpest, but each page uses much more memory while scanning. Previews stay small, whatever you pick.</p></details>'
+      +'<div class="row"><button class="btn primary" data-cam>Open camera</button><button class="btn" data-addphotos>Add photos</button><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
       +'<div data-camwrap class="hidden" style="margin-top:12px"><div class="camstage"><video class="cam" data-video playsinline muted></video><button type="button" class="torchbtn" data-torch aria-pressed="false" aria-label="Flashlight is off. Turn flashlight on" title="Flashlight" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8v4H8z"/><path d="M8 6h8l-1 13a2 2 0 0 1-2 1.7h-2A2 2 0 0 1 9 19z"/><path d="M11 11h2"/><line class="torchline" x1="3.5" y1="3.5" x2="20.5" y2="20.5"/></svg><span class="sr-only">Flashlight</span></button></div><div class="row" style="margin-top:10px"><button class="btn primary" data-capture>Capture page</button><button class="btn" data-camstop>Close camera</button></div></div><div class="status" data-camstatus></div>'
-      :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>')
-    +'<p class="kbd-note" data-importhint style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Tapping Add photos again adds MORE pages — existing pages are never replaced.</p>'
-    +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
+      :'<div class="filepick" data-addphotos-pick tabindex="0" role="button"><div class="fname">Tap to add photos</div><div class="fmeta">JPG / PNG / WebP · add as many pages as you like</div></div>'
+      +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>')
+    +'<p class="kbd-note" data-importhint style="margin:8px 0 0">Select multiple photos to add pages.</p>'
+    +'<details class="help" style="margin:0 0 10px"><summary>Adding photos</summary><p style="margin:6px 0 0">Long-press one photo, then tap the others to select many at once. Tapping Add photos again adds more pages — existing pages are never replaced. If your gallery only sends one photo, choose it through the Files app instead.</p></details>'
+    +'<label class="checkline"><input type="checkbox" data-draft-toggle> <span><strong>Save scan draft</strong><br><span class="kbd-note">Resume unfinished scans on this device.</span></span></label>'
+    +'<label class="checkline hidden" data-draft-autoclear-wrap hidden><input type="checkbox" data-draft-autoclear> Delete draft after export</label>'
+    +'<details class="help" style="margin:0 0 10px"><summary>About scan drafts</summary><p style="margin:6px 0 0">With saving on, pages are kept on this device (in this browser) as you work, so you can restore them after a refresh or if the browser closes. Drafts are never uploaded. Turning saving off stops new drafts; a draft already saved stays until you discard it here or clear it in Settings → Privacy &amp; data. “Delete draft after export” removes the saved draft automatically once the PDF is created.</p></details>'
     +'<input type="file" class="hidden" data-filefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<input type="file" class="hidden" data-file accept="image/*" multiple aria-label="Choose images from gallery">'
     +'<div data-pages></div>'
@@ -353,11 +355,12 @@ function scanEditor(root,withCamera){
   const bar=root.querySelector(".stickybar");
   const pages=[];let sel=0,stream=null,editMode=null;
   /* Scan quality state: the saved choice wins; otherwise Balanced (1080p)
-     on every device. paintScanQ also explains the selected mode. */
+     on every device. The note names the selected mode only; the
+     memory/use guidance lives in the About scan quality details. */
   let scanQ=getScanQuality();
   const qBtns=root.querySelectorAll("[data-scanq-set]");
   const qNote=root.querySelector("[data-scanq-note]");
-  const QNOTES={fast:"Fast · 720p — lightest captures, least memory. Fine for quick notes and forms.",balanced:"Balanced · 1080p — sharp for documents and light on memory. The default for every phone.",ultra:"Ultra · up to 4K — sharpest text, but each page uses much more memory while scanning."};
+  const QNOTES={fast:"Fast · 720p",balanced:"Balanced · 1080p",ultra:"Ultra · 4K"};
   function paintScanQ(){qBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.scanqSet===scanQ?"true":"false"));if(qNote)qNote.textContent=QNOTES[scanQ]||""}
   qBtns.forEach(b=>b.addEventListener("click",()=>{scanQ=b.dataset.scanqSet;setScanQuality(scanQ);paintScanQ()}));
   paintScanQ();
@@ -372,7 +375,14 @@ function scanEditor(root,withCamera){
   let draftTimer=null,draftSaving=false,draftDirty=false,draftQuotaOff=false,restoringDraft=false;
   const draftToggle=root.querySelector("[data-draft-toggle]");
   const draftAutoToggle=root.querySelector("[data-draft-autoclear]");
+  const draftAutoWrap=root.querySelector("[data-draft-autoclear-wrap]");
   const draftStatusEl=root.querySelector("[data-draftstatus]");
+  /* The auto-delete option only applies when draft saving is on, so it
+     is shown only then (hidden otherwise). Uses the .hidden class, not
+     the hidden attribute: .checkline sets display:flex, which overrides
+     the UA stylesheet's [hidden] rule, so the attribute alone does not
+     hide the label. */
+  function syncDraftAutoWrap(){if(draftAutoWrap){draftAutoWrap.classList.toggle('hidden',!getDraftPref());draftAutoWrap.hidden=!getDraftPref();}}
   const draftBox=root.querySelector("[data-draftbox]");
   const draftInfoEl=root.querySelector("[data-draftinfo]");
   function draftEnabled(){return getDraftPref()&&!draftQuotaOff&&("indexedDB" in window)}
@@ -461,8 +471,10 @@ function scanEditor(root,withCamera){
   }
   if(draftToggle){
     draftToggle.checked=getDraftPref();
+    syncDraftAutoWrap();
     draftToggle.addEventListener("change",()=>{
       setDraftPref(draftToggle.checked);
+      syncDraftAutoWrap();
       if(draftToggle.checked){draftQuotaOff=false;scheduleDraftSave();statusBox(s,"ok","Draft recovery on — this scan's pages will be kept on this device as you work, so you can restore them after a refresh or if the browser closes.")}
       else statusBox(s,"info","Draft recovery off — no new draft will be saved. A draft already saved stays until you discard it here or clear it in Settings.");
       refreshDraftIndicator();

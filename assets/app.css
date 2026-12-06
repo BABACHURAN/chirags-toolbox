@@ -386,21 +386,39 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .fav-item:active{background:var(--surface2)}
 .fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
 .fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);max-width:100%;text-align:center;line-height:1.3;word-break:normal;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cat-list,.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
-.cat-row,.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:11px 12px;cursor:pointer;font:inherit;color:inherit;min-height:58px}
-.cat-list>.cat-row:last-child,.tool-list>.tool-row:last-child{border-bottom:0}
-.cat-row:active,.tool-row:active{background:var(--surface2)}
-.tile{width:38px;height:38px;flex:none;border-radius:9px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
-.tile svg{width:20px;height:20px}
+/* v1.3.3 (Part D): categories are cards in a grid, tools are compact
+   rows. Cards carry a large icon, name and tool count; rows carry a
+   small icon, name and at most one short description — the two must
+   never look alike. */
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:560px){.cat-grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){.cat-grid{grid-template-columns:repeat(4,1fr)}}
+.cat-card{appearance:none;border:1px solid var(--line-soft);background:var(--surface);border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:108px;box-shadow:var(--shadow-card)}
+.cat-card:hover{border-color:var(--brand)}
+.cat-card:active{background:var(--surface2)}
+.cat-card .tile{width:42px;height:42px;border-radius:11px}
+.cat-card .tile svg{width:22px;height:22px}
+.cat-card b{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.cat-card .catcount{margin-top:auto}
+.catback{appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:2px;padding:0 8px 0 0;margin:12px 0 0;min-height:44px;cursor:pointer}
+.catback:active{color:var(--ink)}
+.catview-head{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+.catview-head .tile{width:42px;height:42px;border-radius:11px}
+.catview-head .tile svg{width:22px;height:22px}
+.catview-head h2{flex:1;min-width:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
+.tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:9px 12px;cursor:pointer;font:inherit;color:inherit;min-height:50px}
+.tool-list>.tool-row:last-child{border-bottom:0}
+.tool-row:active{background:var(--surface2)}
+.tile{width:30px;height:30px;flex:none;border-radius:8px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
+.tile svg{width:17px;height:17px}
 .rowmeta{flex:1;min-width:0}
 .rowmeta b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rowmeta small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+/* Short descriptions wrap to at most two lines and cut only at a word
+   boundary — never the old single-line mid-word ellipsis. */
+.rowmeta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--ink2);margin-top:1px}
 .catcount{flex:none;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--surface2);border-radius:99px;padding:3px 8px;white-space:nowrap}
-.chev{flex:none;color:var(--ink2);display:grid;place-items:center;transition:transform .15s}
-.chev.open{transform:rotate(90deg)}
-.cat-tools{border-bottom:1px solid var(--line-soft);background:var(--surface)}
-.cat-tools .tool-row{padding-left:18px;min-height:54px;background:transparent}
-.cat-tools .tool-row:last-child{border-bottom:0}
+.chev{flex:none;color:var(--ink2);display:grid;place-items:center}
 .tool-row .star{position:static;width:44px;height:44px;flex:none}
 .dropzone{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;text-align:left;margin-top:14px}
 .dropzone .dzic{margin:0}
@@ -425,3 +443,67 @@ footer{font-size:12.5px;margin-top:28px}
 .updatebanner p{margin:0;font-size:14px;flex:1}
 .updatebanner .btn{flex:none;background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:44px}
 @media(min-width:900px){.updatebanner{left:auto;max-width:430px;bottom:18px}}
+
+/* ===== v1.3.3 mockup: Home (New UI), Tools Catalogue, Metro Journey, Settings (New) ===== */
+/* Home title block */
+.home-title{margin:16px 2px 2px}
+.home-title h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.home-title p{margin:3px 0 0;color:var(--ink2);font-size:14px}
+/* Section headers with an action (Quick Access Edit / Recent Tools Clear) */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 8px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:4px 2px;min-height:32px}
+/* Quick Access tiles: bordered cards, not bare icons */
+.fav-row{gap:8px}
+.fav-item{position:relative;border:1px solid var(--line-soft);background:var(--surface);border-radius:12px;padding:12px 4px 10px;min-height:78px;box-shadow:var(--shadow-card)}
+.fav-item .fav-ic{width:28px;height:28px}
+.fav-item span{font-size:13px;font-weight:600;color:var(--ink)}
+.fav-row.editing .fav-item{border-style:dashed}
+.fav-item .qa-x{position:absolute;top:2px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--surface2);color:var(--ink);font-size:16px;display:grid;place-items:center;font-weight:700;line-height:1}
+/* Category cards: chevron top-right, plain count text */
+.cat-card{position:relative}
+.cat-chev{position:absolute;top:10px;right:10px;color:var(--ink2)}
+.cat-card .catcount{background:none;padding:0;margin-top:auto}
+/* Settings rows: icon tile + title/subtitle + chevron */
+.set-about-card{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.set-about-card .tile{width:46px;height:46px;border-radius:12px}
+.set-about-card .tile svg{width:26px;height:26px}
+.set-about-card b{font-size:16.5px}
+.set-about-card p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.set-check{flex:none;display:grid;place-items:center}
+#settingsView details.panel{margin-top:10px}
+#settingsView .set-summary{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:44px;cursor:pointer;list-style:none}
+#settingsView .set-summary::-webkit-details-marker{display:none}
+.set-ic{flex:none;width:40px;height:40px;border-radius:11px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
+.set-t{flex:1;min-width:0}
+.set-t b{display:block;font-size:15.5px;font-weight:650}
+.set-t span{display:block;font-size:13px;font-weight:400;color:var(--ink2);margin-top:1px}
+.set-chev{flex:none;color:var(--ink2);display:grid;place-items:center;transition:transform .15s}
+#settingsView details[open ] .set-chev{transform:rotate(90deg)}
+/* Metro Journey: mode segment, timeline inputs, stats, diagram */
+.metro-modeseg{margin:0 0 12px}
+.metro-journey{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.metro-rail{display:flex;flex-direction:column;align-items:center;padding:16px 0 14px}
+.metro-dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--surface)}
+.metro-dot.from{border:2.5px solid #2e7d32}
+.metro-dot.to{border:2.5px solid #c62828}
+.metro-line{flex:1;width:2px;background:var(--line);min-height:26px}
+.metro-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.metro-fields .f{margin:0}
+.metro-swap{align-self:center;flex:none}
+.metro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.metro-stat{background:var(--surface2);border:1px solid var(--line-soft);border-radius:12px;padding:10px 6px;text-align:center}
+.metro-stat b{display:block;font-size:19px;line-height:1.2}
+.metro-stat>span:last-child{font-size:12px;color:var(--ink2)}
+.ms-ic{display:block;color:var(--ink2);margin-bottom:2px}
+.metro-diagram{overflow-x:auto;margin:12px 0 4px;padding:4px 2px 8px}
+.md-track{display:flex;align-items:flex-start;min-width:max-content}
+.md-station{flex:0 0 auto;width:76px;text-align:center}
+.md-dot{display:block;width:13px;height:13px;border-radius:50%;margin:2px auto 6px;border:2px solid var(--surface)}
+.md-dot.md-src{box-shadow:0 0 0 2px #2e7d32}
+.md-dot.md-dst{box-shadow:0 0 0 2px #c62828}
+.md-dot.md-inter{box-shadow:0 0 0 2px var(--ink)}
+.md-seg{flex:1 0 18px;height:4px;border-radius:2px;margin-top:7px}
+.md-name{display:block;font-size:11px;line-height:1.25;color:var(--ink2);overflow-wrap:break-word}
+/* Toast notifications (v1.3.3): transient shell-level confirmation banner. */
+.toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px);z-index:60;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}

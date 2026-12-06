@@ -249,12 +249,17 @@ RENDER["delhi-metro"]=function(root){
  let fromId=null,toId=null,pref="fastest",ticket="token",day="weekday",offpeak=false,lastRoute=null,lastAlts=[],lastAltIdx=0,renaming=-1;
  const favs=()=>loadJSON(FAV_KEY,[]);
  const hist=()=>loadJSON(HIS_KEY,[]);
- const metaLine="DMRC lines only · "+D.stations.length+" stations · "+D.lines.length+" lines · Data: "+esc(D.meta.source)+(D.meta.attribution?" · "+esc(D.meta.attribution):"")+" · verified "+esc(D.meta.verified)+" · dataset v"+esc(D.meta.version)+(D.meta.notes?" · "+esc(D.meta.notes):"");
+ /* Short meta line at the bottom: counts, source, verification date and
+    the exclusions stay visible; the full attribution and the long dataset
+    notes live in the Data & sources details just below it. */
+ const metaLine="DMRC lines only · "+D.stations.length+" stations · "+D.lines.length+" lines · Source: "+esc(D.meta.source)+" · Verified "+esc(D.meta.verified)+" · Dataset v"+esc(D.meta.version)+" · Excludes Soorghat (built, unopened), the Noida Aqua Line and Rapid Metro Gurugram.";
  root.innerHTML=
  '<div class="panel"><p class="tool-desc">Plan a Delhi Metro journey offline — route, fare and map.</p>'
- +'<div style="position:relative"><label class="f">From<input type="text" data-from-input placeholder="Search station…" autocomplete="off" aria-label="From station"></label><div data-from-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div>'
- +'<div style="margin:8px 0"><button class="btn" data-swap aria-label="Swap source and destination">⇅ Swap</button></div>'
- +'<div style="position:relative"><label class="f">To<input type="text" data-to-input placeholder="Search station…" autocomplete="off" aria-label="To station"></label><div data-to-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div>'
+ +'<div class="seg metro-modeseg" role="group" aria-label="Metro view"><button type="button" data-mapmode="route" aria-pressed="true">⇄ Journey</button><button type="button" data-mapmode="network" aria-pressed="false">☷ Network</button></div>'
+ +'<div class="metro-journey"><div class="metro-rail" aria-hidden="true"><span class="metro-dot from"></span><span class="metro-line"></span><span class="metro-dot to"></span></div>'
+ +'<div class="metro-fields"><div style="position:relative"><label class="f"><span class="sr-only">From</span><input type="text" data-from-input placeholder="From — search station…" autocomplete="off" aria-label="From station"></label><div data-from-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div>'
+ +'<div style="position:relative"><label class="f"><span class="sr-only">To</span><input type="text" data-to-input placeholder="To — search station…" autocomplete="off" aria-label="To station"></label><div data-to-sugg style="position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)"></div></div></div>'
+ +'<button class="btn metro-swap" data-swap aria-label="Swap source and destination">⇅</button></div>'
  +'<div class="row"><label class="grow">Route preference<select data-pref><option value="fastest">Fastest</option><option value="fewest">Fewest interchanges</option><option value="shortest">Shortest distance</option></select></label>'
  +'<label class="grow">Ticket<select data-ticket><option value="token">QR ticket / Token</option><option value="card">Smart card / NCMC</option></select></label>'
  +'<label class="grow">Day<select data-day><option value="weekday">Weekday</option><option value="holiday">Sunday / national holiday</option></select></label></div>'
@@ -262,9 +267,10 @@ RENDER["delhi-metro"]=function(root){
  +'<div class="row"><button class="btn primary" data-find>Find route</button><button class="btn" data-mapbtn>View map</button></div>'
  +'<div class="status" data-status role="status"></div></div>'
  +'<div class="panel" data-results hidden></div>'
- +'<div class="panel" data-mappanel hidden><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong>Network map</strong><span class="kbd-note">Schematic — not geographically accurate.</span><span style="flex:1"></span><button class="btn small" data-zoomin aria-label="Zoom in">+</button><button class="btn small" data-zoomout aria-label="Zoom out">−</button><button class="btn small" data-zoomreset>Reset zoom</button></div><div data-mapwrap style="overflow:hidden;touch-action:none;border:1px solid var(--line);border-radius:10px;background:var(--surface2);margin-top:8px"></div><div data-mapinfo class="kbd-note" style="margin-top:8px">Tap a station on the map for details.</div></div>'
+ +'<div class="panel" data-mappanel hidden><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong>Map</strong><span class="kbd-note">Schematic — not geographically accurate.</span><span style="flex:1"></span><div role="toolbar" aria-label="Map controls" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn small" data-zoomin aria-label="Zoom in">+</button><button class="btn small" data-zoomout aria-label="Zoom out">−</button><button class="btn small" data-zoomreset>Fit Route</button></div></div><div data-mapwrap style="overflow:hidden;touch-action:none;border:1px solid var(--line);border-radius:10px;background:var(--surface2);margin-top:8px"></div><div data-mapinfo class="kbd-note" style="margin-top:8px">Tap a station on the map for details.</div></div>'
  +'<div class="panel"><h2>Saved journeys</h2><div data-favs></div><h2 style="margin-top:14px">Recent journeys</h2><div data-hist></div><button class="btn small danger" data-clearhist>Clear journey history</button></div>'
  +'<p class="kbd-note" data-metro-meta>'+metaLine+'</p>'
+ +'<details class="help" data-metro-sources style="margin-top:0"><summary>Data &amp; sources</summary><p style="margin:6px 0 0">'+(D.meta.attribution?esc(D.meta.attribution)+" ":"")+esc(D.meta.notes||"")+'</p></details>'
  +'<p class="kbd-note">Fares: DMRC distance slabs effective 25 Aug 2025. Confirm before travelling: <a href="https://delhimetrorail.com/" target="_blank" rel="noopener">delhimetrorail.com</a>. Live arrivals, disruptions and crowd levels are not available offline.</p>';
  const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
  const msg=(t,k)=>statusBox(q("[data-status]"),k||"info",esc(t));
@@ -305,14 +311,37 @@ RENDER["delhi-metro"]=function(root){
  function routeLabel(r){
    return r.stations.length+" stations · "+r.changes+" interchange"+(r.changes===1?"":"s")+" · ~"+r.min+" min"+(r.kmKnown?" · "+r.km.toFixed(1)+" km":"");
  }
+ /* Linear route diagram (mockup): one dot per station on a line coloured
+    by the leg it belongs to; source green-ringed, destination red-ringed,
+    interchanges ink-ringed. Horizontally scrollable on long routes. */
+ function diagramHTML(r){
+   const colOf={}, segCol=[];
+   r.legs.forEach(leg=>{const c=leg.walk?"#888888":LINES[leg.line].color;
+     for(let i=0;i<leg.stops.length-1;i++){segCol.push(c);colOf[leg.stops[i]]=c;}
+     colOf[leg.stops[leg.stops.length-1]]=c;});
+   let d='<div class="metro-diagram" aria-label="Route diagram"><div class="md-track">';
+   r.stations.forEach((sid,i)=>{
+     const s=ST[sid], c=colOf[sid]||"#888888";
+     const inter=(LINE_OF[sid]||[]).length>1;
+     const cls=i===0?" md-src":(i===r.stations.length-1?" md-dst":(inter?" md-inter":""));
+     d+='<div class="md-station"><span class="md-dot'+cls+'" style="background:'+c+'"></span><span class="md-name">'+esc(s.n)+'</span></div>';
+     if(i<r.stations.length-1) d+='<span class="md-seg" style="background:'+(segCol[i]||"#888888")+'"></span>';
+   });
+   return d+'</div></div>';
+ }
  function renderRoute(r,altIdx){
    lastRoute=r; lastAltIdx=altIdx;
    const f=fareFor(r,{ticket:ticket,day:day,offpeak:offpeak});
    const box=q("[data-results]"); box.hidden=false;
    let h='<h2>Route</h2><p><strong>'+esc(ST[r.stations[0]].n)+' → '+esc(ST[r.stations[r.stations.length-1]].n)+'</strong></p>'
-     +'<p>'+esc(routeLabel(r))+'</p>';
+     +'<div class="metro-stats" role="group" aria-label="Journey summary">'
+     +'<div class="metro-stat"><span class="ms-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9.5 21L11 17M14.5 21L13 17"/><circle cx="9" cy="13.5" r=".6" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r=".6" fill="currentColor" stroke="none"/></svg></span><b>'+r.stations.length+'</b><span>Stations</span></div>'
+     +'<div class="metro-stat"><span class="ms-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg></span><b>'+r.changes+'</b><span>Changes</span></div>'
+     +'<div class="metro-stat"><span class="ms-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg></span><b>'+(f&&f.fare!==null?esc(f.label):'—')+'</b><span>Fare</span></div></div>'
+     +'<p class="kbd-note">'+esc(routeLabel(r))+'</p>'
+     +diagramHTML(r);
    if(f&&f.fare!==null){
-     h+='<p style="font-size:20px"><strong>'+esc(f.label)+'</strong></p><div>';
+     h+='<div>';
      f.breakdown.forEach(b=>{h+='<div style="display:flex;justify-content:space-between;gap:12px"><span>'+esc(b.label)+'</span><strong>₹'+b.amount+'</strong></div>';});
      h+='</div>';
    }else{
@@ -320,7 +349,7 @@ RENDER["delhi-metro"]=function(root){
    }
    (f?f.notes:[]).forEach(n=>{h+='<p class="kbd-note">'+esc(n)+'</p>';});
    if(f&&f.estimated) h+='<p><a href="https://delhimetrorail.com/" target="_blank" rel="noopener">Estimated fare — verify at delhimetrorail.com</a></p>';
-   h+='<div style="margin-top:12px">';
+   h+='<h3>Route details</h3><div style="margin-top:12px">';
    r.legs.forEach(leg=>{
      const col=leg.walk?"#888888":LINES[leg.line].color;
      h+='<div style="--lc:'+col+';border-left:3px solid var(--lc);padding:2px 0 10px 12px;margin:0"><div><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+col+';margin-right:6px"></span><strong>'+esc(leg.walk?"Walking interchange":LINES[leg.line].name)+'</strong> <span class="kbd-note">'+esc(leg.dir)+' · '+leg.stops.length+' stations · ~'+Math.round(leg.min)+' min</span></div><ol style="margin:6px 0 0 4px;padding-left:16px">';
@@ -337,13 +366,13 @@ RENDER["delhi-metro"]=function(root){
    }
    h+='<div class="row" style="margin-top:10px"><button class="btn" data-savejourney>Save journey</button><button class="btn" data-showmap>View map</button></div>';
    box.innerHTML=h;
-   box.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>{renderRoute(lastAlts[+b.dataset.alt].route,+b.dataset.alt);drawMap();});
+   box.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>{renderRoute(lastAlts[+b.dataset.alt].route,+b.dataset.alt);viewBox=null;drawMap();});
    q("[data-savejourney]").onclick=()=>{
      const name=ST[r.stations[0]].n+" → "+ST[r.stations[r.stations.length-1]].n;
      const list=favs(); list.unshift({name:name,from:r.stations[0],to:r.stations[r.stations.length-1],pref:pref,ts:Date.now()});
      saveJSON(FAV_KEY,list.slice(0,30)); renderSaved(); msg("Journey saved.","ok");
    };
-   q("[data-showmap]").onclick=()=>{q("[data-mappanel]").hidden=false;drawMap();q("[data-mappanel]").scrollIntoView({behavior:"smooth",block:"start"});};
+   q("[data-showmap]").onclick=()=>{q("[data-mappanel]").hidden=false;viewBox=null;drawMap();q("[data-mappanel]").scrollIntoView({behavior:"smooth",block:"start"});};
  }
  function findRoute(){
    /* Defensive re-validation: a stored id is only used when the visible
@@ -361,6 +390,9 @@ RENDER["delhi-metro"]=function(root){
    lastAlts=alts;
    const pi=alts.findIndex(a=>a.mode===pref);
    renderRoute(alts[pi>=0?pi:0].route,pi>=0?pi:0);
+   /* A calculated journey opens in the Selected route map mode, fitted
+      to the new route (viewBox=null means "fit the current mode"). */
+   mapMode="route"; viewBox=null;
    drawMap(); pushHist();
  }
  function pushHist(){
@@ -386,53 +418,266 @@ RENDER["delhi-metro"]=function(root){
  }
  q("[data-clearhist]").onclick=()=>{saveJSON(HIS_KEY,[]);renderSaved();msg("Journey history cleared.","ok")};
  q("[data-find]").onclick=findRoute;
- q("[data-mapbtn]").onclick=()=>{const p=q("[data-mappanel]");p.hidden=!p.hidden;if(!p.hidden)drawMap();};
+ q("[data-mapbtn]").onclick=()=>{const p=q("[data-mappanel]");p.hidden=!p.hidden;if(!p.hidden){viewBox=null;drawMap();}};
  q("[data-zoomreset]").onclick=()=>{viewBox=null;drawMap();};
  q("[data-zoomin]").onclick=()=>{zoomCenter(0.8);};
  q("[data-zoomout]").onclick=()=>{zoomCenter(1.25);};
+ function paintMode(){qa("[data-mapmode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mapmode===mapMode?"true":"false"));}
+ /* Journey / Network lives at the top of the tool (mockup). Switching
+    modes only changes what the map draws — it never hides an open map;
+    Network opens the map panel if it was closed. */
+ qa("[data-mapmode]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.mapmode;viewBox=null;paintMode();
+   const p=q("[data-mappanel]");
+   if(mapMode==="network"&&p.hidden){p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"start"});}
+   if(!p.hidden) drawMap();
+ });
  function zoomCenter(f){
    const svgEl=q("[data-mapwrap]").querySelector("svg"); if(!svgEl||!viewBox) return;
    const cx=viewBox[0]+viewBox[2]/2, cy=viewBox[1]+viewBox[3]/2;
-   viewBox=[cx-(cx-viewBox[0])*f,cy-(cy-viewBox[1])*f,viewBox[2]*f,viewBox[3]*f];
+   viewBox=clampViewBox([cx-(cx-viewBox[0])*f,cy-(cy-viewBox[1])*f,viewBox[2]*f,viewBox[3]*f]);
    svgEl.setAttribute("viewBox",viewBox.join(" "));
+   applyLabelTiers();
  }
- /* ---- map ---- */
- let viewBox=null;
+ /* ---- map ----
+    Two modes: "route" (default after Find Route) draws a simplified
+    schematic of the selected route only; "network" draws the full
+    network with the selected route highlighted. The map auto-fits the
+    current mode's bounds — route bounds with padding, or the whole
+    network — whenever a route is calculated, the map is opened, the
+    mode changes, or zoom is reset; the user's pan/zoom is otherwise
+    kept across redraws. */
+ let viewBox=null, mapMode="network";
+ function netBounds(){
+   const xs=D.stations.map(s=>s.x), ys=D.stations.map(s=>s.y);
+   return {minX:Math.min.apply(null,xs)-30,maxX:Math.max.apply(null,xs)+30,minY:Math.min.apply(null,ys)-30,maxY:Math.max.apply(null,ys)+30};
+ }
+ function routeBounds(){
+   const ids=lastRoute?lastRoute.stations:[];
+   if(!ids.length) return netBounds();
+   const xs=ids.map(id=>ST[id].x), ys=ids.map(id=>ST[id].y);
+   const minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs), minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+   const w=Math.max(maxX-minX,80), h=Math.max(maxY-minY,80);
+   /* Horizontal padding fits the longest route label centred on an edge
+      station (a long name must never be clipped); vertical padding fits
+      the label lanes above / below the route. */
+   const maxLabelW=Math.max.apply(null,ids.map(id=>ST[id].n.length*7+6));
+   const padX=Math.max(w*0.14+40,maxLabelW/2+16), padY=h*0.14+56;
+   return {minX:minX-padX,maxX:maxX+padX,minY:minY-padY,maxY:maxY+padY};
+ }
+ function fitBoundsForMode(){return (mapMode==="route"&&lastRoute)?routeBounds():netBounds();}
+ function clampViewBox(vb){
+   const f=netBounds(), fullW=f.maxX-f.minX, fullH=f.maxY-f.minY;
+   let w=Math.min(Math.max(vb[2],120),fullW*1.5);
+   let h=w*vb[3]/vb[2];
+   if(h>fullH*1.5){h=fullH*1.5;w=h*vb[2]/vb[3];}
+   const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2, mX=fullW*0.25, mY=fullH*0.25;
+   return [Math.min(Math.max(cx-w/2,f.minX-mX),f.maxX+mX-w),Math.min(Math.max(cy-h/2,f.minY-mY),f.maxY+mY-h),w,h];
+ }
+ /* Label placement: a label is ~13 units tall and a character ~7 units
+    wide, so a label box is estimated as (chars*7+6) x 18 units. Stations
+    are placed greedily in priority order — source and destination first,
+    then interchanges, then the rest in route order — and each tries the
+    beside-the-dot slots (right / left, three rows each) and then centred
+    lanes above / below that slide along the lane into a free gap (the
+    label still covers its station dot). A long name that fits nowhere in
+    full is retried abbreviated, and only a non-priority label that still
+    fits nowhere is left off the map — its dot stays tappable and the tap
+    shows the full name. Zoom only hides labels, never moves them: the
+    visible tier follows how far the current view is zoomed out from the
+    fitted route. */
+ const LABEL_CHAR_W=7, LABEL_GAP=6;
+ function abbrevName(name){
+   if(name.length<=22) return name;
+   const short=name.replace(/Rajender/g,"Raj.").replace(/Rajendra/g,"Raj.").replace(/Chowk/g,"Chk.");
+   if(short.length<=22) return short;
+   if(name.length>26) return name.slice(0,23).trim()+"…";
+   return name;
+ }
+ function labelForms(name){
+   const forms=[name], ab=abbrevName(name);
+   if(ab!==name) forms.push(ab);
+   const cut=name.length>14?name.slice(0,13).trim()+"…":null;
+   if(cut&&forms.indexOf(cut)<0) forms.push(cut);
+   return forms;
+ }
+ function labelTier(){
+   if(!viewBox) return 2;
+   const fit=routeBounds(), fitW=fit.maxX-fit.minX;
+   const ratio=fitW/viewBox[2];
+   const wrapEl=q("[data-mapwrap]");
+   const effPx=wrapEl&&wrapEl.clientWidth?13*(wrapEl.clientWidth/viewBox[2]):13;
+   if(ratio>=0.75&&effPx>=8) return 2;
+   if(ratio>=0.4&&effPx>=5.5) return 1;
+   return 0;
+ }
+ function applyLabelTiers(){
+   const wrapEl=q("[data-mapwrap]"); const svgEl=wrapEl&&wrapEl.querySelector("svg"); if(!svgEl) return;
+   const t=labelTier();
+   const inRoute=mapMode==="route"&&!!lastRoute;
+   svgEl.querySelectorAll("text[data-pri]").forEach(tx=>{
+     if(tx.hasAttribute("data-unplaced")) return;
+     /* Full Network mode shows the network + highlighted route only:
+        a 30+ character route label drawn across the whole network is
+        unreadable at that zoom, and every station stays tappable. */
+     if(!inRoute){tx.style.display="none";return;}
+     const p=+tx.dataset.pri;
+     tx.style.display=(t===2||(t===1&&p<=1)||(t===0&&p===0))?"":"none";
+   });
+ }
+ let labelTierTimer=null;
+ function scheduleLabelTiers(){if(labelTierTimer)clearTimeout(labelTierTimer);labelTierTimer=setTimeout(()=>{labelTierTimer=null;applyLabelTiers();},180);}
  function drawMap(){
    const wrap=q("[data-mapwrap]"); if(!wrap) return;
-   const xs=D.stations.map(s=>s.x), ys=D.stations.map(s=>s.y);
-   const minX=Math.min.apply(null,xs)-30, maxX=Math.max.apply(null,xs)+30, minY=Math.min.apply(null,ys)-30, maxY=Math.max.apply(null,ys)+30;
+   paintMode();
    /* Zoom/pan state lives in viewBox and must exist from the first render:
       the + / − buttons read it, so leaving it null until the first drag
-      made them no-ops on a freshly opened map. */
-   if(!viewBox) viewBox=[minX,minY,maxX-minX,maxY-minY];
+      made them no-ops on a freshly opened map. A null viewBox means
+      "fit the current mode" (route bounds after Find Route, else the
+      whole network). */
+   if(!viewBox){const f=fitBoundsForMode();viewBox=[f.minX,f.minY,f.maxX-f.minX,f.maxY-f.minY];}
+   viewBox=clampViewBox(viewBox);
    const vb=viewBox;
    const routeIds=lastRoute?new Set(lastRoute.stations):new Set();
-   let svg='<svg viewBox="'+vb.join(" ")+'" role="img" aria-label="Delhi Metro network map, schematic" style="display:block;width:100%;height:auto;touch-action:none">';
-   Object.entries(D.lineOrder).forEach(([seq,stations])=>{
-     const line=seqLine(seq);
-     const pts=stations.map(id=>{const s=ST[id];return s.x+","+s.y}).join(" ");
-     svg+='<polyline points="'+pts+'" fill="none" stroke="'+LINES[line].color+'" stroke-width="3" opacity="'+(lastRoute?0.35:0.9)+'" stroke-linejoin="round" stroke-linecap="round"/>';
-   });
-   (D.walkLinks||[]).forEach(w=>{
-     const a=ST[w.a], b=ST[w.b]; if(!a||!b) return;
-     svg+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#888888" stroke-width="2.5" stroke-dasharray="5 4" opacity="0.8"/>';
-   });
-   if(lastRoute) lastRoute.legs.forEach(l=>{
-     const col=l.walk?"#888888":LINES[l.line].color;
-     const pts=l.stops.map(id=>{const s=ST[id];return s.x+","+s.y}).join(" ");
-     svg+='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="6" opacity="0.95" stroke-linejoin="round" stroke-linecap="round"/>';
-   });
-   D.stations.forEach(s=>{
-     const on=routeIds.has(s.id);
-     const inter=(LINE_OF[s.id]||[]).length>1;
-     svg+='<g data-station="'+s.id+'" style="cursor:pointer"><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(on?7:(inter?6:4.5))+'" style="fill:'+(on?"#ffffff":"var(--surface)")+';stroke:'+(inter?"var(--ink)":LINES[s.l[0]].color)+'" stroke-width="'+(on?3:2)+'"/>'
-       +(on?'<text x="'+(s.x+10)+'" y="'+(s.y+4)+'" style="fill:var(--ink);font-size:13px;font-family:inherit">'+esc(s.n)+'</text>':"")+'</g>';
-   });
+   const inRouteMode=mapMode==="route"&&!!lastRoute;
+   if(mapMode==="route"&&!lastRoute){const inf=q("[data-mapinfo]");if(inf)inf.textContent="No route yet — showing the full network. Find a route to see the route view.";}
+   const priOf=id=>{
+     if(!lastRoute) return 2;
+     if(id===lastRoute.stations[0]||id===lastRoute.stations[lastRoute.stations.length-1]) return 0;
+     if((LINE_OF[id]||[]).length>1) return 1;
+     return 2;
+   };
+   /* --- collision-aware label layout (route stations only) --- */
+   const placed=[];
+   const labels={};
+   function boxFree(b){
+     if(b.x0<vb[0]+4||b.y0<vb[1]+4||b.x1>vb[0]+vb[2]-4||b.y1>vb[1]+vb[3]-4) return false;
+     for(const p of placed){
+       if(b.x0<p.x1+LABEL_GAP&&b.x1>p.x0-LABEL_GAP&&b.y0<p.y1+LABEL_GAP&&b.y1>p.y0-LABEL_GAP) return false;
+     }
+     return true;
+   }
+   function tryPlace(s,form){
+     const w=form.length*LABEL_CHAR_W+6, x=s.x, y=s.y;
+     const fixed=[
+       {x:x+10,y:y+4,anchor:"start",box:{x0:x+10,y0:y-9,x1:x+10+w,y1:y+9}},
+       {x:x-10,y:y+4,anchor:"end",box:{x0:x-10-w,y0:y-9,x1:x-10,y1:y+9}},
+       {x:x+10,y:y-20,anchor:"start",box:{x0:x+10,y0:y-33,x1:x+10+w,y1:y-15}},
+       {x:x+10,y:y+28,anchor:"start",box:{x0:x+10,y0:y+15,x1:x+10+w,y1:y+33}},
+       {x:x-10,y:y-20,anchor:"end",box:{x0:x-10-w,y0:y-33,x1:x-10,y1:y-15}},
+       {x:x-10,y:y+28,anchor:"end",box:{x0:x-10-w,y0:y+15,x1:x-10,y1:y+33}}
+     ];
+     for(const sl of fixed){if(boxFree(sl.box)) return {text:form,x:sl.x,y:sl.y,anchor:sl.anchor,box:sl.box};}
+     const slide=Math.max(0,w/2-6);
+     const lanes=[-20,28,-44,52,-68,76,-92,100,-116,124];
+     for(const dy of lanes){
+       const y0=y+dy-13, y1=y+dy+5;
+       const cands=new Set([x]);
+       for(const p of placed){
+         if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
+         cands.add(p.x1+LABEL_GAP+w/2);
+         cands.add(p.x0-LABEL_GAP-w/2);
+       }
+       const sorted=[...cands].filter(c=>Math.abs(c-x)<=slide).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
+       for(const c of sorted){
+         const box={x0:c-w/2,y0:y0,x1:c+w/2,y1:y1};
+         if(boxFree(box)) return {text:form,x:c,y:y+dy,anchor:"middle",box:box};
+       }
+     }
+     return null;
+   }
+   if(lastRoute){
+     const ordered=lastRoute.stations.slice().sort((a,b)=>priOf(a)-priOf(b));
+     for(const id of ordered){
+       const s=ST[id]; if(!s) continue;
+       let got=tryPlace(s,s.n);
+       if(!got&&priOf(id)>0){
+         const forms=labelForms(s.n).slice(1);
+         for(const form of forms){got=tryPlace(s,form);if(got)break;}
+       }
+       if(!got&&priOf(id)===0){
+         /* Source / destination are never abbreviated or dropped: take
+            the beside-the-dot or sliding-lane slot with the least
+            overlap (preferring one fully inside the viewport). */
+         const w=s.n.length*LABEL_CHAR_W+6;
+         const cands=[
+           {x:s.x+10,y:s.y+4,anchor:"start",box:{x0:s.x+10,y0:s.y-9,x1:s.x+10+w,y1:s.y+9}},
+           {x:s.x-10,y:s.y+4,anchor:"end",box:{x0:s.x-10-w,y0:s.y-9,x1:s.x-10,y1:s.y+9}},
+           {x:s.x+10,y:s.y-20,anchor:"start",box:{x0:s.x+10,y0:s.y-33,x1:s.x+10+w,y1:s.y-15}},
+           {x:s.x-10,y:s.y-20,anchor:"end",box:{x0:s.x-10-w,y0:s.y-33,x1:s.x-10,y1:s.y-15}},
+           {x:s.x+10,y:s.y+28,anchor:"start",box:{x0:s.x+10,y0:s.y+15,x1:s.x+10+w,y1:s.y+33}},
+           {x:s.x-10,y:s.y+28,anchor:"end",box:{x0:s.x-10-w,y0:s.y+15,x1:s.x-10,y1:s.y+33}}
+         ];
+         const slide=Math.max(0,w/2-6);
+         [-20,28,-44,52,-68,76,-92,100,-116,124].forEach(dy=>{
+           const y0=s.y+dy-13, y1=s.y+dy+5;
+           const cc=new Set([s.x]);
+           for(const p of placed){
+             if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
+             cc.add(p.x1+LABEL_GAP+w/2);
+             cc.add(p.x0-LABEL_GAP-w/2);
+           }
+           cc.forEach(c=>{
+             if(Math.abs(c-s.x)>slide) return;
+             cands.push({x:c,y:s.y+dy,anchor:"middle",box:{x0:c-w/2,y0:y0,x1:c+w/2,y1:y1}});
+           });
+         });
+         let best=null, bestScore=Infinity;
+         for(const c of cands){
+           let ov=0;
+           for(const p of placed){
+             const ox=Math.max(0,Math.min(c.box.x1,p.x1)-Math.max(c.box.x0,p.x0));
+             const oy=Math.max(0,Math.min(c.box.y1,p.y1)-Math.max(c.box.y0,p.y0));
+             ov+=ox*oy;
+           }
+           const outside=(c.box.x0<vb[0]+4?vb[0]+4-c.box.x0:0)+(c.box.x1>vb[0]+vb[2]-4?c.box.x1-(vb[0]+vb[2]-4):0)+(c.box.y0<vb[1]+4?vb[1]+4-c.box.y0:0)+(c.box.y1>vb[1]+vb[3]-4?c.box.y1-(vb[1]+vb[3]-4):0);
+           const score=ov+outside*1000;
+           if(score<bestScore){bestScore=score;best=c;}
+         }
+         if(best) got={text:s.n,x:best.x,y:best.y,anchor:best.anchor,box:null};
+       }
+       if(got){labels[id]={text:got.text,x:got.x,y:got.y,anchor:got.anchor,pri:priOf(id),box:got.box||null};if(got.box)placed.push(got.box);}
+     }
+   }
+   let svg='<svg viewBox="'+vb.join(" ")+'" role="img" aria-label="Delhi Metro map, schematic" style="display:block;width:100%;height:auto;touch-action:none">';
+   if(inRouteMode){
+     if(lastRoute) lastRoute.legs.forEach(l=>{
+       const col=l.walk?"#888888":LINES[l.line].color;
+       const pts=l.stops.map(id=>{const s=ST[id];return s.x+","+s.y}).join(" ");
+       svg+='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="6" opacity="0.95" stroke-linejoin="round" stroke-linecap="round"/>';
+     });
+   }else{
+     Object.entries(D.lineOrder).forEach(([seq,stations])=>{
+       const line=seqLine(seq);
+       const pts=stations.map(id=>{const s=ST[id];return s.x+","+s.y}).join(" ");
+       svg+='<polyline points="'+pts+'" fill="none" stroke="'+LINES[line].color+'" stroke-width="3" opacity="'+(lastRoute?0.3:0.9)+'" stroke-linejoin="round" stroke-linecap="round"/>';
+     });
+     (D.walkLinks||[]).forEach(w=>{
+       const a=ST[w.a], b=ST[w.b]; if(!a||!b) return;
+       svg+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#888888" stroke-width="2.5" stroke-dasharray="5 4" opacity="'+(lastRoute?0.5:0.8)+'"/>';
+     });
+     if(lastRoute) lastRoute.legs.forEach(l=>{
+       const col=l.walk?"#888888":LINES[l.line].color;
+       const pts=l.stops.map(id=>{const s=ST[id];return s.x+","+s.y}).join(" ");
+       svg+='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="6" opacity="0.95" stroke-linejoin="round" stroke-linecap="round"/>';
+     });
+   }
+   /* Source/destination rings go under the stations and labels, so they
+      never paint over a label (the v1.3.3 audit caught a ring covering
+      "Shyam P…" on the short Rajender Nagar → Arthala route). */
    if(fromId&&ST[fromId]) svg+='<circle cx="'+ST[fromId].x+'" cy="'+ST[fromId].y+'" r="11" fill="none" stroke="#2e7d32" stroke-width="2.5"/>';
    if(toId&&ST[toId]) svg+='<circle cx="'+ST[toId].x+'" cy="'+ST[toId].y+'" r="11" fill="none" stroke="#c62828" stroke-width="2.5"/>';
+   const drawStations=inRouteMode?lastRoute.stations:D.stations.map(s=>s.id);
+   drawStations.forEach(id=>{
+     const s=ST[id]; if(!s) return;
+     const on=routeIds.has(s.id);
+     const inter=(LINE_OF[s.id]||[]).length>1;
+     const lab=labels[s.id];
+     svg+='<g data-station="'+s.id+'" style="cursor:pointer;'+((!on&&lastRoute)?"opacity:0.55;":"")+'"><title>'+esc(s.n)+'</title><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(on?7:(inter?6:4.5))+'" style="fill:'+(on?"#ffffff":"var(--surface)")+';stroke:'+(inter?"var(--ink)":LINES[s.l[0]].color)+'" stroke-width="'+(on?3:2)+'"/>'
+       +(on?'<text data-pri="'+(lab?lab.pri:2)+'"'+(lab?"":' data-unplaced="1"')+' x="'+(lab?lab.x:s.x+10)+'" y="'+(lab?lab.y:s.y+4)+'" text-anchor="'+(lab?lab.anchor:"start")+'" style="fill:var(--ink);font-size:13px;font-family:inherit;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round'+(lab?"":";display:none")+'">'+esc(lab?lab.text:s.n)+'</text>':"")+'</g>';
+   });
    svg+='</svg>';
    wrap.innerHTML=svg;
+   applyLabelTiers();
    const svgEl=wrap.querySelector("svg");
    /* Tap a station for details. Note: pointer capture on the svg retargets
       pointerup (and the click event) to the svg, so a tap must be detected
@@ -471,8 +716,10 @@ RENDER["delhi-metro"]=function(root){
          const f=pinchD0/d;
          const mx=(p[0].x+p[1].x)/2, my=(p[0].y+p[1].y)/2;
          const wx=vb[0]+(mx-r.left)/r.width*vb[2], wy=vb[1]+(my-r.top)/r.height*vb[3];
-         vb[0]=wx-(wx-vb[0])*f; vb[1]=wy-(wy-vb[1])*f; vb[2]*=f; vb[3]*=f;
+         const c=clampViewBox([wx-(wx-vb[0])*f,wy-(wy-vb[1])*f,vb[2]*f,vb[3]*f]);
+         vb[0]=c[0];vb[1]=c[1];vb[2]=c[2];vb[3]=c[3];
          svgEl.setAttribute("viewBox",vb.join(" "));
+         scheduleLabelTiers();
        }
        pinchD0=d;
      }
@@ -481,6 +728,7 @@ RENDER["delhi-metro"]=function(root){
      pointers.delete(e.pointerId);
      if(pointers.size<2) pinchD0=0;
      viewBox=vb.slice();
+     applyLabelTiers();
      if(downStation&&moved<=6&&pointers.size===0) showStation(downStation.dataset.station);
      if(pointers.size===0) downStation=null;
    }
@@ -491,8 +739,10 @@ RENDER["delhi-metro"]=function(root){
      const f=e.deltaY<0?0.85:1.18;
      const r=svgEl.getBoundingClientRect();
      const mx=vb[0]+(e.clientX-r.left)/r.width*vb[2], my=vb[1]+(e.clientY-r.top)/r.height*vb[3];
-     vb[0]=mx-(mx-vb[0])*f; vb[1]=my-(my-vb[1])*f; vb[2]*=f; vb[3]*=f;
+     const c=clampViewBox([mx-(mx-vb[0])*f,my-(my-vb[1])*f,vb[2]*f,vb[3]*f]);
+     vb[0]=c[0];vb[1]=c[1];vb[2]=c[2];vb[3]=c[3];
      svgEl.setAttribute("viewBox",vb.join(" ")); viewBox=vb.slice();
+     scheduleLabelTiers();
    },{passive:false});
  }
  renderSaved();
@@ -500,5 +750,5 @@ RENDER["delhi-metro"]=function(root){
  /* Test hook (also used by the offline regression harness): pure routing
     and fare functions, callable without driving the UI. */
  RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,data:function(){return D}};
- onToolCleanup(()=>{viewBox=null;lastRoute=null;lastAlts=[];});
+ onToolCleanup(()=>{viewBox=null;mapMode="network";lastRoute=null;lastAlts=[];});
 };
