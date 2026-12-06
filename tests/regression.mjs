@@ -502,7 +502,11 @@ check('bug report preview + copy exist', index.includes('id="bugReportBtn"') && 
 check('about whats new + repo + release notes links', index.includes('What&rsquo;s new in 1.3.4') && index.includes('href="https://github.com/BABACHURAN/chirags-toolbox"') && index.includes('href="https://github.com/BABACHURAN/chirags-toolbox/releases"'));
 check('help troubleshooting + install help exist', index.includes('Troubleshooting') && index.includes('Install the app / add to Home screen') && index.includes('The scanner camera won&rsquo;t open'));
 check('wake lock battery notice present', index.includes('uses more battery while a job runs'));
-check('README cache name is current (v1.3.4)', read('README.md').includes('chirags-toolbox-v1.3.4') && !read('README.md').includes('chirags-toolbox-v1.3.1'));
+/* v1.3.4 merge with main (readme-cleanup): main's README rewrite removed
+   the cache-name mention entirely, so the README check is now a
+   no-stale-version guard; the live cache version is asserted in sw.js
+   (line 22) and APP_VERSION above. */
+check('no stale cache name in README (v1.3.4)', !read('README.md').includes('chirags-toolbox-v1.3.1'));
 
 /* v1.3.4 Stage 5: the real code, executed in a vm with a fake
    localStorage + registry fixtures. This runs migratePrefs,

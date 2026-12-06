@@ -6,18 +6,13 @@
 
 **33 tools. One lightweight workspace.**
 
-**33 tools. One lightweight workspace.**
-
-**Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.4 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
-
 PDFs · Scanning · Images · Spreadsheets · Study · Delhi Metro
 
 [**Open Toolbox ↗**](https://babachuran.github.io/chirags-toolbox/) · [Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Report an issue](https://github.com/BABACHURAN/chirags-toolbox/issues)
 
-![Source version](https://img.shields.io/badge/source-v1.3.4-2563eb?style=flat-square)
+![Source version](https://img.shields.io/badge/source-v1.3.3-2563eb?style=flat-square)
 ![Tools](https://img.shields.io/badge/tools-33-334155?style=flat-square)
-![Offline pack](https://img.shields.io/badge/offline%20pack-5.95%20MiB-0d9488?style=flat-square)
+![Offline pack](https://img.shields.io/badge/offline%20pack-5.86%20MiB-0d9488?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-installable-334155?style=flat-square)
 ![Tests](https://github.com/BABACHURAN/chirags-toolbox/actions/workflows/toolbox-tests.yml/badge.svg)
 
@@ -29,21 +24,11 @@ A free, offline-first browser toolbox for students and everyday productivity. No
 
 ## At a glance
 
-| 33 tools | 35 offline resources | 512 automated tests passed | 0 new production dependencies |
+| 33 tools | 35 offline resources | 317 automated tests passed | 0 new production dependencies |
 | :---: | :---: | :---: | :---: |
-| Local-first productivity | 5.95 MiB download | v1.3.4 CI | Vanilla HTML, CSS & JS |
+| Local-first productivity | 5.86 MiB download | v1.3.3 CI | Vanilla HTML, CSS & JS |
 
 Optional AI background removal uses an online service with explicit consent. Other local workflows are designed to work offline after the resource pack is downloaded.
-
-## What's new · v1.3.4
-
-- **Appearance:** System theme (follows the OS), Comfortable/Compact layout and Reduced motion.
-- **Home & Navigation:** default start screen, independent Quick Access (add/remove/reorder/reset, no longer tied to favourites), show/hide recents and remembered last category.
-- **Offline & Storage:** offline Verify and Repair, corrected Offline Ready states, last-download time and on-demand storage breakdown.
-- **Tool Preferences:** centralised defaults with per-tool reset, settings backup/restore (versioned JSON), on-demand diagnostics and Copy bug report.
-- **Reliability:** real preference migration (v0→v2, v1→v2); Metro map labels now use measured text bounds with wrapping and leader lines. No new tools; no behaviour, fare, routing or dataset changes.
-
-[Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.4_REPORT.md)
 
 ## What's new · v1.3.3
 
@@ -56,7 +41,7 @@ Optional AI background removal uses an online service with explicit consent. Oth
 
 [Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.3_REPORT.md) · [CI evidence](https://github.com/BABACHURAN/chirags-toolbox/actions/runs/47612694255)
 
-Real-device acceptance remains pending.
+Advanced Settings customization and comparative runtime benchmarks are not yet included. Real-device acceptance remains pending.
 
 ## Explore the toolbox
 
@@ -76,15 +61,6 @@ Real-device acceptance remains pending.
 4. Confirm the pack is downloaded, then try reopening in airplane mode.
 
 Download the new version's pack after an update. Optional cloud background removal requires internet. Browser storage may be evicted by the device or browser.
-
-Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
-all 33 tools are lazy-loaded through 20 tool modules; expensive work uses Web Workers where
-practical; processing is sequential and memory-conscious for low-RAM Android
-phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.3.4`) ; offline packs are per-version, so after an update the new version
-needs its own offline download before it is offline-ready. The Delhi Metro dataset
-(`assets/metro-data.js`, 244 stations, 9 DMRC lines) is a separate data file bundled
-with the offline pack — no new production dependency.
 
 ## Privacy & security
 
