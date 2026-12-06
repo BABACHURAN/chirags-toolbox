@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.3.0 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.3.1 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.3.0.
-// - Versioned assets (?v=1.3.0) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.3.1.
+// - Versioned assets (?v=1.3.1) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -13,8 +13,8 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.3.0';
-const CACHE = 'chirags-toolbox-v1.3.0';
+const VERSION = '1.3.1';
+const CACHE = 'chirags-toolbox-v1.3.1';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
@@ -31,8 +31,10 @@ const ASSET_HASHES = {
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"2ad89ed71e6cb3b6ba477a9651cecb3c978065cb4af59d7cc5ea3f2690750c7c",
-  "assets/tool-background-remover.js":"50149fe7f0196a17a47ad99dd111259c8654c6ad48033681e74f5c857849dc09",
+  "assets/tool-resume.js":"231a6b4e2c62cf7aed7067b5806438656c92bb98d1a16926d7676705f5abc56f",
+  "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
+  "assets/tool-delhi-metro.js":"41c8afad957e86b1611119c9881ea9ad6a937e23598a9a4b0f295683344bcdd3",
+  "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
   "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
   "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
