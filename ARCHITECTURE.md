@@ -6,7 +6,7 @@ Vanilla HTML/CSS/JavaScript, no framework, no production dependencies,
 no bundler. Hosted as static files on GitHub Pages
 (`https://babachuran.github.io/chirags-toolbox/`).
 
-## Layout (v1.3.1; hotfix v1.3.2 changes no files' roles)
+## Layout (v1.3.3; registry, components, prefs schema and packs added — see below)
 
 ```
 index.html                  App shell: metadata, CSP, catalogue, core script
@@ -185,6 +185,10 @@ source. Never store TURNSTILE_SECRET or any private credential here.
 
 ## Adding a tool / cutting a release
 
+See `ADDING_NEW_TOOLS.md` for the full guide (registry, categories,
+shared components, preferences, resource packs, offline updates, tests).
+Short version:
+
 1. Add the module under `assets/tool-*.js`, register it in the
    catalogue in `index.html` (id, name, category, module path).
 2. Add its path to `OFFLINE_TOOLS` in `index.html`.
@@ -192,3 +196,51 @@ source. Never store TURNSTILE_SECRET or any private credential here.
 4. Run `node tools/generate-manifest.mjs` from `github-pages/`.
 5. Run `node tests/regression.mjs` and `npm run test:browser`.
 6. Deploy only after approval; verify live APP_VERSION + hashes.
+
+## v1.3.3 — future-proof architecture (no new tools, no new features)
+
+The v1.3.3 redesign (global copy cleanup, Scanner, Metro map, Home/Tools
+catalogue, mockup screens) is built on these seams so future updates do
+not rewrite the shell. Nothing below implements a future feature — it
+only makes the architecture ready for one.
+
+- **Central registry.** `CATS` + `TOOLS` in `index.html` are the single
+  source of truth. Home (title count, Quick Access, recents, category
+  cards), Tools (chips, counts, lists), search, favourites, recents and
+  the offline-pack module check all generate from the registry — no
+  hardcoded tool counts or category layouts. Tool rows use the short
+  `blurb` field (≤55 chars) written for the row.
+- **Lazy, independent tools.** One module per tool group in
+  `assets/tool-*.js`, registered in `TOOL_MODULES`, extra files in
+  `TOOL_DEPS`, rendered via `RENDER[id]` with `onToolCleanup(fn)`.
+  Heavy engines load inside an action, never on open.
+- **Shared components.** File upload (`pickPanelHTML`/`wirePick`),
+  forms/inputs (`.f`, `.seg`, `.btn`, `.panel`), progress + wake lock,
+  dialogs/sheets (`openSheet`/`confirmSheet`), toast (`showToast`),
+  inline status (`statusBox`), file previews (pdf.js), export
+  (`download`/`shareOrDownload`), advanced options
+  (`<details class="help">`), settings controls (`.seg` +
+  `data-*-set`). New tools inherit the design system, themes, compact
+  mode and accessibility by using them.
+- **Versioned preferences.** `PREFS_SCHEMA_VERSION` +
+  `migratePrefs()` (boot) stamp the shape of the `ptb-*` keys.
+  New preferences add a get/set pair, a version bump and an `if(v<N)`
+  migration step that never deletes user data. `resetPreferences()`
+  lists every key that returns to default.
+- **Resource packs.** `RESOURCE_PACKS` + `resourcePackFiles()` describe
+  downloadable packs; the shipped "core" pack is `OFFLINE_FILES`
+  (shell + `OFFLINE_LIBS` + `OFFLINE_TOOLS`). The downloader and status
+  reads go through the registry, and `tools/generate-manifest.mjs`
+  fails if any pack file lacks a SHA-256 entry in `OFFLINE_HASHES`.
+  Optional packs (language packs, heavier engines) register here and
+  load independently; the manifest stays auto-generated and verified.
+- **Backend separation.** All online services live in
+  `assets/cloud-api.js` (Turnstile + Cloudflare Worker), separate from
+  local processing. Offline tools never depend on it; a future optional
+  backend plugs in the same way without touching local tools, privacy
+  or security. Worker source stays out of the repo
+  (`backend/cloudflare/README.md`).
+- **Prepared, not implemented.** Word to PDF, PowerPoint to PDF,
+  Offline Grammar and Sentence Corrector, offline language packs,
+  additional writing utilities, Developer's Secret Space and additional
+  tool categories are architecture-only in v1.3.3.
