@@ -28,7 +28,14 @@ for (const f of files) {
 // Same compact style the app already used (no space after the colon),
 // so the existing regression suite's hash regex keeps matching.
 const hashJson = '{\n' + Object.entries(hashes).map(([k, v]) => `  "${k}":"${v}"`).join(',\n') + '\n}';
-const newIndex = index.replace(/const OFFLINE_HASHES=\{[\s\S]*?\n\};/, `const OFFLINE_HASHES=${hashJson};`);
+const newIndex0 = index.replace(/const OFFLINE_HASHES=\{[\s\S]*?\n\};/, `const OFFLINE_HASHES=${hashJson};`);
+// Keep the stylesheet link versioned in step with APP_VERSION (see the
+// service-worker shell rules): the page requests assets/app.css?v=<version>
+// so it hits the exact pack entry, with the canonical URL as fallback.
+// Hardcoding the version here would drift on the next release bump.
+const appVersion = index.match(/const APP_VERSION\s*=\s*"([^"]+)"/)?.[1];
+if (!appVersion) throw new Error('APP_VERSION not found in index.html');
+const newIndex = newIndex0.replace(/href="assets\/app\.css(\?v=[^"]*)?"/, `href="assets/app.css?v=${appVersion}"`);
 const indexChanged = newIndex !== index;
 writeFileSync(indexPath, newIndex);
 const sw = readFileSync(swPath, 'utf8');

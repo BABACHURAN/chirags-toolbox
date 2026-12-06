@@ -31,11 +31,11 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.1","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css" />
+<link rel="stylesheet" href="assets/app.css?v=1.3.2" />
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
 <body>
@@ -200,7 +200,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.1</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.2</p></div></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
@@ -694,7 +694,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.3.1";
+const APP_VERSION="1.3.2";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -1366,7 +1366,7 @@ const OFFLINE_HASHES={
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"d9f16ac7c5bb5212858fd4e0d2fedc963a7e6cef01adbe8e81b1a145d7b5de17",
+  "assets/app.css":"8953aff9e86b531d839c21e8c35a2febd557cca41099b63a325c0a5b8f86e5ce",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -1376,9 +1376,9 @@ const OFFLINE_HASHES={
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"231a6b4e2c62cf7aed7067b5806438656c92bb98d1a16926d7676705f5abc56f",
+  "assets/tool-resume.js":"50a8a1d9363cc8279bbf5b9cc86d18845e455a03c526d04cf4353ab7ec850a89",
   "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
-  "assets/tool-delhi-metro.js":"41c8afad957e86b1611119c9881ea9ad6a937e23598a9a4b0f295683344bcdd3",
+  "assets/tool-delhi-metro.js":"f0f647a55641a89330c2a71822ef97916d9a05567a6453369ea06bb0a430e3b8",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
   "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",

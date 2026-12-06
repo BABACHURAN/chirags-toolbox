@@ -611,6 +611,9 @@ const RS_CSS=[
 ".rs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}",
 ".rs-top .rs-pages{font-size:13.5px;color:var(--ink2);font-weight:600}",
 ".rs-sec{border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);margin-bottom:8px;overflow:hidden}",
+".rs-sec.menu-open{overflow:visible}",
+".rs-sec.menu-open:not(.open) .rs-sec-head{border-radius:12px}",
+".rs-sec.menu-open.open .rs-sec-head{border-radius:12px 12px 0 0}",
 ".rs-sec-head{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--surface);border:0;color:var(--ink);font:inherit;padding:11px 12px;cursor:pointer;min-height:56px}",
 ".rs-sec-head:active{background:var(--surface2)}",
 ".rs-sec-ic{width:36px;height:36px;flex:none;border-radius:9px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}",
@@ -765,9 +768,9 @@ RENDER["resume"]=function(root){
   function sectionHTML(sec,idx){
     const open=!!expanded[sec.id];
     const sum=rsSectionSummary(sec);
-    let h='<div class="rs-sec'+(open?" open":"")+'" data-sec="'+sec.id+'">'
+    let h='<div class="rs-sec'+(open?" open":"")+(menuOpen===sec.id?" menu-open":"")+'" data-sec="'+sec.id+'">'
       +'<div style="display:flex;align-items:center"><button class="rs-sec-head" data-toggle="'+sec.id+'" aria-expanded="'+open+'"><span class="rs-sec-ic">'+rsIcon(RS_KINDS[sec.kind].icon)+'</span><span class="rs-sec-t"><b>'+esc(sec.title||RS_KINDS[sec.kind].label)+'</b><small data-sec-sum="'+sec.id+'" class="'+(sum!=="Empty"&&sum!=="Hidden"?"done":"")+'">'+esc(sum)+'</small></span><span class="chev">'+rsIcon("chev")+'</span></button>'
-      +'<span class="rs-sec-menu"><button type="button" class="iconbtn" data-menu="'+sec.id+'" aria-label="Options for '+escAttr(sec.title)+'" aria-haspopup="true">•••</button>'
+      +'<span class="rs-sec-menu"><button type="button" class="iconbtn" data-menu="'+sec.id+'" aria-label="Options for '+escAttr(sec.title)+'" aria-haspopup="true" aria-expanded="'+(menuOpen===sec.id)+'">•••</button>'
       +(menuOpen===sec.id?'<span class="rs-menu-pop" role="menu">'
         +'<button type="button" data-mact="hide" data-sec="'+sec.id+'">'+(sec.visible?"Hide section":"Show section")+'</button>'
         +'<button type="button" data-mact="up" data-sec="'+sec.id+'"'+(idx===0?" disabled":"")+'>Move up</button>'

@@ -1,4 +1,4 @@
-# Dependency Inventory — Chirag's Toolbox v1.3.1
+# Dependency Inventory — Chirag's Toolbox v1.3.2
 
 All libraries are bundled locally (no runtime CDN) and lazy-loaded where practical.
 Versions below are taken from the bundled files themselves and verified against
@@ -53,6 +53,10 @@ and jsPDF generates simple documents/tables.
 - CSV exports neutralise spreadsheet formula injection.
 - Offline assets are versioned (`?v=1.1.2`), SHA-256 verified before
   caching, staged, and promoted atomically; see `sw.js`.
+
+## v1.3.2 — no new production dependencies
+
+v1.3.2 is a UI-only hotfix (Metro text placement, map labels, scanner checkbox alignment, Resume menu clipping). No library added, removed or upgraded.
 
 ## v1.3.1 — no new production dependencies
 

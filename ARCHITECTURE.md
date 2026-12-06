@@ -6,7 +6,7 @@ Vanilla HTML/CSS/JavaScript, no framework, no production dependencies,
 no bundler. Hosted as static files on GitHub Pages
 (`https://babachuran.github.io/chirags-toolbox/`).
 
-## Layout (v1.3.1)
+## Layout (v1.3.1; hotfix v1.3.2 changes no files' roles)
 
 ```
 index.html                  App shell: metadata, CSP, catalogue, core script
@@ -150,12 +150,20 @@ functional gain; the mapping lives in DEPENDENCIES.md.
   `OFFLINE_TOOLS`, declared in `index.html`. `OFFLINE_HASHES` holds a
   SHA-256 per file (index.html cannot hash itself).
 - `tools/generate-manifest.mjs` regenerates both `OFFLINE_HASHES` and
-  the service worker's `ASSET_HASHES` from that single list.
-  Run it after any asset change, then run the regression suite.
+  the service worker's `ASSET_HASHES` from that single list, and keeps
+  the stylesheet link versioned (`assets/app.css?v=<APP_VERSION>`) in
+  step with `APP_VERSION`. Run it after any asset change, then run the
+  regression suite.
 - Cache name is `chirags-toolbox-v<APP_VERSION>`; exact-version
   isolation is preserved. Versioned assets are immutable; unversioned
-  or other-version requests bypass the cache. Navigation is cached
-  only when its APP_VERSION matches the worker.
+  or other-version requests bypass the cache, **except shell files**
+  (index, CSS, manifest, icons): they are immutable for the release
+  and hash-verified at install / pack time, so the worker serves them
+  from this version's cache by exact, canonical or versioned URL.
+  (Fixed in v1.3.2: the page used to request `assets/app.css`
+  unversioned while the pack stored it versioned, so a fresh offline
+  page with the browser HTTP cache disabled loaded unstyled.)
+  Navigation is cached only when its APP_VERSION matches the worker.
 - Essential startup files (index, CSS, manifest, icons) are cached
   with the shell, so offline startup works even without the full pack.
 

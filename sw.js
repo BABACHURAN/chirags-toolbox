@@ -1,27 +1,33 @@
-// Chirag's Toolbox service worker v1.3.1 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.3.2 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.3.1.
-// - Versioned assets (?v=1.3.1) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.3.2.
+// - Versioned assets (?v=1.3.2) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
-// - Unversioned or other-version asset requests bypass the cache entirely
-//   (network only), so a stale page can never be served mixed-version code
-//   from this cache and can never poison it.
+// - Unversioned or other-version non-shell asset requests bypass the
+//   cache entirely (network only), so a stale page can never be served
+//   mixed-version code from this cache and can never poison it.
+// - Shell files (index.html, manifest, icons, assets/app.css) are
+//   immutable for this release and SHA-256 verified at install / pack
+//   time, so they are served from this version's cache by exact,
+//   canonical or versioned URL — the page requests app.css unversioned
+//   while the pack stores it versioned. The worker script itself is
+//   never served from cache.
 // - Navigation is network-first; the response is cached only if its
 //   APP_VERSION matches this worker, so a newer release cannot poison the
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.3.1';
-const CACHE = 'chirags-toolbox-v1.3.1';
+const VERSION = '1.3.2';
+const CACHE = 'chirags-toolbox-v1.3.2';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"d9f16ac7c5bb5212858fd4e0d2fedc963a7e6cef01adbe8e81b1a145d7b5de17",
+  "assets/app.css":"8953aff9e86b531d839c21e8c35a2febd557cca41099b63a325c0a5b8f86e5ce",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -31,9 +37,9 @@ const ASSET_HASHES = {
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"231a6b4e2c62cf7aed7067b5806438656c92bb98d1a16926d7676705f5abc56f",
+  "assets/tool-resume.js":"50a8a1d9363cc8279bbf5b9cc86d18845e455a03c526d04cf4353ab7ec850a89",
   "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
-  "assets/tool-delhi-metro.js":"41c8afad957e86b1611119c9881ea9ad6a937e23598a9a4b0f295683344bcdd3",
+  "assets/tool-delhi-metro.js":"f0f647a55641a89330c2a71822ef97916d9a05567a6453369ea06bb0a430e3b8",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
   "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
@@ -136,17 +142,63 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // The worker script and manifest must never be served stale from cache.
-  if (rel === 'sw.js' || rel === 'manifest.webmanifest') {
+  // The worker script must never be served from cache.
+  if (rel === 'sw.js') {
     event.respondWith(fetch(event.request));
     return;
   }
 
+  // The manifest is network-first (never serve a stale one while online),
+  // with this version's cached copy as the offline fallback.
+  if (rel === 'manifest.webmanifest') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) return response;
+      } catch (e) { /* offline: fall through to cache */ }
+      const cache = await caches.open(CACHE);
+      const canon = await cache.match(new URL(rel, self.registration.scope).href);
+      if (canon) return canon;
+      const ver = await cache.match(new URL(rel + '?v=' + VERSION, self.registration.scope).href);
+      if (ver) return ver;
+      return new Response('Offline — manifest not cached yet.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    })());
+    return;
+  }
+
+  // Shell files: serve from this version's cache by exact, canonical or
+  // versioned URL, then network (verified + cached) on a miss. The page
+  // requests assets/app.css and the icons unversioned, the pack stores
+  // them versioned (?v=1.3.2) and the worker install stores them
+  // canonically — without all three lookups a fresh offline page with
+  // the browser HTTP cache disabled loads unstyled.
+  if (SHELL.includes(rel)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const bypass = ['reload', 'no-cache', 'no-store'].includes(event.request.cache);
+      if (!bypass) {
+        const exact = await cache.match(event.request);
+        if (exact) return exact;
+        const canon = await cache.match(new URL(rel, self.registration.scope).href);
+        if (canon) return canon;
+        const ver = await cache.match(new URL(rel + '?v=' + VERSION, self.registration.scope).href);
+        if (ver) return ver;
+      }
+      const response = await fetch(event.request);
+      if (!response.ok) return response;
+      const checked = await verifiedResponse(rel, response);
+      if (!checked.ok) return checked;
+      await cache.put(event.request, checked.clone()).catch(() => {});
+      return checked;
+    })());
+    return;
+  }
+
   const versioned = url.searchParams.get('v') === VERSION;
-  const isAsset = rel.startsWith('assets/') || SHELL.includes(rel);
+  const isAsset = rel.startsWith('assets/');
   if (!isAsset) return; // README, sitemap, tests etc.: plain network.
 
-  if (!versioned && rel.startsWith('assets/')) {
+  if (!versioned) {
     // Unversioned/other-version code: network only, never cached, never
     // served from cache. Prevents mixed-version execution and poisoning.
     event.respondWith(fetch(event.request));
@@ -159,11 +211,6 @@ self.addEventListener('fetch', event => {
     if (!bypass) {
       const cached = await cache.match(event.request); // exact URL incl. ?v=
       if (cached) return cached;
-      // Shell files are stored canonically; allow exact canonical hit.
-      if (SHELL.includes(rel) && !url.search) {
-        const shellHit = await cache.match(new URL(rel, self.registration.scope).href);
-        if (shellHit) return shellHit;
-      }
     }
     const response = await fetch(event.request);
     if (!response.ok) return response;
