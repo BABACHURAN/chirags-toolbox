@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.3.2 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.3.3 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.3.2.
-// - Versioned assets (?v=1.3.2) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.3.3.
+// - Versioned assets (?v=1.3.3) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -19,15 +19,15 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.3.2';
-const CACHE = 'chirags-toolbox-v1.3.2';
+const VERSION = '1.3.3';
+const CACHE = 'chirags-toolbox-v1.3.3';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"8953aff9e86b531d839c21e8c35a2febd557cca41099b63a325c0a5b8f86e5ce",
+  "assets/app.css":"de856b7ed954e101660d4750afccbe46957b49386445a3a5fedb08ac7d38f70c",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -37,26 +37,26 @@ const ASSET_HASHES = {
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"50a8a1d9363cc8279bbf5b9cc86d18845e455a03c526d04cf4353ab7ec850a89",
-  "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
-  "assets/tool-delhi-metro.js":"f0f647a55641a89330c2a71822ef97916d9a05567a6453369ea06bb0a430e3b8",
+  "assets/tool-resume.js":"986b4294a23ac8c06f177edadea48646aa42dc5047760669cf44db51b311aa1c",
+  "assets/tool-background-remover.js":"f46dcac61aed7e1152c515421113c2091a52ac5e475693849741a93a66474bc9",
+  "assets/tool-delhi-metro.js":"afa27b524088107127092cc8e530645c2083d61dfb2a71ecb4cadcf8c7692d6b",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
-  "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
-  "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
-  "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
-  "assets/tool-pdf-watermark.js":"e84dda890d9cf8723f30d6a5a50c55c332cd187eebaf109c4fec9cdf56fa34b7",
-  "assets/tool-pdf-sign.js":"9eab206f16976332d7cdd4181b1b3c26bfb10b3ec3a6277a0c4367fedd627ee2",
-  "assets/tool-pdf-organizer.js":"de8fbf0fcdb64b16f7b19b328913b52188240dae252168fb93b8bd14cfb8b437",
-  "assets/tool-pdf-nup.js":"adcf75b3215f2c4ac503948f230c4182da0cfc174f87cb5d5da7919bcd02fc42",
-  "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
-  "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
-  "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
+  "assets/tool-scicalc.js":"e4d9fa6f55f3abb489579005fa95963106d755516ae7882d441d6ac1f2b21800",
+  "assets/tool-qr.js":"8ca0bcd0adcb8fb136a663fedf6add320a0838260a3e937251a5472c3c5231c3",
+  "assets/tool-receipt.js":"11099e17036a03e9f3b8d2b369c5e7c2989f100206ff5e888c165055220fc216",
+  "assets/tool-pdf-watermark.js":"74661a294810806341236f47116491f3eab38cef65459fbdecf7be20ad1e1d9a",
+  "assets/tool-pdf-sign.js":"3df4ef8567e9678fcbefd327ec9a9ae746df85fe5fad5d602aaf2b4e9ebed34e",
+  "assets/tool-pdf-organizer.js":"bc58766cb11712d180a8eb135ae2cfb76139bf45c2d4b726c49eebc2b8804635",
+  "assets/tool-pdf-nup.js":"0de681b419d1cb3a0503efa458eceaa6ab2ecce6d40e198c7ff296e5e52cb070",
+  "assets/tool-frontpage.js":"94c2acf0a12f2eff2003c3e2b7a3fb205ba6df8a622dcd46050ea82ae2ad7a4a",
+  "assets/tool-unit-converter.js":"c475b4c0ef9a7682251a89ae126450a86806bd1f72ba690f971ab9b310ada7c4",
+  "assets/tool-graph-plotter.js":"35fa9530e10ec8cf58e3043013dcf12e7605d355bc02513916dd284f418f9616",
   "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
-  "assets/tool-passport.js":"beb3447fa65206708373420f37d66e25662d46d27d0047940dff4886f94c02dc",
-  "assets/tool-spreadsheet.js":"a12e96290e58050495e38e31b50bd4bd3fd87290338fd019d5d27406dbd4831b",
-  "assets/tool-pdf-tools.js":"50f8d1441c0c12b0d0c7964c0b188234943b556274067e0eab7f7ef5addff13f",
-  "assets/tool-scanner.js":"5fbabe54306ef8559a2974018bab3f60997179014b53b69281e727eb459fc5fa",
-  "assets/tool-image-tools.js":"169490f0a780b44b3cc8be1cf7a74ed85921f982d1650ab5d8cf9a8ef7a2058e"
+  "assets/tool-passport.js":"5eac59f0ab632e8508491cbf6a84972ca367778f0cff8e0603d6517814a1ae82",
+  "assets/tool-spreadsheet.js":"eebabfd66a420fdd8129e3dfcb2e9f75213b48d076fce8bdc6e126e7d46ed11e",
+  "assets/tool-pdf-tools.js":"5fa283b5cd0b72478320c59dfeab39c4d044f42e8b52ca83e9f99a169c7cc9d0",
+  "assets/tool-scanner.js":"8d359f662313649c0652e5ab018d892dbaeaf5b5846151479c1a66ceb46bcc33",
+  "assets/tool-image-tools.js":"7da80f60bada51b81d7522124dac0271814a26c24ac7deb588582ce907a46194"
 };
 
 function scopePath() { return new URL(self.registration.scope).pathname; }
@@ -169,7 +169,7 @@ self.addEventListener('fetch', event => {
   // Shell files: serve from this version's cache by exact, canonical or
   // versioned URL, then network (verified + cached) on a miss. The page
   // requests assets/app.css and the icons unversioned, the pack stores
-  // them versioned (?v=1.3.2) and the worker install stores them
+  // them versioned (?v=1.3.3) and the worker install stores them
   // canonically — without all three lookups a fresh offline page with
   // the browser HTTP cache disabled loads unstyled.
   if (SHELL.includes(rel)) {
