@@ -10,7 +10,7 @@ RENDER["pdf-organizer"]=function(root){
     +'<div class="row"><button class="btn" data-rotl type="button">Rotate left</button><button class="btn" data-rotr type="button">Rotate right</button><button class="btn" data-dup type="button">Duplicate</button><button class="btn danger" data-del type="button">Delete</button></div>'
     +'<div class="row" style="margin-top:8px"><button class="btn" data-blank type="button">Insert blank page</button><button class="btn" data-undo type="button">Undo</button><button class="btn" data-redo type="button">Redo</button><button class="btn" data-selall type="button">Select all</button><button class="btn" data-selnone type="button">Clear selection</button></div>'
     +'<label class="f">Insert pages from another PDF (appended at the end)</label><input type="file" data-insert accept=".pdf,application/pdf" aria-label="Choose another PDF to insert pages from">'
-    +'<p class="kbd-note">Tap thumbnails to select pages (operations apply to the selection). Drag thumbnails to reorder on desktop; use the ◀ ▶ buttons on touch screens.</p>'
+    +'<p class="kbd-note">Tap to select pages. Drag to reorder (desktop) or use ◀ ▶ (touch).</p>'
     +'<div class="thumbs" data-thumbs></div>'
     +outNameRow("Organized_PDF","pdf")
     +'<div class="row" style="margin-top:14px"><button class="btn primary" data-go>Export organized PDF</button><button class="btn" data-tonup type="button">Open result in N-up</button></div>'
@@ -37,7 +37,7 @@ RENDER["pdf-organizer"]=function(root){
     }catch(e){}
   }
   function render(){
-    g("summary").textContent=pages.length+" page(s) in the new order · "+selected.size+" selected · "+sources.length+" source file(s). Export builds a fresh PDF from the original pages — text stays selectable.";
+    g("summary").textContent=pages.length+" pages · "+selected.size+" selected · "+sources.length+" file(s) — export keeps text selectable.";
     const box=g("thumbs");
     if(io)io.disconnect();
     box.innerHTML=pages.map((p,i)=>{
@@ -59,7 +59,7 @@ RENDER["pdf-organizer"]=function(root){
         const p=pages[Number(el.dataset.th)];const on=!selected.has(p.uid);
         if(on)selected.add(p.uid);else selected.delete(p.uid);
         el.classList.toggle("selected",on);el.setAttribute("aria-pressed",on?"true":"false");
-        g("summary").textContent=pages.length+" page(s) in the new order · "+selected.size+" selected · "+sources.length+" source file(s). Export builds a fresh PDF from the original pages — text stays selectable.";
+        g("summary").textContent=pages.length+" pages · "+selected.size+" selected · "+sources.length+" file(s) — export keeps text selectable.";
       });
       el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}});
       el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",el.dataset.th);e.dataTransfer.effectAllowed="move"});
@@ -80,7 +80,7 @@ RENDER["pdf-organizer"]=function(root){
   g("blank").addEventListener("click",()=>{
     let w=595,h=842;const first=pages.find(p=>!p.blank);
     pages.push({src:-1,idx:-1,rot:0,blank:true,w:w,h:h,uid:++uidSeq});lastBytes=null;snapshot();render();
-    statusBox(s,"ok","Blank A4 page added at the end. Drag or use ◀ ▶ to position it.");
+    statusBox(s,"ok","Blank A4 page added at the end.");
   });
   async function addSource(f,isMain){
     const buf=await readBuf(f);await libPdfLib();
@@ -113,7 +113,7 @@ RENDER["pdf-organizer"]=function(root){
      file mid-read (NotReadableError). Read first, reset only after the
      read settles; resetting afterwards still allows re-picking the
      same file. */
-  g("insert").addEventListener("change",async()=>{const f=g("insert").files[0];if(!f){g("insert").value="";return}const myGen=++loadGen;try{const n=await addSource(f,false);if(myGen!==loadGen)return;lastBytes=null;snapshot();render();statusBox(s,"ok","Inserted "+n+" page(s) from "+esc(f.name)+" at the end — drag them where you want them.")}catch(e){if(myGen===loadGen)statusBox(s,"err","Could not read that PDF.")}finally{g("insert").value=""}});
+  g("insert").addEventListener("change",async()=>{const f=g("insert").files[0];if(!f){g("insert").value="";return}const myGen=++loadGen;try{const n=await addSource(f,false);if(myGen!==loadGen)return;lastBytes=null;snapshot();render();statusBox(s,"ok","Inserted "+n+" page(s) from "+esc(f.name)+" at the end.")}catch(e){if(myGen===loadGen)statusBox(s,"err","Could not read that PDF.")}finally{g("insert").value=""}});
   async function buildPdf(prog){
     const out=await PDFDocument.create();const loaded={};
     let done=0;

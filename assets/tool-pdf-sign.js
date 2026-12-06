@@ -3,7 +3,7 @@
    Loaded on demand by openTool(). Uses pdf-lib; signature is embedded as a
    transparent PNG so original text/vectors are preserved. */
 RENDER["pdf-sign"]=function(root){
-  root.innerHTML='<div class="panel"><p class="kbd-note" style="margin-top:0"><b>Visual signature only.</b> This stamps a picture of your signature onto the PDF. It is not a cryptographic digital signature and does not certify identity or detect later edits.</p>'
+  root.innerHTML='<div class="panel"><p class="kbd-note" style="margin-top:0"><b>Visual signature only.</b> This stamps a picture of your signature onto the PDF — not a cryptographic digital signature. It does not certify identity or detect later edits.</p>'
     +pickPanelHTML(".pdf,application/pdf","Choose a PDF")
     +'<div data-opts class="hidden">'
     +'<label class="f">Signature source</label><div class="seg" role="group" aria-label="Signature source"><button type="button" data-stab="draw" aria-pressed="true">Draw</button><button type="button" data-stab="upload" aria-pressed="false">Upload</button><button type="button" data-stab="type" aria-pressed="false">Type</button></div>'
@@ -20,13 +20,13 @@ RENDER["pdf-sign"]=function(root){
     +'<div style="margin-top:8px"><button class="btn" data-usetype type="button">Use this signature</button></div></div>'
     +'<div data-savedwrap></div>'
     +'<div data-placewrap class="hidden"><h3>Place on page</h3>'
-    +'<p class="kbd-note">Tap or drag on the page preview to place / move the selected signature. Drag the corner of a placed signature with the size slider.</p>'
+    +'<p class="kbd-note">Tap or drag on the preview to place / move the selected signature. Use the size slider to resize it.</p>'
     +'<div class="row"><div><label class="f">Page</label><input type="number" data-page value="1" min="1"></div>'
     +'<div><label class="f">Signature width (pt)</label><input type="range" data-sigw min="40" max="320" value="160" aria-label="Signature width in points"></div></div>'
     +'<canvas data-stage width="300" height="200" class="stage" style="width:100%" aria-label="Page preview — tap to place signature"></canvas>'
     +'<div class="row" style="margin-top:10px"><button class="btn" data-undo type="button">Undo</button><button class="btn" data-redo type="button">Redo</button><button class="btn danger" data-delsel type="button">Delete selected</button></div>'
     +'<div data-plist class="filelist"></div>'
-    +'<label class="checkline"><input type="checkbox" data-savesig> Save this signature on this device (only if you tick this — stored locally, never uploaded)</label>'
+    +'<label class="checkline"><input type="checkbox" data-savesig> Save this signature on this device (stored locally, never uploaded)</label>'
     +outNameRow("Signed_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Apply signatures &amp; download</button></div></div>'
     +'</div><div class="status" data-status></div></div>';
@@ -61,7 +61,7 @@ RENDER["pdf-sign"]=function(root){
   }
   g("usepad").addEventListener("click",()=>setSig(trimCanvas(pad),"Drawn signature ready — tap the page preview to place it."));
   /* ---- upload ---- */
-  g("sigfile").addEventListener("change",async()=>{const f=g("sigfile").files[0];if(!f)return;try{uploadImg=await decodeFullImage(f);statusBox(s,"ok","Image loaded. Tick white-removal if it has a white background, then tap “Use this signature”.")}catch(e){statusBox(s,"err","Could not read that image.")}finally{g("sigfile").value=""}});
+  g("sigfile").addEventListener("change",async()=>{const f=g("sigfile").files[0];if(!f)return;try{uploadImg=await decodeFullImage(f);statusBox(s,"ok","Image loaded. Tick white-removal for white backgrounds, then tap “Use this signature”.")}catch(e){statusBox(s,"err","Could not read that image.")}finally{g("sigfile").value=""}});
   g("useupload").addEventListener("click",()=>{
     if(!uploadImg){statusBox(s,"err","Choose a signature image first.");return}
     const c=document.createElement("canvas");const maxW=900;const sc=Math.min(1,maxW/uploadImg.width);c.width=Math.round(uploadImg.width*sc);c.height=Math.round(uploadImg.height*sc);
@@ -153,7 +153,7 @@ RENDER["pdf-sign"]=function(root){
       const bytes=await doc.save({useObjectStreams:true});prog.done();
       if(g("savesig").checked&&sigCanvas){try{localStorage.setItem("ptb-sig",sigCanvas.toDataURL("image/png"))}catch(e){}}
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
-      statusBox(s,"ok","Signed PDF downloaded with "+placements.length+" visual signature(s). Reminder: this is a visual signature, not a cryptographic digital signature."+(g("savesig").checked?" Signature saved on this device as requested.":""));
+      statusBox(s,"ok","Signed PDF downloaded with "+placements.length+" visual signature(s). Reminder: visual signature only, not a cryptographic digital signature."+(g("savesig").checked?" Signature saved on this device as requested.":""));
       renderSaved();
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Cancelled — no file was downloaded.");else statusBox(s,"err","Signing failed: "+esc(e.message||e))}
     endHeavy(hv);

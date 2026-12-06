@@ -41,7 +41,7 @@ RENDER["qr"]=function(root){
         const svg=qr.createSvgTag({cellSize:8,margin:16,scalable:true});
         download(new Blob([svg],{type:"image/svg+xml"}),smartName("QR_Code","svg"));
       });
-      statusBox(s,"ok","QR code ready — scan it with a phone to test before printing.");
+      statusBox(s,"ok","QR code ready — scan to test before printing.");
     }catch(e){statusBox(s,"err","QR generation failed (the content may be too long): "+esc(e.message||e))}
   });
 };
