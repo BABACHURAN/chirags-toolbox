@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon.svg" width="88" alt="Chirag's Toolbox logo">
+<img src="icon-512.png" width="96" alt="Chirag's Toolbox logo">
 
 # Chirag's Toolbox
 
