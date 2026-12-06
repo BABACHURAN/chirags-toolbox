@@ -157,6 +157,9 @@ RENDER["compress"]=function(root){
   const setF=async f=>{file=f;buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}root.querySelector("[data-opts]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+" ("+fmtBytes(f.size)+").")};
   wirePick(root,setF);
   const modeSel=root.querySelector("[data-mode]"),presetSel=root.querySelector("[data-preset]");
+  /* v1.3.4 Stage 5: the compression mode opens with the central
+     default from Settings → Tool Preferences (balanced when unset). */
+  if(typeof getPdfCompressDefault==="function"){modeSel.value=getPdfCompressDefault();root.querySelector("[data-targetwrap]").classList.toggle("hidden",modeSel.value!=="target")}
   modeSel.addEventListener("change",()=>root.querySelector("[data-targetwrap]").classList.toggle("hidden",modeSel.value!=="target"));
   presetSel.addEventListener("change",()=>root.querySelector("[data-customwrap]").classList.toggle("hidden",presetSel.value!=="custom"));
   root.querySelector("[data-go]").addEventListener("click",async()=>{

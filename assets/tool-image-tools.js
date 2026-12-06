@@ -51,6 +51,11 @@ RENDER["img-tools"]=function(root){
   const aspectSel=root.querySelector("[data-aspect]"),exactChk=root.querySelector("[data-exact]"),lockChk=root.querySelector("[data-lock]");
   const wInp=root.querySelector("[data-w]"),hInp=root.querySelector("[data-h]"),unitSel=root.querySelector("[data-unit]"),dpiInp=root.querySelector("[data-dpi]");
   const fmtSel=root.querySelector("[data-fmt]"),qInp=root.querySelector("[data-q]"),targetChk=root.querySelector("[data-target-on]"),targetKbInp=root.querySelector("[data-targetkb]");
+  /* v1.3.4 Stage 5: export format/quality open with the central
+     defaults from Settings → Tool Preferences (JPG, 82% when unset).
+     A preset tapped below still overrides them for that photo. */
+  if(typeof getImageExportFormatDefault==="function")fmtSel.value=getImageExportFormatDefault();
+  if(typeof getImageExportQualityDefault==="function")qInp.value=getImageExportQualityDefault();
   const sizeInfo=root.querySelector("[data-sizeinfo]"),origInfo=root.querySelector("[data-originfo]");
   let outPx={w:0,h:0};
   /* ---------- size / unit math ---------- */
