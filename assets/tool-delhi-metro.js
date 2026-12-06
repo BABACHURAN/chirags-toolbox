@@ -295,7 +295,12 @@ RENDER["delhi-metro"]=function(root){
      render();
    });
    inp.addEventListener("focus",render);
-   inp.addEventListener("blur",()=>setTimeout(()=>{box.innerHTML=""},200));
+   inp.addEventListener("blur",()=>setTimeout(()=>{
+     /* Only clear if the input is still unfocused: a stale timer from an
+        earlier blur (e.g. clicking Find Route) must not wipe a suggestion
+        list rendered after the input was refocused and retyped. */
+     if(document.activeElement!==inp) box.innerHTML="";
+   },200));
  }
  wirePicker("[data-from-input]","[data-from-sugg]",id=>{fromId=id},()=>fromId);
  wirePicker("[data-to-input]","[data-to-sugg]",id=>{toId=id},()=>toId);
@@ -437,6 +442,7 @@ RENDER["delhi-metro"]=function(root){
    viewBox=clampViewBox([cx-(cx-viewBox[0])*f,cy-(cy-viewBox[1])*f,viewBox[2]*f,viewBox[3]*f]);
    svgEl.setAttribute("viewBox",viewBox.join(" "));
    applyLabelTiers();
+   scheduleMapRelayout();
  }
  /* ---- map ----
     Two modes: "route" (default after Find Route) draws a simplified
@@ -459,8 +465,9 @@ RENDER["delhi-metro"]=function(root){
    const w=Math.max(maxX-minX,80), h=Math.max(maxY-minY,80);
    /* Horizontal padding fits the longest route label centred on an edge
       station (a long name must never be clipped); vertical padding fits
-      the label lanes above / below the route. */
-   const maxLabelW=Math.max.apply(null,ids.map(id=>ST[id].n.length*7+6));
+      the label lanes above / below the route. Widths are measured in the
+      label font, not estimated from character counts. */
+   const maxLabelW=Math.max.apply(null,ids.map(id=>measureLabelWidth(ST[id].n)));
    const padX=Math.max(w*0.14+40,maxLabelW/2+16), padY=h*0.14+56;
    return {minX:minX-padX,maxX:maxX+padX,minY:minY-padY,maxY:maxY+padY};
  }
@@ -473,19 +480,35 @@ RENDER["delhi-metro"]=function(root){
    const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2, mX=fullW*0.25, mY=fullH*0.25;
    return [Math.min(Math.max(cx-w/2,f.minX-mX),f.maxX+mX-w),Math.min(Math.max(cy-h/2,f.minY-mY),f.maxY+mY-h),w,h];
  }
- /* Label placement: a label is ~13 units tall and a character ~7 units
-    wide, so a label box is estimated as (chars*7+6) x 18 units. Stations
-    are placed greedily in priority order — source and destination first,
-    then interchanges, then the rest in route order — and each tries the
-    beside-the-dot slots (right / left, three rows each) and then centred
-    lanes above / below that slide along the lane into a free gap (the
-    label still covers its station dot). A long name that fits nowhere in
-    full is retried abbreviated, and only a non-priority label that still
-    fits nowhere is left off the map — its dot stays tappable and the tap
-    shows the full name. Zoom only hides labels, never moves them: the
-    visible tier follows how far the current view is zoomed out from the
-    fitted route. */
- const LABEL_CHAR_W=7, LABEL_GAP=6;
+ /* Label placement: labels render at 13px in the inherited app font, so
+    a label box is measured with canvas measureText in that exact font —
+    never a character-count estimate (the v1.3.3 audit caught widths as
+    `chars*7+6` with no measureText anywhere). Measured widths are cached
+    per font+string and measured in one batch per layout on an off-DOM
+    canvas, so there is no layout thrashing; where no canvas exists (the
+    Node regression harness) the char-count estimate is the fallback.
+    Stations are placed greedily in priority order — source and
+    destination first, then interchanges, then the rest in route order —
+    and each tries the beside-the-dot slots (right / left, three rows
+    each) and then centred lanes above / below that slide along the lane
+    into a free gap. A long name that fits nowhere in full is retried
+    wrapped over two lines, then abbreviated, then truncated; only a
+    non-priority label that still fits nowhere is left off the map — its
+    dot stays tappable and the tap shows the full name. A label displaced
+    from its dot (a sliding lane) gets a short leader line to the dot.
+    Zoom only hides labels, never moves them: the visible tier follows
+    how far the current view is zoomed out from the fitted bounds. In
+    Network mode the same tiers apply, but non-route stations join in:
+    interchanges at any zoom, other stations only once zoomed in. */
+ const LABEL_CHAR_W=7, LABEL_GAP=6, LABEL_WRAP_W=135, LABEL_LINE_DY=15;
+ /* Beside-the-dot slots: {dx,dy} is the first-line baseline offset from
+    the dot; lanes are centred text baselines above / below the dot. */
+ const LABEL_SLOTS=[
+   {dx:10,dy:4,anchor:"start"},{dx:-10,dy:4,anchor:"end"},
+   {dx:10,dy:-20,anchor:"start"},{dx:10,dy:28,anchor:"start"},
+   {dx:-10,dy:-20,anchor:"end"},{dx:-10,dy:28,anchor:"end"}
+ ];
+ const LABEL_LANES=[-20,28,-44,52,-68,76,-92,100,-116,124];
  function abbrevName(name){
    if(name.length<=22) return name;
    const short=name.replace(/Rajender/g,"Raj.").replace(/Rajendra/g,"Raj.").replace(/Chowk/g,"Chk.");
@@ -493,16 +516,102 @@ RENDER["delhi-metro"]=function(root){
    if(name.length>26) return name.slice(0,23).trim()+"…";
    return name;
  }
- function labelForms(name){
-   const forms=[name], ab=abbrevName(name);
-   if(ab!==name) forms.push(ab);
+ /* Text measurer: `measureImpl(text, fontSpec)` returns a width in px or
+    null to fall back to the char-count estimate. Widths are cached per
+    font+string — the same label at the same font is never measured
+    twice. Pure except for the injected impl, so the Node harness can
+    run it with a fake measurer. */
+ function createLabelMeasurer(measureImpl){
+   const cache=new Map();
+   return {
+     width:function(text,fontSpec){
+       const key=fontSpec+"|"+text;
+       const hit=cache.get(key);
+       if(hit!==undefined) return hit;
+       let w=null;
+       try{ w=measureImpl?measureImpl(text,fontSpec):null; }catch(e){ w=null; }
+       if(typeof w!=="number"||!isFinite(w)||w<=0) w=text.length*LABEL_CHAR_W;
+       cache.set(key,w);
+       return w;
+     },
+     size:function(){ return cache.size; },
+     clear:function(){ cache.clear(); }
+   };
+ }
+ let labelMeasureCtx=null, labelMeasureFont="";
+ const labelMeasurer=createLabelMeasurer(function(text,fontSpec){
+   if(typeof document==="undefined") return null;
+   try{
+     if(!labelMeasureCtx){ const c=document.createElement("canvas"); labelMeasureCtx=c.getContext("2d"); }
+     if(!labelMeasureCtx) return null;
+     if(labelMeasureFont!==fontSpec){ labelMeasureCtx.font=fontSpec; labelMeasureFont=fontSpec; }
+     return labelMeasureCtx.measureText(text).width;
+   }catch(e){ return null; }
+ });
+ /* The exact font the SVG labels render in (13px, inherited app font);
+    refreshed from computed style at the top of drawMap. */
+ let labelFontSpec="13px system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif";
+ let labelFontSet=false;
+ function measureLabelWidth(text){ return labelMeasurer.width(text,labelFontSpec); }
+ /* Greedy word split into at most two lines, each measured no wider
+    than maxLineW; the most balanced split wins. Null when the name
+    cannot fit in two lines at that width (single word, or too long). */
+ function wrapLabelLines(name,maxLineW,measure){
+   const words=name.split(/\s+/);
+   if(words.length<2) return null;
+   let best=null;
+   for(let k=1;k<words.length;k++){
+     const l1=words.slice(0,k).join(" "), l2=words.slice(k).join(" ");
+     const w1=measure(l1), w2=measure(l2);
+     if(w1<=maxLineW&&w2<=maxLineW){
+       const score=Math.max(w1,w2)+Math.abs(w1-w2)*0.25;
+       if(!best||score<best.score) best={lines:[l1,l2],score:score};
+     }
+   }
+   return best?best.lines:null;
+ }
+ /* Candidate label forms, best first: full single-line, wrapped two-line
+    full name, abbreviated single-line, abbreviated wrapped, truncated
+    single-line. Each candidate is {lines, w, h}: w the measured width of
+    the longest line, h the box height in map units (13px font, 15px line
+    step, 13 units above the first baseline, 5 below the last). */
+ function labelCandidates(name,measure){
+   const out=[];
+   const push=function(lines){
+     if(!lines||!lines.length) return;
+     const w=Math.max.apply(null,lines.map(measure));
+     out.push({lines:lines,w:w,h:13+(lines.length-1)*LABEL_LINE_DY+5});
+   };
+   push([name]);
+   const wrapped=wrapLabelLines(name,LABEL_WRAP_W,measure);
+   if(wrapped) push(wrapped);
+   const ab=abbrevName(name);
+   if(ab!==name){ push([ab]); const w2=wrapLabelLines(ab,LABEL_WRAP_W,measure); if(w2) push(w2); }
    const cut=name.length>14?name.slice(0,13).trim()+"…":null;
-   if(cut&&forms.indexOf(cut)<0) forms.push(cut);
-   return forms;
+   if(cut&&cut!==ab) push([cut]);
+   return out;
+ }
+ /* Pure tier rule, shared by applyLabelTiers and the tests. Route mode:
+    tier 2 shows everything, tier 1 hides ordinary route stations, tier 0
+    shows endpoints only. Network mode: route labels stay visible (the
+    v1.3.3 blanket hide is gone); tier 0 additionally shows only
+    interchanges among non-route stations, tier 1 all pri<=1, tier 2 all
+    placed labels. */
+ function labelShown(pri,nonRoute,tier,mode){
+   if(mode==="network"){
+     if(tier===2) return true;
+     if(tier===1) return pri<=1;
+     return pri===0||(nonRoute&&pri===1);
+   }
+   if(tier===2) return true;
+   if(tier===1) return pri<=1;
+   return pri===0;
  }
  function labelTier(){
    if(!viewBox) return 2;
-   const fit=routeBounds(), fitW=fit.maxX-fit.minX;
+   /* Network mode is judged against the whole network; route mode
+      against the fitted route. */
+   const fit=(mapMode==="route"&&lastRoute)?routeBounds():netBounds(), fitW=fit.maxX-fit.minX;
    const ratio=fitW/viewBox[2];
    const wrapEl=q("[data-mapwrap]");
    const effPx=wrapEl&&wrapEl.clientWidth?13*(wrapEl.clientWidth/viewBox[2]):13;
@@ -513,22 +622,45 @@ RENDER["delhi-metro"]=function(root){
  function applyLabelTiers(){
    const wrapEl=q("[data-mapwrap]"); const svgEl=wrapEl&&wrapEl.querySelector("svg"); if(!svgEl) return;
    const t=labelTier();
-   const inRoute=mapMode==="route"&&!!lastRoute;
    svgEl.querySelectorAll("text[data-pri]").forEach(tx=>{
      if(tx.hasAttribute("data-unplaced")) return;
-     /* Full Network mode shows the network + highlighted route only:
-        a 30+ character route label drawn across the whole network is
-        unreadable at that zoom, and every station stays tappable. */
-     if(!inRoute){tx.style.display="none";return;}
-     const p=+tx.dataset.pri;
-     tx.style.display=(t===2||(t===1&&p<=1)||(t===0&&p===0))?"":"none";
+     tx.style.display=labelShown(+tx.dataset.pri,tx.hasAttribute("data-nr"),t,mapMode)?"":"none";
+   });
+   /* Leader lines hide and show with their label. */
+   svgEl.querySelectorAll("line.metro-leader").forEach(ln=>{
+     ln.style.display=labelShown(+ln.dataset.pri,ln.hasAttribute("data-nr"),t,mapMode)?"":"none";
    });
  }
  let labelTierTimer=null;
  function scheduleLabelTiers(){if(labelTierTimer)clearTimeout(labelTierTimer);labelTierTimer=setTimeout(()=>{labelTierTimer=null;applyLabelTiers();},180);}
+ let mapRelayoutTimer=null, lastLayoutTier=null, lastPlaceBox=null;
+ function layoutNeedsRefresh(){
+   /* Network mode places extra labels once zoomed in, and only for the
+      region around the current view — a zoom or pan can reveal stations
+      that had no label, or change the tier. Route mode never needs it:
+      its labels are placed for the whole fitted route. */
+   if(mapMode!=="network"||!viewBox) return false;
+   if(labelTier()!==lastLayoutTier) return true;
+   if(!lastPlaceBox) return true;
+   return viewBox[0]<lastPlaceBox.x0||viewBox[1]<lastPlaceBox.y0
+     ||viewBox[0]+viewBox[2]>lastPlaceBox.x1||viewBox[1]+viewBox[3]>lastPlaceBox.y1;
+ }
+ function scheduleMapRelayout(){
+   /* Re-run the label layout once the gesture settles: debounced, never
+      per pointer event. */
+   if(mapMode!=="network") return;
+   if(mapRelayoutTimer) clearTimeout(mapRelayoutTimer);
+   mapRelayoutTimer=setTimeout(()=>{mapRelayoutTimer=null;if(layoutNeedsRefresh()) drawMap();},250);
+ }
  function drawMap(){
    const wrap=q("[data-mapwrap]"); if(!wrap) return;
    paintMode();
+   /* The font the labels render in — canvas measurement must match it
+      exactly. Read once from computed style and cached: the font family
+      never changes at runtime (theme/density change colours, not the
+      font), and re-reading it every layout would force a style recalc
+      on every zoom/pan redraw. */
+   if(!labelFontSet){ try{const cs=getComputedStyle(wrap);if(cs&&cs.fontFamily){labelFontSpec="13px "+cs.fontFamily;labelFontSet=true;}}catch(e){} }
    /* Zoom/pan state lives in viewBox and must exist from the first render:
       the + / − buttons read it, so leaving it null until the first drag
       made them no-ops on a freshly opened map. A null viewBox means
@@ -541,101 +673,120 @@ RENDER["delhi-metro"]=function(root){
    const inRouteMode=mapMode==="route"&&!!lastRoute;
    if(mapMode==="route"&&!lastRoute){const inf=q("[data-mapinfo]");if(inf)inf.textContent="No route yet — showing the full network. Find a route to see the route view.";}
    const priOf=id=>{
-     if(!lastRoute) return 2;
-     if(id===lastRoute.stations[0]||id===lastRoute.stations[lastRoute.stations.length-1]) return 0;
-     if((LINE_OF[id]||[]).length>1) return 1;
-     return 2;
+     if(lastRoute){
+       if(id===lastRoute.stations[0]||id===lastRoute.stations[lastRoute.stations.length-1]) return 0;
+       if((LINE_OF[id]||[]).length>1) return 1;
+       if(routeIds.has(id)) return 2;
+     }
+     /* No route, or a station off the route: interchanges rank above
+        ordinary stations in Network mode. */
+     return (LINE_OF[id]||[]).length>1?1:2;
    };
-   /* --- collision-aware label layout (route stations only) --- */
+   /* --- measured, collision-aware label layout --- */
    const placed=[];
    const labels={};
+   /* Route mode labels only the selected route (unchanged from v1.3.2).
+      Network mode labels the route plus every interchange, and — once
+      zoomed in (tier 2) — the other stations around the current view.
+      Labels may be placed in a margin around the viewport so a moderate
+      pan still shows placed labels; a bigger move re-runs the layout
+      (scheduleMapRelayout, debounced). */
+   const placeBox=mapMode==="network"
+     ?{x0:vb[0]-vb[2]*0.35,y0:vb[1]-vb[3]*0.35,x1:vb[0]+vb[2]*1.35,y1:vb[1]+vb[3]*1.35}
+     :{x0:vb[0]+4,y0:vb[1]+4,x1:vb[0]+vb[2]-4,y1:vb[1]+vb[3]-4};
+   const tierNow=labelTier();
+   lastLayoutTier=tierNow; lastPlaceBox=placeBox;
    function boxFree(b){
-     if(b.x0<vb[0]+4||b.y0<vb[1]+4||b.x1>vb[0]+vb[2]-4||b.y1>vb[1]+vb[3]-4) return false;
+     if(b.x0<placeBox.x0||b.y0<placeBox.y0||b.x1>placeBox.x1||b.y1>placeBox.y1) return false;
      for(const p of placed){
        if(b.x0<p.x1+LABEL_GAP&&b.x1>p.x0-LABEL_GAP&&b.y0<p.y1+LABEL_GAP&&b.y1>p.y0-LABEL_GAP) return false;
      }
      return true;
    }
-   function tryPlace(s,form){
-     const w=form.length*LABEL_CHAR_W+6, x=s.x, y=s.y;
-     const fixed=[
-       {x:x+10,y:y+4,anchor:"start",box:{x0:x+10,y0:y-9,x1:x+10+w,y1:y+9}},
-       {x:x-10,y:y+4,anchor:"end",box:{x0:x-10-w,y0:y-9,x1:x-10,y1:y+9}},
-       {x:x+10,y:y-20,anchor:"start",box:{x0:x+10,y0:y-33,x1:x+10+w,y1:y-15}},
-       {x:x+10,y:y+28,anchor:"start",box:{x0:x+10,y0:y+15,x1:x+10+w,y1:y+33}},
-       {x:x-10,y:y-20,anchor:"end",box:{x0:x-10-w,y0:y-33,x1:x-10,y1:y-15}},
-       {x:x-10,y:y+28,anchor:"end",box:{x0:x-10-w,y0:y+15,x1:x-10,y1:y+33}}
-     ];
-     for(const sl of fixed){if(boxFree(sl.box)) return {text:form,x:sl.x,y:sl.y,anchor:sl.anchor,box:sl.box};}
-     const slide=Math.max(0,w/2-6);
-     const lanes=[-20,28,-44,52,-68,76,-92,100,-116,124];
-     for(const dy of lanes){
-       const y0=y+dy-13, y1=y+dy+5;
-       const cands=new Set([x]);
+   function slotBox(s,sl,w,h){
+     const x=s.x+sl.dx, y=s.y+sl.dy;
+     return sl.anchor==="start"?{x0:x,y0:y-13,x1:x+w,y1:y-13+h}:{x0:x-w,y0:y-13,x1:x,y1:y-13+h};
+   }
+   function laneCenters(s,cand){
+     const out=[];
+     for(const dy of LABEL_LANES){
+       const y0=s.y+dy-13, y1=y0+cand.h;
+       const cc=new Set([s.x]);
        for(const p of placed){
          if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
-         cands.add(p.x1+LABEL_GAP+w/2);
-         cands.add(p.x0-LABEL_GAP-w/2);
+         cc.add(p.x1+LABEL_GAP+cand.w/2);
+         cc.add(p.x0-LABEL_GAP-cand.w/2);
        }
-       const sorted=[...cands].filter(c=>Math.abs(c-x)<=slide).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
-       for(const c of sorted){
-         const box={x0:c-w/2,y0:y0,x1:c+w/2,y1:y1};
-         if(boxFree(box)) return {text:form,x:c,y:y+dy,anchor:"middle",box:box};
-       }
+       const slide=Math.max(0,cand.w/2-6);
+       [...cc].filter(c=>Math.abs(c-s.x)<=slide).sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x))
+         .forEach(c=>out.push({x:c,y:s.y+dy,anchor:"middle",box:{x0:c-cand.w/2,y0:y0,x1:c+cand.w/2,y1:y1}}));
+     }
+     return out;
+   }
+   function tryPlace(s,cand){
+     for(const sl of LABEL_SLOTS){
+       const box=slotBox(s,sl,cand.w,cand.h);
+       if(boxFree(box)) return {cand:cand,x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:box};
+     }
+     for(const lane of laneCenters(s,cand)){
+       if(boxFree(lane.box)) return {cand:cand,x:lane.x,y:lane.y,anchor:"middle",box:lane.box};
      }
      return null;
    }
-   if(lastRoute){
-     const ordered=lastRoute.stations.slice().sort((a,b)=>priOf(a)-priOf(b));
-     for(const id of ordered){
-       const s=ST[id]; if(!s) continue;
-       let got=tryPlace(s,s.n);
-       if(!got&&priOf(id)>0){
-         const forms=labelForms(s.n).slice(1);
-         for(const form of forms){got=tryPlace(s,form);if(got)break;}
+   function leaderFor(s,box){
+     /* Shortest segment from the label box to the station dot; drawn
+        only when the label is displaced from the dot. Beside-the-dot
+        slots sit 10 units away and need no leader. */
+     const cx=Math.min(Math.max(s.x,box.x0),box.x1);
+     const cy=Math.min(Math.max(s.y,box.y0),box.y1);
+     if(Math.hypot(cx-s.x,cy-s.y)<=12) return null;
+     return {x1:cx,y1:cy,x2:s.x,y2:s.y};
+   }
+   let placeIds=[];
+   if(inRouteMode&&lastRoute) placeIds=lastRoute.stations.slice();
+   else if(mapMode==="network"){
+     placeIds=D.stations.filter(s=>routeIds.has(s.id)||(LINE_OF[s.id]||[]).length>1).map(s=>s.id);
+     if(tierNow===2){
+       for(const s of D.stations){
+         if(routeIds.has(s.id)||(LINE_OF[s.id]||[]).length>1) continue;
+         if(s.x>=placeBox.x0&&s.x<=placeBox.x1&&s.y>=placeBox.y0&&s.y<=placeBox.y1) placeIds.push(s.id);
        }
-       if(!got&&priOf(id)===0){
-         /* Source / destination are never abbreviated or dropped: take
-            the beside-the-dot or sliding-lane slot with the least
-            overlap (preferring one fully inside the viewport). */
-         const w=s.n.length*LABEL_CHAR_W+6;
-         const cands=[
-           {x:s.x+10,y:s.y+4,anchor:"start",box:{x0:s.x+10,y0:s.y-9,x1:s.x+10+w,y1:s.y+9}},
-           {x:s.x-10,y:s.y+4,anchor:"end",box:{x0:s.x-10-w,y0:s.y-9,x1:s.x-10,y1:s.y+9}},
-           {x:s.x+10,y:s.y-20,anchor:"start",box:{x0:s.x+10,y0:s.y-33,x1:s.x+10+w,y1:s.y-15}},
-           {x:s.x-10,y:s.y-20,anchor:"end",box:{x0:s.x-10-w,y0:s.y-33,x1:s.x-10,y1:s.y-15}},
-           {x:s.x+10,y:s.y+28,anchor:"start",box:{x0:s.x+10,y0:s.y+15,x1:s.x+10+w,y1:s.y+33}},
-           {x:s.x-10,y:s.y+28,anchor:"end",box:{x0:s.x-10-w,y0:s.y+15,x1:s.x-10,y1:s.y+33}}
-         ];
-         const slide=Math.max(0,w/2-6);
-         [-20,28,-44,52,-68,76,-92,100,-116,124].forEach(dy=>{
-           const y0=s.y+dy-13, y1=s.y+dy+5;
-           const cc=new Set([s.x]);
-           for(const p of placed){
-             if(p.y1<y0-LABEL_GAP||p.y0>y1+LABEL_GAP) continue;
-             cc.add(p.x1+LABEL_GAP+w/2);
-             cc.add(p.x0-LABEL_GAP-w/2);
-           }
-           cc.forEach(c=>{
-             if(Math.abs(c-s.x)>slide) return;
-             cands.push({x:c,y:s.y+dy,anchor:"middle",box:{x0:c-w/2,y0:y0,x1:c+w/2,y1:y1}});
-           });
-         });
-         let best=null, bestScore=Infinity;
-         for(const c of cands){
-           let ov=0;
-           for(const p of placed){
-             const ox=Math.max(0,Math.min(c.box.x1,p.x1)-Math.max(c.box.x0,p.x0));
-             const oy=Math.max(0,Math.min(c.box.y1,p.y1)-Math.max(c.box.y0,p.y0));
-             ov+=ox*oy;
-           }
-           const outside=(c.box.x0<vb[0]+4?vb[0]+4-c.box.x0:0)+(c.box.x1>vb[0]+vb[2]-4?c.box.x1-(vb[0]+vb[2]-4):0)+(c.box.y0<vb[1]+4?vb[1]+4-c.box.y0:0)+(c.box.y1>vb[1]+vb[3]-4?c.box.y1-(vb[1]+vb[3]-4):0);
-           const score=ov+outside*1000;
-           if(score<bestScore){bestScore=score;best=c;}
+     }
+   }
+   const ordered=placeIds.slice().sort((a,b)=>priOf(a)-priOf(b));
+   for(const id of ordered){
+     const s=ST[id]; if(!s) continue;
+     const pri=priOf(id);
+     let got=null;
+     const cands=labelCandidates(s.n,measureLabelWidth);
+     for(const cand of cands){ got=tryPlace(s,cand); if(got) break; }
+     if(!got&&pri===0){
+       /* Source / destination are never abbreviated or dropped: take
+          the slot or sliding-lane position with the least overlap
+          (preferring one fully inside the viewport). The fallback box
+          is not added to `placed`, so later labels may still overlap
+          the endpoint — same compromise as before. */
+       const cand=cands[0];
+       const all=[];
+       for(const sl of LABEL_SLOTS) all.push({x:s.x+sl.dx,y:s.y+sl.dy,anchor:sl.anchor,box:slotBox(s,sl,cand.w,cand.h)});
+       laneCenters(s,cand).forEach(l=>all.push(l));
+       let best=null, bestScore=Infinity;
+       for(const c of all){
+         let ov=0;
+         for(const p of placed){
+           const ox=Math.max(0,Math.min(c.box.x1,p.x1)-Math.max(c.box.x0,p.x0));
+           const oy=Math.max(0,Math.min(c.box.y1,p.y1)-Math.max(c.box.y0,p.y0));
+           ov+=ox*oy;
          }
-         if(best) got={text:s.n,x:best.x,y:best.y,anchor:best.anchor,box:null};
+         const outside=(c.box.x0<vb[0]+4?vb[0]+4-c.box.x0:0)+(c.box.x1>vb[0]+vb[2]-4?c.box.x1-(vb[0]+vb[2]-4):0)+(c.box.y0<vb[1]+4?vb[1]+4-c.box.y0:0)+(c.box.y1>vb[1]+vb[3]-4?c.box.y1-(vb[1]+vb[3]-4):0);
+         const score=ov+outside*1000;
+         if(score<bestScore){bestScore=score;best=c;}
        }
-       if(got){labels[id]={text:got.text,x:got.x,y:got.y,anchor:got.anchor,pri:priOf(id),box:got.box||null};if(got.box)placed.push(got.box);}
+       if(best) got={cand:cand,x:best.x,y:best.y,anchor:best.anchor,box:best.box,fallback:true};
+     }
+     if(got){
+       labels[id]={lines:got.cand.lines,x:got.x,y:got.y,anchor:got.anchor,pri:pri,nonRoute:!routeIds.has(id),box:got.box,leader:got.box?leaderFor(s,got.box):null};
+       if(got.box&&!got.fallback) placed.push(got.box);
      }
    }
    let svg='<svg viewBox="'+vb.join(" ")+'" role="img" aria-label="Delhi Metro map, schematic" style="display:block;width:100%;height:auto;touch-action:none">';
@@ -672,8 +823,22 @@ RENDER["delhi-metro"]=function(root){
      const on=routeIds.has(s.id);
      const inter=(LINE_OF[s.id]||[]).length>1;
      const lab=labels[s.id];
-     svg+='<g data-station="'+s.id+'" style="cursor:pointer;'+((!on&&lastRoute)?"opacity:0.55;":"")+'"><title>'+esc(s.n)+'</title><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(on?7:(inter?6:4.5))+'" style="fill:'+(on?"#ffffff":"var(--surface)")+';stroke:'+(inter?"var(--ink)":LINES[s.l[0]].color)+'" stroke-width="'+(on?3:2)+'"/>'
-       +(on?'<text data-pri="'+(lab?lab.pri:2)+'"'+(lab?"":' data-unplaced="1"')+' x="'+(lab?lab.x:s.x+10)+'" y="'+(lab?lab.y:s.y+4)+'" text-anchor="'+(lab?lab.anchor:"start")+'" style="fill:var(--ink);font-size:13px;font-family:inherit;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round'+(lab?"":";display:none")+'">'+esc(lab?lab.text:s.n)+'</text>':"")+'</g>';
+     let textSvg="";
+     if(lab){
+       /* Two-line labels render as two tspans on one <text> (second line
+          15 units below the first); data-nr marks a non-route label so
+          Network-mode tiers can treat it differently from route labels. */
+       textSvg='<text data-pri="'+lab.pri+'"'+(lab.nonRoute?' data-nr="1"':"")+' x="'+lab.x+'" y="'+lab.y+'" text-anchor="'+lab.anchor+'" style="fill:var(--ink);font-size:13px;font-family:inherit;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">'+lab.lines.map((ln,i)=>i===0?esc(ln):'<tspan x="'+lab.x+'" dy="'+LABEL_LINE_DY+'">'+esc(ln)+'</tspan>').join("")+'</text>';
+     }else if(on){
+       /* Route station whose label fits nowhere: keep the name in the
+          DOM (hidden) so the station is still findable; the tap shows
+          the full name. */
+       textSvg='<text data-pri="'+priOf(s.id)+'" data-unplaced="1" x="'+(s.x+10)+'" y="'+(s.y+4)+'" text-anchor="start" style="fill:var(--ink);font-size:13px;font-family:inherit;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;display:none">'+esc(s.n)+'</text>';
+     }
+     /* A leader line, when the label is displaced from its dot, is drawn
+        first inside the group so the station dot paints over its end. */
+     const leaderSvg=(lab&&lab.leader)?'<line class="metro-leader" data-pri="'+lab.pri+'"'+(lab.nonRoute?' data-nr="1"':"")+' x1="'+lab.leader.x1+'" y1="'+lab.leader.y1+'" x2="'+lab.leader.x2+'" y2="'+lab.leader.y2+'" stroke="var(--ink)" stroke-opacity="0.45" stroke-width="1"/>':"";
+     svg+='<g data-station="'+s.id+'" style="cursor:pointer;'+((!on&&lastRoute)?"opacity:0.55;":"")+'"><title>'+esc(s.n)+'</title>'+leaderSvg+'<circle cx="'+s.x+'" cy="'+s.y+'" r="'+(on?7:(inter?6:4.5))+'" style="fill:'+(on?"#ffffff":"var(--surface)")+';stroke:'+(inter?"var(--ink)":LINES[s.l[0]].color)+'" stroke-width="'+(on?3:2)+'"/>'+textSvg+'</g>';
    });
    svg+='</svg>';
    wrap.innerHTML=svg;
@@ -729,6 +894,9 @@ RENDER["delhi-metro"]=function(root){
      if(pointers.size<2) pinchD0=0;
      viewBox=vb.slice();
      applyLabelTiers();
+     /* A real pan (not a tap) in Network mode may have revealed stations
+        that had no label — re-run the layout once, debounced. */
+     if(moved>6) scheduleMapRelayout();
      if(downStation&&moved<=6&&pointers.size===0) showStation(downStation.dataset.station);
      if(pointers.size===0) downStation=null;
    }
@@ -743,12 +911,13 @@ RENDER["delhi-metro"]=function(root){
      vb[0]=c[0];vb[1]=c[1];vb[2]=c[2];vb[3]=c[3];
      svgEl.setAttribute("viewBox",vb.join(" ")); viewBox=vb.slice();
      scheduleLabelTiers();
+     scheduleMapRelayout();
    },{passive:false});
  }
  renderSaved();
  syncOffpeak();
  /* Test hook (also used by the offline regression harness): pure routing
     and fare functions, callable without driving the UI. */
- RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,data:function(){return D}};
+ RENDER["delhi-metro"]._test={dijkstra:dijkstra,findAlternatives:findAlternatives,fareFor:fareFor,slabFare:slabFare,searchStations:searchStations,resolveSelection:resolveSelection,abbrevName:abbrevName,wrapLabelLines:wrapLabelLines,labelCandidates:labelCandidates,labelShown:labelShown,measureLabelWidth:measureLabelWidth,labelCacheSize:function(){return labelMeasurer.size()},clearLabelCache:function(){labelMeasurer.clear()},data:function(){return D}};
  onToolCleanup(()=>{viewBox=null;mapMode="network";lastRoute=null;lastAlts=[];});
 };
