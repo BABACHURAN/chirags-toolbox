@@ -244,3 +244,50 @@ only makes the architecture ready for one.
   Offline Grammar and Sentence Corrector, offline language packs,
   additional writing utilities, Developer's Secret Space and additional
   tool categories are architecture-only in v1.3.3.
+
+## v1.3.4 — Settings completion on the v1.3.3 seams (no new tools)
+
+- **Appearance.** Theme is now a real three-way preference
+  (`ptb-theme`: `system`/`light`/`dark`); System follows the OS live
+  via `matchMedia` and the boot script resolves it before first paint.
+  Layout density (`ptb-density`: comfortable/compact) and reduced
+  motion (`ptb-motion`: system/reduced) are root attributes
+  (`data-density`, `data-motion`) with CSS rules; compact never shrinks
+  fonts and keeps the 44px touch-target floor.
+- **Home & Navigation.** Start screen (`ptb-start`: home/tools/saved)
+  applies at boot only; `?tool=`/`#tool=` deep links win over it.
+  Quick Access is now independent of favourites: versioned
+  `ptb-quick` (`{v:1, ids:[...]}`, max 8) with add/remove/reorder/
+  reset/search and duplicate prevention; first run seeds it from
+  favourites → recents → defaults. Last category persists in
+  `ptb-home-cat`; recents visibility in `ptb-show-recents`.
+- **Offline & Storage.** Readiness is a pure function of presence +
+  version + verification (`resolveOfflineReadiness`); the header no
+  longer reports "Offline ready" from SW control alone. Verify
+  (on-demand SHA-256) and Repair (re-download only missing/corrupt
+  files via the staged-download validator) are dedicated actions with
+  progress + cancellation. Last successful download is stamped in
+  `ptb-offline-last-download`. Storage breakdown measures cache bytes,
+  IndexedDB draft blobs and localStorage bytes, labelled Measured vs
+  Estimate.
+- **Tool Preferences, backup, diagnostics.** Central defaults
+  (`ptb-def-scanq`, `ptb-def-pdfmode`, `ptb-def-imgfmt`,
+  `ptb-def-imgq`) are honoured by Scanner, Compress PDF and Image
+  Tools; per-tool reset (`TOOL_PREF_KEYS`) clears only that tool's
+  keys. Settings backup/restore is versioned JSON (v2, 64 KB cap,
+  allowlist-only keys, `__proto__` blocked, preview + confirm).
+  Diagnostics run on demand only; Copy bug report previews a
+  technical-only report before copying.
+- **Real migration.** `PREFS_SCHEMA_VERSION` is 2 and `migratePrefs()`
+  performs v0→v2 and v1→v2 steps (Quick Access materialised from
+  favourites, corrupt values normalised, unknown keys left alone).
+- **Metro labels.** `createLabelMeasurer` (canvas `measureText` in the
+  exact label font, cached per font+text) replaces the character-count
+  estimate; `wrapLabelLines` + `labelCandidates` give two-line
+  wrapping and abbreviations; displaced labels get leader lines;
+  Network mode uses zoom tiers instead of hiding route labels.
+- **Benchmarks.** `tools/benchmark.mjs` (Playwright, local server,
+  fixtures in `benchmarks/fixtures/`) measures cold/warm startup,
+  payload, JS time, tool opening, DOM count, heap, scanner PDF gen,
+  PDF compression, Metro routing, map rendering and interaction
+  responsiveness; baselines live in `benchmarks/v133-baseline.json`.

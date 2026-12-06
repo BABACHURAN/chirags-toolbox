@@ -3,9 +3,9 @@
 A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.3 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+**Current source version:** 1.3.4 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
 
-**v1.3.3 adds:** Global UI cleanup across all 33 tools (concise copy + progressive disclosure), a redesigned Document Scanner, a fixed Delhi Metro map (auto-fit, collision-aware labels, Journey/Network modes, route diagram), a new Home (title, Quick Access with Edit, Recent Tools), a Tools catalogue with filter chips and one-line blurbs, redesigned Settings rows, and future-proof architecture (central registry, shared components, versioned preferences, resource packs — see ADDING_NEW_TOOLS.md). No new tools; no behaviour, fare, routing, data or default changes.
+**v1.3.4 adds:** Settings completion — System theme, Comfortable/Compact layout, Reduced motion; default start screen, independent Quick Access (add/remove/reorder/reset, no longer tied to favourites), show/hide recents, remembered last category; offline Verify and Repair, corrected Offline Ready states, last-download time, on-demand storage breakdown; centralised tool defaults with per-tool reset; settings backup/restore (versioned JSON), on-demand diagnostics, Copy bug report; real preference migration (v0→v2, v1→v2); Metro map labels now use measured text bounds with wrapping and leader lines. No new tools; no behaviour, fare, routing or dataset changes.
 
 **v1.3.2 fixes:** Delhi Metro dataset text moved to the bottom of the tool; the network map labels only the selected route's stations; Document Scanner draft checkboxes are compact and first-line aligned; Resume section overflow (•••) menu no longer clipped on collapsed sections.
 
@@ -71,7 +71,7 @@ Static vanilla-JavaScript PWA hosted on GitHub Pages. Heavy libraries and
 all 33 tools are lazy-loaded through 20 tool modules; expensive work uses Web Workers where
 practical; processing is sequential and memory-conscious for low-RAM Android
 phones. The service worker uses a versioned cache
-(`chirags-toolbox-v1.3.1`) ; offline packs are per-version, so after an update the new version
+(`chirags-toolbox-v1.3.4`) ; offline packs are per-version, so after an update the new version
 needs its own offline download before it is offline-ready. The Delhi Metro dataset
 (`assets/metro-data.js`, 244 stations, 9 DMRC lines) is a separate data file bundled
 with the offline pack — no new production dependency.
