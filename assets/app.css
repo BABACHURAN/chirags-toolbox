@@ -439,6 +439,37 @@ footer{font-size:12.5px;margin-top:28px}
 .sidebar .brandmark{font-size:22px}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* v1.3.4 (Appearance): the Reduced motion preference disables the same
+   nonessential transitions and animations regardless of the OS setting. */
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+/* v1.3.4 (Appearance): compact layout density. Spacing, card padding
+   and row heights shrink; font sizes never change, and the 44px
+   minimum touch target still applies to every control. Covers Home,
+   Tools, Saved, Settings and the shared tool shell. */
+html[data-density="compact"] .wrap{padding-left:10px;padding-right:10px}
+html[data-density="compact"] .topbar-in{min-height:48px;padding-top:2px;padding-bottom:2px}
+html[data-density="compact"] .home-title{margin-top:10px}
+html[data-density="compact"] .searchbar{margin:8px 0 4px}
+html[data-density="compact"] .dropzone{padding:9px 12px;margin-top:10px}
+html[data-density="compact"] .section-head,html[data-density="compact"] .section-label{margin-top:12px;margin-bottom:6px}
+html[data-density="compact"] .cat-grid,html[data-density="compact"] .grid{gap:8px}
+html[data-density="compact"] .cat-card{padding:10px;gap:6px;min-height:92px}
+html[data-density="compact"] .cat-card .tile{width:36px;height:36px}
+html[data-density="compact"] .fav-item{padding:8px 4px 7px;min-height:64px}
+html[data-density="compact"] .tool-row{padding:6px 10px;min-height:44px}
+html[data-density="compact"] .viewhead{margin-top:10px}
+html[data-density="compact"] section.cat{margin-top:16px}
+html[data-density="compact"] .panel{padding:12px;margin-bottom:10px}
+html[data-density="compact"] #settingsView .set-summary{padding:10px 14px}
+html[data-density="compact"] .setrow{padding:9px 0}
+html[data-density="compact"] .set-about-card{margin:10px 0 2px}
+html[data-density="compact"] .checkline{padding:6px 0}
+html[data-density="compact"] .filepick{padding:12px 10px}
+html[data-density="compact"] .filerow{padding:6px 6px 6px 12px}
+html[data-density="compact"] .stat{padding:9px}
+html[data-density="compact"] .step{padding:7px 9px}
+html[data-density="compact"] .navbtn{min-height:52px}
+html[data-density="compact"] footer{margin-top:24px}
 .updatebanner{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:55;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .updatebanner p{margin:0;font-size:14px;flex:1}
 .updatebanner .btn{flex:none;background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:44px}
@@ -459,6 +490,24 @@ footer{font-size:12.5px;margin-top:28px}
 .fav-item span{font-size:13px;font-weight:600;color:var(--ink)}
 .fav-row.editing .fav-item{border-style:dashed}
 .fav-item .qa-x{position:absolute;top:2px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--surface2);color:var(--ink);font-size:16px;display:grid;place-items:center;font-weight:700;line-height:1}
+/* v1.3.4 (Home & Navigation): Quick Access editor — shown only while
+   editing on Home. Compact rows with up/down/remove, a search to add
+   tools, and a reset. Uses the shared tokens; buttons keep the 44px
+   minimum touch target. */
+.qa-editor{margin-top:10px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);padding:10px 12px}
+.qa-editor input[type="text"]{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface2);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.qa-editor input[type="text"]:focus{border-color:var(--line);outline:2px solid var(--brand);outline-offset:2px}
+.qa-hint{margin:8px 2px 0;color:var(--ink2);font-size:13.5px}
+.qa-editor .empty-note{margin:8px 2px 0}
+.qa-add{display:block;width:100%;text-align:left;appearance:none;border:0;border-bottom:1px solid var(--line-soft);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:10px 2px;cursor:pointer}
+.qa-add:active{background:var(--surface2)}
+.qa-list{margin-top:8px;border-top:1px solid var(--line-soft)}
+.qa-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line-soft);padding:4px 0}
+.qa-row:last-child{border-bottom:0}
+.qa-name{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-btn{appearance:none;border:0;background:var(--surface2);color:var(--ink);width:44px;height:44px;min-height:44px;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;flex:none;display:grid;place-items:center}
+.qa-btn:disabled{opacity:.35;cursor:default}
+.qa-editor>.btn{margin-top:10px}
 /* Category cards: chevron top-right, plain count text */
 .cat-card{position:relative}
 .cat-chev{position:absolute;top:10px;right:10px;color:var(--ink2)}
