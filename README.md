@@ -3,7 +3,9 @@
 A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.1 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+**Current source version:** 1.3.2 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+
+**v1.3.2 fixes:** Delhi Metro dataset text moved to the bottom of the tool; the network map labels only the selected route's stations; Document Scanner draft checkboxes are compact and first-line aligned; Resume section overflow (•••) menu no longer clipped on collapsed sections.
 
 **v1.3.1 adds:** Delhi Metro Route & Fare Planner (offline Dijkstra routing, DMRC fares, network map, saved journeys — DMRC lines only) and a professional UI/UX + Resume Engine overhaul: redesigned AI Background Remover (tabbed editor, tiled brush history) and a rebuilt Resume / CV Builder (4 tabs, structured data, 6 real PDF templates, real pdf.js preview, fictional sample prefilled on first open).
 

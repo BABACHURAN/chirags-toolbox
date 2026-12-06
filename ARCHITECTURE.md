@@ -6,7 +6,7 @@ Vanilla HTML/CSS/JavaScript, no framework, no production dependencies,
 no bundler. Hosted as static files on GitHub Pages
 (`https://babachuran.github.io/chirags-toolbox/`).
 
-## Layout (v1.3.1)
+## Layout (v1.3.1; hotfix v1.3.2 changes no files' roles)
 
 ```
 index.html                  App shell: metadata, CSP, catalogue, core script

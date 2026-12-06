@@ -2,6 +2,10 @@
 
 Development versions are listed separately from official GitHub releases. Intermediate versions are included in later releases; they need not be published independently. See [GitHub Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) for published packages.
 
+## 1.3.2 — Development update (branch feature/v1.3.2, not merged/deployed)
+- Hotfix from live phone testing of v1.3.1 (owner's screenshots): Delhi Metro dataset/source text moved from the top of the tool to the bottom (below Saved/Recent journeys); the network map now labels only the selected route's stations (other stations are plain dots) so central-Delhi labels no longer overlap; Document Scanner draft checkboxes are compact 20px boxes aligned to the first line of their text instead of floating mid-paragraph; Resume section overflow (•••) menu is no longer clipped by the section card on collapsed sections (the open section lifts its overflow clipping) and reports its expanded state.
+- No behaviour, fare, routing, data or default changes. See V1.3.2_REPORT.md.
+
 ## 1.3.1 — Development update (branch feature/v1.3.1, not merged/deployed)
 - New: Delhi Metro Route & Fare Planner (Travel & Transport). Offline Dijkstra routing with fastest / fewest-interchanges / shortest-distance options, station search with aliases and Hindi names, DMRC fare calculator (25 Aug 2025 slabs, Sunday/holiday fares, smart-card/NCMC discounts, Airport Express pair fares), schematic SVG network map with zoom/pan/tap, saved journeys and recents (local only, managed in Settings → Privacy & data). Dataset: 244 stations, 9 DMRC lines, verified 2026-12-06 from Delhi Open Transit Data static GTFS (patched with Phase-4 openings). DMRC lines only — Rapid Metro Gurugram and the Noida Aqua Line are excluded at the owner's request. Offline pack grows 33 → 35 files, 5,907,145 → 6,109,135 bytes.
 - Redesigned AI Background Remover: Passport-style upload screen (no actions before a photo), tabbed editor (Background / Refine / Shadow / Export), tiled brush history (no full-resolution snapshot per stroke), original-pixel Restore, Turnstile/cloud flow unchanged (explicit consent, fresh token, no auto-retry).
