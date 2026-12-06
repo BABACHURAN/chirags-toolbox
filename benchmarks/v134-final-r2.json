@@ -1,0 +1,454 @@
+{
+  "tool": "tools/benchmark.mjs",
+  "date": "2026-12-06T07:27:56.613Z",
+  "appDir": "/home/hatch/workspace/metro-v131",
+  "appVersion": "1.3.4",
+  "machine": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 4,
+    "cpuModel": "AMD EPYC 9D64 88-Core Processor",
+    "totalMemMiB": 7934
+  },
+  "browser": {
+    "name": "Chromium (Playwright)",
+    "version": "159.0.8154.6"
+  },
+  "viewport": {
+    "width": 360,
+    "height": 800
+  },
+  "runsPerMeasurement": 5,
+  "server": "node http static server on 127.0.0.1 (no compression, same machine)",
+  "inputs": {
+    "fixtures": {
+      "scan-1.png": {
+        "bytes": 607771,
+        "sha256": "050142e33063b6d4f5a3828f65a09bc84ab5ec1e06793328fc35943643e24266"
+      },
+      "scan-2.png": {
+        "bytes": 986844,
+        "sha256": "4259286817dd9ac5068558ffef44b70d745d161e74a01760698970226124085b"
+      },
+      "scan-3.png": {
+        "bytes": 458635,
+        "sha256": "ae56e70307e57eecf0dc758b79adb1e5ec9b0a044e7c72f0f8a7ee8ee3839c99"
+      },
+      "compress-input.pdf": {
+        "bytes": 2053419,
+        "sha256": "0aa3f0d830eaec3a0dfa7598a676d2f14b105348f6839f6007ea10311e94b419"
+      }
+    },
+    "journeys": [
+      {
+        "key": "rajender-nagar_to_welcome",
+        "from": "major-mohit-sharma-rajender-nagar",
+        "to": "welcome"
+      },
+      {
+        "key": "rajender-nagar_to_arthala",
+        "from": "major-mohit-sharma-rajender-nagar",
+        "to": "arthala"
+      }
+    ],
+    "pdfCompressionMode": "light",
+    "scannerPdfQuality": "default (High · 300 DPI)"
+  },
+  "measurements": {
+    "coldStartupMs": {
+      "runs": [
+        321,
+        200,
+        212,
+        247,
+        183
+      ],
+      "median": 212,
+      "min": 183,
+      "max": 321
+    },
+    "coldLoadEventMs": {
+      "runs": [
+        210.1,
+        109.2,
+        96.5,
+        120.5,
+        87.5
+      ],
+      "median": 109.2,
+      "min": 87.5,
+      "max": 210.1
+    },
+    "coldDomContentLoadedMs": {
+      "runs": [
+        208.3,
+        108.5,
+        95.9,
+        119.7,
+        86.5
+      ],
+      "median": 108.5,
+      "min": 86.5,
+      "max": 208.3
+    },
+    "jsBeforeDomContentLoadedMs": {
+      "runs": [
+        188.8,
+        98.6,
+        89.7,
+        114.1,
+        82.1
+      ],
+      "median": 98.6,
+      "min": 82.1,
+      "max": 188.8
+    },
+    "longTaskTotalMs": {
+      "runs": [
+        114,
+        0,
+        0,
+        64,
+        0
+      ],
+      "median": 0,
+      "min": 0,
+      "max": 114
+    },
+    "initialPayloadBytes": {
+      "runs": [
+        633184,
+        633184,
+        633184,
+        633184,
+        633184
+      ],
+      "median": 633184,
+      "min": 633184,
+      "max": 633184
+    },
+    "initialPayloadRequests": {
+      "runs": [
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "median": 9,
+      "min": 9,
+      "max": 9
+    },
+    "initialPayloadFiles": [
+      {
+        "url": "/index.html",
+        "bytes": 255963
+      },
+      {
+        "url": "/assets/app.css?v=1.3.4",
+        "bytes": 44386
+      },
+      {
+        "url": "/sw.js",
+        "bytes": 11452
+      },
+      {
+        "url": "/index.html",
+        "bytes": 255963
+      },
+      {
+        "url": "/manifest.webmanifest",
+        "bytes": 799
+      },
+      {
+        "url": "/icon.svg",
+        "bytes": 422
+      },
+      {
+        "url": "/icon-192.png",
+        "bytes": 5669
+      },
+      {
+        "url": "/icon-512.png",
+        "bytes": 14144
+      },
+      {
+        "url": "/assets/app.css",
+        "bytes": 44386
+      }
+    ],
+    "domCountHome": {
+      "runs": [
+        825,
+        825,
+        825,
+        825,
+        825
+      ],
+      "median": 825,
+      "min": 825,
+      "max": 825
+    },
+    "jsHeapBytes": {
+      "runs": [
+        10000000,
+        10000000,
+        10000000,
+        10000000,
+        10000000
+      ],
+      "median": 10000000,
+      "min": 10000000,
+      "max": 10000000
+    },
+    "warmStartupMs": {
+      "runs": [
+        116,
+        121,
+        127,
+        136,
+        150
+      ],
+      "median": 127,
+      "min": 116,
+      "max": 150
+    },
+    "warmLoadEventMs": {
+      "runs": [
+        62.1,
+        68.4,
+        73.5,
+        69.9,
+        69.4
+      ],
+      "median": 69.4,
+      "min": 62.1,
+      "max": 73.5
+    },
+    "toolOpenMs": {
+      "scanner": {
+        "runs": [
+          220,
+          207,
+          188,
+          213,
+          204
+        ],
+        "median": 207,
+        "min": 188,
+        "max": 220
+      },
+      "metro": {
+        "runs": [
+          268,
+          258,
+          262,
+          223,
+          230
+        ],
+        "median": 258,
+        "min": 223,
+        "max": 268
+      },
+      "resume": {
+        "runs": [
+          202,
+          203,
+          205,
+          215,
+          229
+        ],
+        "median": 205,
+        "min": 202,
+        "max": 229
+      }
+    },
+    "scannerPdfMs": {
+      "runs": [
+        519,
+        538,
+        468,
+        450,
+        524
+      ],
+      "median": 519,
+      "min": 450,
+      "max": 538
+    },
+    "scannerPdfOutBytes": {
+      "runs": [
+        161900,
+        161899,
+        161900,
+        161900,
+        161900
+      ],
+      "median": 161900,
+      "min": 161899,
+      "max": 161900
+    },
+    "pdfCompressMs": {
+      "runs": [
+        92,
+        83,
+        81,
+        89,
+        81
+      ],
+      "median": 83,
+      "min": 81,
+      "max": 92
+    },
+    "pdfCompressOutBytes": {
+      "runs": [
+        2053483,
+        2053483,
+        2053482,
+        2053483,
+        2053483
+      ],
+      "median": 2053483,
+      "min": 2053482,
+      "max": 2053483
+    },
+    "metroRouting": {
+      "rajender-nagar_to_welcome": {
+        "findAlternativesMs": {
+          "runs": [
+            1.1,
+            1.1,
+            1.2,
+            1,
+            1.2
+          ],
+          "median": 1.1,
+          "min": 1,
+          "max": 1.2
+        },
+        "dijkstraMs": {
+          "runs": [
+            0,
+            0,
+            0.1,
+            0.1,
+            0
+          ],
+          "median": 0,
+          "min": 0,
+          "max": 0.1
+        },
+        "sanity": {
+          "stations": 8,
+          "fareTokenWeekdayRs": 32,
+          "alternatives": 1
+        }
+      },
+      "rajender-nagar_to_arthala": {
+        "findAlternativesMs": {
+          "runs": [
+            1,
+            2,
+            0.9,
+            1.2,
+            1
+          ],
+          "median": 1,
+          "min": 0.9,
+          "max": 2
+        },
+        "dijkstraMs": {
+          "runs": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "sanity": {
+          "stations": 4,
+          "fareTokenWeekdayRs": 21,
+          "alternatives": 1
+        }
+      }
+    },
+    "findRouteTapMs": {
+      "runs": [
+        89,
+        63,
+        57,
+        73,
+        68
+      ],
+      "median": 68,
+      "min": 57,
+      "max": 89
+    },
+    "mapRenderJourneyMs": {
+      "runs": [
+        51,
+        30,
+        34,
+        31,
+        35
+      ],
+      "median": 34,
+      "min": 30,
+      "max": 51
+    },
+    "mapRenderJourneyStations": {
+      "runs": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "median": 8,
+      "min": 8,
+      "max": 8
+    },
+    "mapRenderNetworkMs": {
+      "runs": [
+        56,
+        58,
+        74,
+        61,
+        56
+      ],
+      "median": 58,
+      "min": 56,
+      "max": 74
+    },
+    "mapRenderNetworkStations": {
+      "runs": [
+        244,
+        244,
+        244,
+        244,
+        244
+      ],
+      "median": 244,
+      "min": 244,
+      "max": 244
+    },
+    "offlinePack": {
+      "files": 35,
+      "bytes": 6241035,
+      "mib": 6
+    }
+  },
+  "notes": [
+    "Cold startup: fresh browser context per run (empty cache, service worker not yet controlling). Warm startup: reload in a context that already loaded the app once (SW + cache warm).",
+    "Timings are wall-clock ms around Playwright actions, so they include automation overhead; identical for baseline and final, which is what the comparison needs.",
+    "jsBeforeDomContentLoadedMs is derived from Navigation Timing (domContentLoadedEventEnd - responseEnd): script parse/execute + DOM build before DOMContentLoaded. longTaskTotalMs is the sum of longtask (>50ms) durations observed during cold load; 0 means no long task fired.",
+    "jsHeapBytes is performance.memory.usedJSHeapSize, a Chromium-only estimate, sampled 1s after home became ready on cold load. In this headless Chromium build it reports at coarse granularity (exactly 10000000 in every run here).",
+    "initialPayloadBytes is measured at the local static server (every response body served during the cold load + 1s settle), because page-level response events miss browser/SW-initiated fetches (service-worker script, manifest, icons, and the SW install-time shell fetch). The offline pack is NOT downloaded on first load, so it is not in this figure.",
+    "Scanner PDF used the 3 fixed fixture PNGs; PDF compression used the fixed fixture PDF in Light mode; Metro routing used the _test engine hook plus the real UI for Find Route and map rendering.",
+    "v1.3.4 final repeat, 5 runs"
+  ]
+}

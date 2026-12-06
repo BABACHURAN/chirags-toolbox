@@ -1,0 +1,20 @@
+{
+  "files": {
+    "scan-1.png": {
+      "bytes": 607771,
+      "sha256": "050142e33063b6d4f5a3828f65a09bc84ab5ec1e06793328fc35943643e24266"
+    },
+    "scan-2.png": {
+      "bytes": 986844,
+      "sha256": "4259286817dd9ac5068558ffef44b70d745d161e74a01760698970226124085b"
+    },
+    "scan-3.png": {
+      "bytes": 458635,
+      "sha256": "ae56e70307e57eecf0dc758b79adb1e5ec9b0a044e7c72f0f8a7ee8ee3839c99"
+    },
+    "compress-input.pdf": {
+      "bytes": 2053419,
+      "sha256": "0aa3f0d830eaec3a0dfa7598a676d2f14b105348f6839f6007ea10311e94b419"
+    }
+  }
+}
