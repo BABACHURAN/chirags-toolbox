@@ -159,8 +159,8 @@ RENDER["graph-plotter"]=function(root){
   +'<div class="tablewrap"><table class="data"><thead><tr><th class="num">#</th><th data-gp-thx>X</th><th data-gp-thy>Y</th><th data-gp-therr class="hidden">Y error ±</th><th></th></tr></thead><tbody data-gp-tbody></tbody></table></div>'
   +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-addrow>+ Add row</button><button type="button" class="btn small" data-gp-add5>Add 5 rows</button><button type="button" class="btn small" data-gp-sample>Load sample data</button><button type="button" class="btn small danger" data-gp-clear>Clear all</button></div>'
   +'<h3>Paste or import data</h3>'
-  +'<p class="kbd-note">Tip: you can also copy cells in Excel and paste them straight into the table above.</p>'
-  +'<label class="f">Paste readings (X and Y per row, copied from Excel or a text file)</label><textarea data-gp-paste rows="3" placeholder="1&#9;2.1&#10;2&#9;3.9&#10;3&#9;6.2" aria-label="Paste readings"></textarea>'
+  +'<p class="kbd-note">You can also copy cells in Excel and paste them straight into the table above.</p>'
+  +'<label class="f">Paste readings (X and Y per row)</label><textarea data-gp-paste rows="3" placeholder="1&#9;2.1&#10;2&#9;3.9&#10;3&#9;6.2" aria-label="Paste readings"></textarea>'
   +'<div class="row" style="margin-top:6px"><button type="button" class="btn small" data-gp-loadpaste>Load pasted data</button><label class="checkline" style="padding:0"><input type="checkbox" data-gp-append> Add to existing readings instead of replacing</label></div>'
   +'<label class="f">Import a CSV or Excel file</label><input type="file" data-gp-import accept=".csv,.txt,.tsv,.xlsx,.xls" aria-label="Import CSV or Excel file">'
   +'</div>'
@@ -173,7 +173,7 @@ RENDER["graph-plotter"]=function(root){
   +'<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-gp-csv>Readings as CSV</button><button type="button" class="btn small" data-gp-sum>Calculation summary (.txt)</button></div>'
   +'<div class="status" data-status2></div></div>'
   +'<div class="panel"><details class="help" style="margin-top:0"><summary>Advanced settings</summary>'
-  +'<p class="kbd-note">Extra controls for log scales, error bars, more than one data series, transformed axes, detailed statistics and graph appearance. Most lab graphs do not need these.</p>'
+  +'<p class="kbd-note">Log scales, error bars, extra series, transformed axes, detailed statistics and appearance. Most lab graphs do not need these.</p>'
   +'<h3>Graph title &amp; appearance</h3>'
   +'<label class="f">Graph title</label><input type="text" data-gp-title placeholder="e.g. Load vs Extension">'
   +'<div class="row"><div><label class="f">Point size</label><input type="range" data-gp-psize min="2.5" max="8" step="0.5" value="4.5" aria-label="Point size"></div><div><label class="f">Line thickness</label><input type="range" data-gp-lwidth min="1" max="4" step="0.25" value="1.8" aria-label="Line thickness"></div></div>'
@@ -201,7 +201,7 @@ RENDER["graph-plotter"]=function(root){
   +'<div><label class="f">± value (same-for-all mode)</label><input type="number" step="any" inputmode="decimal" data-gp-errval placeholder="e.g. 0.2"></div></div>'
   +'<h3>Fit options &amp; statistics</h3>'
   +'<label class="checkline"><input type="checkbox" data-gp-origin> Fit through origin (0, 0)</label>'
-  +'<div class="row"><div><label class="f">Manual slope — two point numbers in the selected series</label><input type="text" data-gp-manual placeholder="e.g. 1 and 4 — leave blank for none"></div></div>'
+  +'<div class="row"><div><label class="f">Manual slope — point numbers in the selected series</label><input type="text" data-gp-manual placeholder="e.g. 1 and 4"></div></div>'
   +'<div data-gp-advstats style="margin-top:8px"></div>'
   +'</details></div>';
   const s=root.querySelector("[data-status]"),s2=root.querySelector("[data-status2]");
@@ -289,7 +289,7 @@ RENDER["graph-plotter"]=function(root){
         resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points plotted. Turn on the best-fit line to see the slope and equation.</p>';
       }
     });
-    if(!P.total)resHtml='<p class="empty-note">Enter at least two readings in Step 2 and your graph, slope and equation will appear here automatically.</p>';
+    if(!P.total)resHtml='<p class="empty-note">Enter at least two readings in Step 2 — your graph, slope and equation appear here.</p>';
     if(manualSlope!=null){advHtml+='<p style="margin:4px 0">Manual slope between points '+esc(mm[1])+" and "+esc(mm[2])+': <b>'+esc(gpFmt(manualSlope))+"</b></p>";lines.push("Manual slope (points "+mm[1]+"–"+mm[2]+") = "+gpFmt(manualSlope))}
     if(res.dropped)advHtml+='<p class="kbd-note">'+res.dropped+' point(s) cannot be shown on a log axis (value ≤ 0) and were skipped.</p>';
     if(P.invalid)advHtml+='<p class="kbd-note">'+P.invalid+' row(s) were incomplete or invalid for the chosen transform and were skipped.</p>';
