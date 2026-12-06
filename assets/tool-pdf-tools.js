@@ -149,7 +149,7 @@ RENDER["compress"]=function(root){
     +'<option value="small">Small — 110 DPI images</option>'
     +'<option value="target">Target size…</option></select>'
     +'<div data-targetwrap class="hidden"><label class="f">Target size</label><div class="row"><select data-preset><option value="204800">200 KB</option><option value="512000">500 KB</option><option value="1048576">1 MB</option><option value="2097152">2 MB</option><option value="custom">Custom…</option></select><span data-customwrap class="hidden" style="display:flex;gap:6px;align-items:center"><input type="number" data-customkb min="30" placeholder="KB" style="flex:1"><span>KB</span></span></div>'
-    +'<p class="kbd-note">Target-size mode re-renders pages as images until the file fits, trying higher quality first. Very small targets will look softer — the result tells you the settings used.</p></div>'
+    +'<p class="kbd-note">Re-renders pages as images until the file fits, trying higher quality first. Very small targets look softer.</p></div>'
     +outNameRow("Compressed_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Compress PDF</button></div></div>'
     +'<div class="status" data-status></div></div>';
@@ -342,11 +342,11 @@ RENDER["protect"]=function(root){
 /* ============ Unlock PDF ============ */
 RENDER["unlock"]=function(root){
   root.innerHTML='<div class="panel">'+pickPanelHTML(".pdf,application/pdf","Choose a PDF")
-    +'<div data-pwwrap class="hidden"><label class="f">Open password (only if the PDF asks for one)</label><input type="password" data-pw autocomplete="off"><p class="kbd-note">This tool never guesses or brute-forces passwords. Enter the correct password once and an unlocked copy is saved.</p></div>'
+    +'<div data-pwwrap class="hidden"><label class="f">Open password (only if the PDF asks for one)</label><input type="password" data-pw autocomplete="off"><p class="kbd-note">Never guesses or brute-forces passwords — enter the correct password once.</p></div>'
     +outNameRow("Unlocked_PDF","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Unlock PDF</button></div><div class="status" data-status></div></div>';
   const s=root.querySelector("[data-status]");let buf=null;
-  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}statusBox(s,"ok","Loaded "+esc(f.name)+". Tap Unlock — if the PDF needs an open password, a password box will appear.")};
+  const setF=async f=>{buf=await readBuf(f);try{assertPdfBytes(buf)}catch(e){buf=null;statusBox(s,"err",esc(e.message));return}statusBox(s,"ok","Loaded "+esc(f.name)+". Tap Unlock — a password box appears only if needed.")};
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
@@ -379,7 +379,7 @@ RENDER["unlock"]=function(root){
         const out=await qpdfRun(["--decrypt","/in.pdf","/out.pdf"],buf);
         unlProg.done();
         download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
-        statusBox(s,"ok","Unlocked copy saved — this PDF had an empty open password with owner restrictions; both are removed ("+fmtBytes(out.length)+").");
+        statusBox(s,"ok","Unlocked copy saved — empty open password and owner restrictions removed ("+fmtBytes(out.length)+").");
         goBtn.disabled=false;
         return;
       }catch(e){unlProg.fail();root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}

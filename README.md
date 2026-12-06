@@ -3,7 +3,9 @@
 A lightweight, installable toolbox for students and everyday productivity: PDF tools, document scanning, image editing and spreadsheet utilities. Offline-first, with no account required. Optional AI background removal uses an online service.
 
 **Live app:** https://babachuran.github.io/chirags-toolbox/
-**Current source version:** 1.3.2 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+**Current source version:** 1.3.3 · [Public releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Development changelog](CHANGELOG.md)
+
+**v1.3.3 adds:** Global UI cleanup across all 33 tools (concise copy + progressive disclosure), a redesigned Document Scanner, a fixed Delhi Metro map (auto-fit, collision-aware labels, Journey/Network modes, route diagram), a new Home (title, Quick Access with Edit, Recent Tools), a Tools catalogue with filter chips and one-line blurbs, redesigned Settings rows, and future-proof architecture (central registry, shared components, versioned preferences, resource packs — see ADDING_NEW_TOOLS.md). No new tools; no behaviour, fare, routing, data or default changes.
 
 **v1.3.2 fixes:** Delhi Metro dataset text moved to the bottom of the tool; the network map labels only the selected route's stations; Document Scanner draft checkboxes are compact and first-line aligned; Resume section overflow (•••) menu no longer clipped on collapsed sections.
 

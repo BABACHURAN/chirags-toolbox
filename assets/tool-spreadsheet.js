@@ -132,7 +132,7 @@ RENDER["compare"]=function(root){
         added.forEach(r=>rep.push([r+1,"Only in B",rb[r].map(cellStr).join(" | ")]));removed.forEach(r=>rep.push([r+1,"Only in A",ra[r].map(cellStr).join(" | ")]));
         download(new Blob([aoaToCsv(rep)],{type:"text/csv"}),smartName("Compare_Report","csv"));
       });
-      statusBox(s,"ok","Comparison complete — rows are matched by position (row 1 of A against row 1 of B, and so on).");
+      statusBox(s,"ok","Comparison complete — rows matched by position (row 1 ↔ row 1, and so on).");
     }catch(e){statusBox(s,"err","Compare failed: "+esc(e.message||e))}
   });
   const hf=takeHandoff("compare");if(hf){A=hf;root.querySelector("[data-pick-name]").textContent=hf.name;upd()}
@@ -149,7 +149,7 @@ RENDER["excel-pdf"]=function(root){
       +'<div><label class="f">Paper</label><select data-paper><option value="a4" selected>A4</option><option value="a3">A3</option><option value="letter">Letter</option><option value="legal">Legal</option></select></div></div>'
       +'<label class="checkline"><input type="checkbox" data-fit checked/> Fit columns to page width</label>'
       +'<label class="checkline"><input type="checkbox" data-pgnum checked/> Page numbers</label>'
-      +'<p class="kbd-note">The first row of each sheet is repeated as the header on every page. Values and basic layout are preserved; charts, images and macros in the workbook cannot be reproduced.</p>'
+      +'<p class="kbd-note">The first row repeats as the header on every page. Charts, images and macros cannot be reproduced.</p>'
       +outNameRow("Spreadsheet","pdf")
       +'<div style="margin-top:14px"><button class="btn primary block" data-go>Create PDF</button></div><div class="status" data-st2></div>';
     body.innerHTML=h;
@@ -199,7 +199,7 @@ RENDER["tagbag"]=function(root){
   root.innerHTML='<div class="panel"><h2>1 · Audit file</h2>'+pickPanelHTML(".csv,.xlsx,.xls","Choose the audit CSV / Excel")
     +'<div class="status" data-status></div><div data-extract></div></div>'
     +'<div class="panel hidden" data-step2><h2>2 · Import weights (optional)</h2>'
-    +'<p class="kbd-note">Already have a TAG_BAG.xlsx? Import it and weights are matched by Tag No. Or paste pairs below — one per line: <i>785360&nbsp;&nbsp;25.5</i> (tab, comma or space separated).</p>'
+    +'<p class="kbd-note">Already have a TAG_BAG.xlsx? Import it — weights match by Tag No. Or paste pairs below, one per line.</p>'
     +pickPanelHTML(".xlsx,.xls,.csv","Choose an existing TAG_BAG file")
     +'<label class="f">Paste tag–weight pairs</label><textarea data-paste rows="3" placeholder="785360, 25.5&#10;785361, 31.0"></textarea>'
     +'<div style="margin-top:10px"><button class="btn" data-apply-paste>Apply pasted weights</button></div>'
@@ -233,7 +233,7 @@ RENDER["tagbag"]=function(root){
       tags=[...map.values()].sort((a,b)=>a.tag-b.tag);
       if(!tags.length)throw new Error("No tags found in the Tag/Bag column.");
       const tea=tags.filter(x=>x.type==="Tea").length;
-      statusBox(s1,"ok","Extracted <b>"+tags.length+" unique tags</b> — "+tea+" Tea, "+(tags.length-tea)+" Non-Tea, sorted by tag number. Now enter the physical weights below.");
+      statusBox(s1,"ok","Extracted <b>"+tags.length+" unique tags</b> — "+tea+" Tea, "+(tags.length-tea)+" Non-Tea. Now enter the physical weights below.");
       root.querySelector("[data-step2]").classList.remove("hidden");
       root.querySelector("[data-step3]").classList.remove("hidden");
       renderTable();
@@ -406,7 +406,7 @@ RENDER["tagbag"]=function(root){
     if(v&&v.warn&&!warnedOnce){warnedOnce=true;statusBox(s3,"info",esc(v.warn)+" Tap the same button again to continue.");return}
     warnedOnce=false;
     const tbProg=createProgress(s3);
-    tbProg.start({stage:"Building workbook — "+tags.length+" tags…"});tbProg.indeterminate("Building workbook — "+tags.length+" tags, exact TAG_BAG format…");
+    tbProg.start({stage:"Building workbook — "+tags.length+" tags…"});tbProg.indeterminate("Building workbook — "+tags.length+" tags…");
     try{const blob=await buildWorkbook();
       tbProg.done();
       if(share){await shareOrDownload(blob,outName(root,"xlsx"));statusBox(s3,"ok","Ready to share.")}

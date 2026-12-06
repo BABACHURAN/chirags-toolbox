@@ -38,7 +38,7 @@ const RS_TEMPLATES=[
    blurb:"Prominent header, executive summary set larger, thick header rule, leadership emphasis."},
   {id:"graduate",name:"Graduate",cols:1,font:"helvetica",accent:"#1f4e79",nameSize:20,order:["education","skills","projects"],
    use:"Fresh graduates and internship seekers with limited work experience.",
-   blurb:"Education, skills and projects first; compact density aimed at one balanced page with no empty space."},
+   blurb:"Education, skills and projects first; compact, aimed at one page."},
   {id:"contemporary",name:"Contemporary",cols:2,font:"helvetica",accent:"#6b3f22",nameSize:20,order:null,atsRisk:true,
    use:"Direct applications to a person (email, portfolio, campus) where design helps and no ATS is in the way.",
    blurb:"Two columns — narrow sidebar for contact, skills and languages, main column for the rest."}
@@ -733,7 +733,7 @@ RENDER["resume"]=function(root){
       +inp("portfolio","Portfolio / website URL","url","https://example.com")
       +'</div>'
       +'<label class="f rs-f full"><span>Other links (one per line)</span><textarea data-field="links" rows="2" maxlength="2000" placeholder="https://…">'+esc((p.links||[]).join("\n"))+'</textarea></label>'
-      +'<p class="kbd-note">Saved only when you choose Save in the Profiles tab. Nothing here is uploaded.</p>'
+      +'<p class="kbd-note">Saved only when you tap Save in Profiles. Nothing here is uploaded.</p>'
       +'</div></div>';
   }
   function itemHTML(sec,it,idx){
@@ -796,8 +796,9 @@ RENDER["resume"]=function(root){
     const el=q('[data-panel="edit"]');
     const kindsLeft=Object.keys(RS_KINDS).filter(k=>k!=="summary"&&k!=="custom"&&!model.sections.some(s=>s.kind===k));
     el.innerHTML='<div class="panel"><h2>Edit</h2>'
-      +(isSample?'<div class="rs-sample" role="note"><b>Sample resume — replace with your details.</b><span>Fictional example data, so templates preview right away.</span><button type="button" class="btn small" data-act="sample-clear">Start blank</button></div>':"")
-      +'<p class="kbd-note">PDF text uses built-in Latin fonts only (A–Z, accented Latin letters, common punctuation). Hindi / Devanagari and other non-Latin scripts cannot appear in the exported PDF — keep them out of the PDF fields or use transliteration. Your editor text is never changed or lost because of this.</p>'
+      +(isSample?'<div class="rs-sample" role="note"><b>Sample resume — fictional data. Replace it with your details.</b><button type="button" class="btn small" data-act="sample-clear">Start blank</button></div>':"")
+      +'<p class="kbd-note">PDF text uses Latin fonts only — Hindi / Devanagari and other non-Latin scripts cannot appear in the exported PDF. Use transliteration.</p>'
+      +'<details class="help"><summary>More about PDF fonts</summary><p>Built-in Latin fonts cover A–Z, accented Latin letters and common punctuation. Your editor text is never changed or lost because of this.</p></details>'
       +'<div class="row"><label class="grow">Template<select data-template aria-label="Template">'
       +RS_TEMPLATES.map(t=>'<option value="'+t.id+'"'+(model.template===t.id?" selected":"")+'>'+esc(t.name)+'</option>').join("")+'</select></label>'
       +'<label class="grow">Paper<select data-paper aria-label="Paper size"><option value="a4"'+(model.paper==="a4"?" selected":"")+'>A4</option><option value="letter"'+(model.paper==="letter"?" selected":"")+'>US Letter</option></select></label>'
@@ -828,7 +829,7 @@ RENDER["resume"]=function(root){
       +'<p><b>Achievements:</b> what you did, how, and what changed — add a number when it is real (marks, students taught, users, time saved).</p>'
       +'<p><b>Projects:</b> problem → what you built → result. Name the tools you actually used.</p>'
       +'<p><b>Freshers / internships:</b> lead with education, projects and skills. Coursework, labs and class projects count when they are real work.</p>'
-      +'<p><b>Education &amp; skills:</b> degree, institution, dates, CGPA only if it helps. Group skills (Technical, Tools, Languages) — never use percentage skill bars; they imply a measurement that does not exist.</p>'
+      +'<p><b>Education &amp; skills:</b> degree, institution, dates, CGPA only if it helps. Group skills — never use percentage skill bars.</p>'
       +'<p>Only include facts you can verify. Nothing here invents qualifications for you.</p></details></div>';
   }
 
@@ -844,7 +845,7 @@ RENDER["resume"]=function(root){
     const el=q('[data-panel="templates"]');
     const hash=rsDataHash(model);
     if(RS_TEMPLATES.some(t=>!gal.cache[t.id+"|"+hash]))gal.built=false;
-    el.innerHTML='<div class="panel"><h2>Templates</h2><p class="kbd-note">Previews below are real renders of the actual PDF engine using fictional sample data — not mockups. Pick a card to use it.</p>'
+    el.innerHTML='<div class="panel"><h2>Templates</h2><p class="kbd-note">Previews are real renders of the PDF engine using fictional sample data. Tap a card to use it.</p>'
       +'<div class="rs-tpl-grid">'+RS_TEMPLATES.map(t=>'<button type="button" class="rs-tpl'+(model.template===t.id?" sel":"")+'" data-tpl-pick="'+t.id+'" aria-pressed="'+(model.template===t.id)+'">'
         +'<span data-tplcanvas="'+t.id+'"><span class="rs-empty">Rendering…</span></span>'
         +(model.template===t.id?'<span class="rs-selmark">'+rsIcon("check",15)+'</span>':"")
@@ -916,7 +917,7 @@ RENDER["resume"]=function(root){
   function renderPreviewShell(){
     const el=q('[data-panel="preview"]');
     el.innerHTML='<div class="panel"><h2>Preview</h2>'
-      +'<p class="kbd-note">This is the actual PDF that will be downloaded, rendered with pdf.js. White paper in both themes.</p>'
+      +'<p class="kbd-note">This is the actual PDF you will download. White paper in both themes.</p>'
       +'<div class="rs-pvbar"><button type="button" class="rs-icobtn bordered" data-act="pv-prev" aria-label="Previous page">‹</button>'
       +'<span data-pvpage style="font-size:14.5px;font-weight:600">—</span>'
       +'<button type="button" class="rs-icobtn bordered" data-act="pv-next" aria-label="Next page">›</button>'
@@ -925,7 +926,7 @@ RENDER["resume"]=function(root){
       +'<button type="button" class="btn" data-download-pdf>'+rsIcon("download",16)+' Download PDF</button></div>'
       +'<div class="rs-pvwrap" data-preview aria-label="Resume page preview"></div>'
       +'<div data-fallback class="kbd-note"></div></div>'
-      +'<div class="panel"><h2>ATS &amp; writing checks</h2><p class="kbd-note">Suggestions only — no score is calculated and no outcome is guaranteed. Applicant tracking systems vary.</p><ul class="rs-check" data-check></ul></div>';
+      +'<div class="panel"><h2>ATS &amp; writing checks</h2><p class="kbd-note">Suggestions only — no score is calculated and no outcome is guaranteed.</p><ul class="rs-check" data-check></ul></div>';
     pv.page=1;
   }
   function renderChecks(){
@@ -1030,7 +1031,7 @@ RENDER["resume"]=function(root){
   function renderProfiles(){
     const el=q('[data-panel="profiles"]');
     el.innerHTML='<div class="panel"><h2>Profiles</h2>'
-      +'<p class="kbd-note">Profiles are stored only on this device, only when you save. JSON backups contain your personal information — keep them private.</p>'
+      +'<p class="kbd-note">Profiles stay on this device, saved only when you choose. JSON backups contain your personal information — keep them private.</p>'
       +'<div data-profile-list></div>'
       +'<label class="f">Profile name<input data-profile-name maxlength="80" placeholder="e.g. Internship application"></label>'
       +'<label class="f">Saved profiles<select data-profiles aria-label="Saved profiles"></select></label>'
@@ -1044,7 +1045,7 @@ RENDER["resume"]=function(root){
       +'<button type="button" class="btn" data-backup>Export JSON</button>'
       +'<button type="button" class="btn" data-import>Import JSON</button>'
       +'<input type="file" accept=".json,application/json" data-file class="hidden"></div>'
-      +'<p class="kbd-note">Settings → Privacy &amp; data → Clear Saved Profiles deletes every profile here (storage key <code>ptb-resume-profiles</code>).</p>'
+      +'<p class="kbd-note">Settings → Privacy &amp; data → Clear Saved Profiles deletes every profile here.</p>'
       +'</div>';
     listProfiles();
   }
@@ -1075,7 +1076,7 @@ RENDER["resume"]=function(root){
     if(!keep){const t=q('[data-tab="'+name+'"]');if(t)t.scrollIntoView({block:"nearest"})}
   }
   /* ---------- shell ---------- */
-  root.innerHTML='<div class="panel rs-top"><div><h2 style="margin:0">Resume / CV Builder</h2><p class="kbd-note" style="margin:4px 0 0">Build a text-based resume locally. Save a profile only if you choose. No guaranteed ATS score.</p></div>'
+  root.innerHTML='<div class="panel rs-top"><div><h2 style="margin:0">Resume / CV Builder</h2><p class="kbd-note" style="margin:4px 0 0">Build a text-based resume locally — saving a profile is optional. No guaranteed ATS score.</p></div>'
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="rs-pages" data-pages></span><button type="button" class="btn primary" data-export>'+rsIcon("download",16)+' Download PDF</button></div></div>'
     +'<div class="edtabs" role="tablist" aria-label="Resume sections">'
     +'<button type="button" class="edtab" data-tab="edit" role="tab" aria-selected="true">Edit</button>'

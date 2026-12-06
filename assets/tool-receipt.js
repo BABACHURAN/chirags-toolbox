@@ -26,7 +26,7 @@ RENDER["receipt"]=function(root){
     +'<div class="row"><div><label class="f">Amount (₹)</label><input type="number" data-amt min="0" step="any" placeholder="0"></div>'
     +'<div><label class="f">Payment mode</label><select data-mode><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option></select></div>'
     +'<div><label class="f">Received by</label><input type="text" data-by value="Chirag Jaiswal"></div></div>'
-    +'<label class="f">Amount in words</label><input type="text" data-words placeholder="Auto-filled from the amount — you can edit it">'
+    +'<label class="f">Amount in words</label><input type="text" data-words placeholder="Auto-filled — you can edit it">'
     +'<label class="f">Note (optional)</label><input type="text" data-note placeholder="">'
     +outNameRow("Fee_Receipt","pdf")
     +'<div style="margin-top:14px"><button class="btn primary block" data-go>Create receipt PDF</button></div><div class="status" data-status></div></div>';

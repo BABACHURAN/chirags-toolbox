@@ -79,7 +79,7 @@ RENDER["background-remover"]=function(root){
  +'<div class="panel hidden" data-selected>'
  +'<img data-selimg class="br-selimg" alt="Selected photo">'
  +'<div class="br-filemeta"><span class="br-fname" data-fname></span><span data-fmeta></span></div>'
- +'<p class="br-note">Removes the background online via Cloudflare — a quick bot check runs first, and your photo is sent only when you tap Remove background.</p>'
+ +'<p class="br-note">Removes the background online via Cloudflare — a bot check runs first, and your photo is sent only when you tap Remove background.</p>'
  +'<button type="button" class="btn primary block big" data-remove>Remove Background</button>'
  +'<div class="row" style="margin-top:10px"><button type="button" class="btn" data-change>Change Photo</button>'
  +'<button type="button" class="btn" data-remove-photo>Remove Photo</button></div>'
@@ -141,7 +141,7 @@ RENDER["background-remover"]=function(root){
  +'<button type="button" data-brushmode="none" aria-pressed="true">Off</button>'
  +'<button type="button" data-brushmode="erase" aria-pressed="false">Erase</button>'
  +'<button type="button" data-brushmode="restore" aria-pressed="false">Restore</button></div>'
- +'<p class="br-hint">Erase removes subject pixels. Restore brings back the original photo underneath — it never invents pixels.</p>'
+ +'<p class="br-hint">Erase removes subject pixels. Restore brings back the original underneath — it never invents pixels.</p>'
  +'<label class="f">Brush diameter <span data-sizev>35</span></label>'
  +'<input type="range" data-size min="5" max="150" value="35" aria-label="Brush diameter">'
  +'<label class="f">Brush hardness <span data-hardv>75%</span></label>'
@@ -325,7 +325,7 @@ RENDER["background-remover"]=function(root){
   q("fmeta").textContent=w+" × "+h+" · "+fmtBytes(f.size)+(w!==image.width||h!==image.height?" · reduced for memory safety":"");
   q("upload").classList.add("hidden");q("selected").classList.remove("hidden");q("editor").classList.remove("hidden");
   setTab("background");setSel("brush","none");oldSettings=settings();syncSegs();
-  status("Photo ready: "+w+" × "+h+(w!==image.width||h!==image.height?" (reduced for memory safety).":".")+" No upload yet.","ok");schedule()}
+  status("Photo ready: "+w+" × "+h+(w!==image.width||h!==image.height?" (reduced for memory).":".")+" No upload yet.","ok");schedule()}
  catch(e){if(n===generation&&!dead)status(e.message,"err")}
  finally{dispose(image);if(n===generation&&!dead){busy=false;controls()}}}
  function clearPhoto(){const n=++generation;stop();ready=false;removed=false;clearHistory();dispose(bg);bg=null;
@@ -346,7 +346,7 @@ RENDER["background-remover"]=function(root){
 
  /* ---- background removal: the ONE cloud step (unchanged flow) ---- */
  q("remove").onclick=()=>{if(!ready||busy||dead||stroke)return;
-  confirmSheet("Send this photo for background removal?","A quick bot check runs first, then this photo is uploaded to Cloudflare for AI background removal. The token is single-use and never stored. Editing and export stay on this device.","Send photo",()=>{runRemoval()})};
+  confirmSheet("Send this photo for background removal?","A bot check runs first, then this photo is uploaded to Cloudflare for AI background removal. The token is single-use and never stored. Editing and export stay on this device.","Send photo",()=>{runRemoval()})};
  async function runRemoval(){const n=++generation;busy=true;controls();setProg("Preparing photo…",15);
   let cut=null;session=cloudVerifySession();abort=new AbortController();
   try{
@@ -365,7 +365,7 @@ RENDER["background-remover"]=function(root){
    const x=mask.getContext("2d");x.clearRect(0,0,mask.width,mask.height);x.drawImage(cut,0,0,mask.width,mask.height);
    initial.getContext("2d").clearRect(0,0,mask.width,mask.height);initial.getContext("2d").drawImage(mask,0,0);
    removed=true;clearHistory();hideProg();
-   status("Background removed. AI response: "+cut.width+" × "+cut.height+". Local editing is ready.","ok");
+   status("Background removed ("+cut.width+" × "+cut.height+"). Local editing is ready.","ok");
    setTab("refine");schedule()}
   catch(e){if(!dead&&n===generation){const m={"rate-limit":"Too many requests. Try again later.","blocked":"Verification could not load. No photo uploaded.","failed":"Verification failed. No photo uploaded.","expired":"Verification expired. Try again.","timeout":"Request timed out.","verify-timeout":"Verification timed out.","cancelled":"Cancelled.","network":"Network request failed."};status(m[e.cloudCode]||e.message,"err")}}
   finally{dispose(cut);if(n===generation&&!dead){if(session)session.cleanup();session=null;abort=null;busy=false;hideProg();controls()}}};
@@ -429,7 +429,7 @@ RENDER["background-remover"]=function(root){
    return {blob:out,over:over,w:w,h:h,t:t,target:target}}
   finally{releaseCanvas(c)}}
  function exportNote(r,downloaded){const fmt=r.t.split("/")[1].toUpperCase();let msg=fmtBytes(r.blob.size)+" — "+r.w+" × "+r.h+" "+fmt;
-  if(r.target>0){if(r.over)msg+=r.t==="image/png"?" — target "+Math.round(r.target/1024)+" KB not reached. PNG has no quality setting; try JPEG or WebP, or a smaller size. Dimensions unchanged.":" — target "+Math.round(r.target/1024)+" KB not reached; this is the smallest quality allows. Dimensions unchanged.";else msg+=" — within target "+Math.round(r.target/1024)+" KB."}
+  if(r.target>0){if(r.over)msg+=r.t==="image/png"?" — target "+Math.round(r.target/1024)+" KB not reached. PNG has no quality setting; try JPEG/WebP or a smaller size. Dimensions unchanged.":" — target "+Math.round(r.target/1024)+" KB not reached; this is the smallest quality allows. Dimensions unchanged.";else msg+=" — within target "+Math.round(r.target/1024)+" KB."}
   else msg+=downloaded?" — exported.":" — ready to download.";
   return msg}
  async function runExport(downloadIt){if(!ready||busy||dead||stroke)return;busy=true;controls();const n=++generation;

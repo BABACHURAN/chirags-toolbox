@@ -105,7 +105,7 @@ RENDER["frontpage"]=function(root){
     +'<div><label class="f">Border thickness (pt)</label><input type="number" data-fp-set="borderW" min="0" max="6" step="0.5" value="2"></div></div>'
     +'<div class="row"><div><label class="f">Page margin (mm)</label><input type="number" data-fp-set="marginMm" min="10" max="32" value="20"></div>'
     +'<div><label class="f">Spacing</label><input type="range" data-fp-set="spacing" min="0.6" max="1.8" step="0.05" value="1" aria-label="Spacing"></div></div>'
-    +'<h3>Logo</h3><label class="f">College / university logo (optional, stays on this device)</label><input type="file" data-fp-logo accept="image/*" aria-label="Choose logo image">'
+    +'<h3>Logo</h3><label class="f">Logo (optional, stays on this device)</label><input type="file" data-fp-logo accept="image/*" aria-label="Choose logo image">'
     +'<div class="row"><div><label class="f">Logo size (% of page width)</label><input type="range" data-fp-set="logoSize" min="8" max="40" value="22" aria-label="Logo size percent"></div>'
     +'<div><label class="f">Logo position</label><select data-fp-set="logoPos" aria-label="Logo position"><option value="top-center">Top centre</option><option value="top-left">Top left corner</option><option value="top-right">Top right corner</option></select></div></div>'
     +'<div data-fp-logoprev></div>'
@@ -117,7 +117,7 @@ RENDER["frontpage"]=function(root){
     +'<label class="f">Saved profiles</label><select data-fp-profilesel aria-label="Saved profiles"><option value="">— none —</option></select>'
     +'<p class="kbd-note">Profiles are only read or written while the box above is ticked.</p></div>'
     +'<div class="panel"><h2>Live A4 preview</h2><div data-fp-pagewrap style="max-width:520px;margin:0 auto"><div data-fp-page style="position:relative;width:100%;aspect-ratio:210/297;background:#fff;color:#111;border:1px solid var(--line);overflow:hidden"></div></div>'
-    +'<p class="kbd-note">Fonts are standard system / PDF fonts (Times, Helvetica, Courier) — nothing is downloaded. Hindi / Devanagari text renders with your device fonts; in the PDF it is drawn as a high-resolution image page so it stays correct offline.</p>'
+    +'<p class="kbd-note">Standard system / PDF fonts only — nothing is downloaded. Hindi text renders with your device fonts; in the PDF it becomes a high-resolution image page.</p>'
     +outNameRow("Assignment_Front_Page","pdf")
     +'<div class="row" style="margin-top:14px"><button type="button" class="btn primary" data-fp-pdf>Download A4 PDF</button><button type="button" class="btn" data-fp-png>Download PNG (300 DPI)</button></div>'
     +'<div class="status" data-status></div></div>';
@@ -209,7 +209,7 @@ RENDER["frontpage"]=function(root){
        The logo itself is kept as a data URL in memory either way. */
     rd.onload=()=>{state.logo=rd.result;state.logoType=f.type;
       const img=new Image();img.onload=()=>{logoImg=img;renderPreview()};img.src=state.logo;
-      g("logoprev").innerHTML='<p class="kbd-note">Logo added ('+fmtBytes(f.size)+'). It is kept in memory only, unless you save it inside a profile below.</p>';
+      g("logoprev").innerHTML='<p class="kbd-note">Logo added ('+fmtBytes(f.size)+'). Kept in memory only, unless saved in a profile.</p>';
       g("logo").value="";};
     rd.onerror=()=>{g("logo").value=""};
     rd.readAsDataURL(f);
@@ -362,7 +362,7 @@ RENDER["frontpage"]=function(root){
       }
       prog.done();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
-      statusBox(s,"ok","Print-ready A4 PDF downloaded — no toolbox branding or watermark on the cover."+(hindi?" Hindi text was rendered with your device fonts as a high-resolution image page, because standard PDF fonts cannot embed Devanagari.":" Text stays selectable vector text."));
+      statusBox(s,"ok","Print-ready A4 PDF downloaded — no branding or watermark."+(hindi?" Hindi text rendered as a high-resolution image page (standard PDF fonts can't embed Devanagari).":" Text stays selectable."));
     }catch(e){prog.fail();statusBox(s,"err","PDF export failed: "+esc(e.message||e))}
     endHeavy(hv);
   });
@@ -375,7 +375,7 @@ RENDER["frontpage"]=function(root){
       const bl=await new Promise(r=>cv.toBlob(r,"image/png"));releaseCanvas(cv);
       prog.done();
       download(bl,smartName((state.fields.student||"Front_Page").replace(/\s+/g,"_"),"png"));
-      statusBox(s,"ok","PNG downloaded at 2480 × 3508 px (300 DPI A4) — no branding on the image.");
+      statusBox(s,"ok","PNG downloaded — 2480 × 3508 px (300 DPI A4), no branding.");
     }catch(e){prog.fail();statusBox(s,"err","PNG export failed: "+esc(e.message||e))}
     endHeavy(hv);
   });

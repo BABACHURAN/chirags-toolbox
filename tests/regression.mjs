@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.3.2', /APP_VERSION\s*=\s*"1\.3\.2"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.2'));
+check('APP_VERSION 1.3.3', /APP_VERSION\s*=\s*"1\.3\.3"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.3'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -106,8 +106,8 @@ check('metro map labels only on-route stations', metroSrc.includes("(on?'<text")
 check('metro stale selection invalidated on edit', metroSrc.includes('resolveSelection(inp.value,cur)===null') && metroSrc.includes('setter(null)'));
 check('metro findRoute re-validates stored ids', metroSrc.includes('fromId=resolveSelection(') && metroSrc.includes("isn't selected"));
 check('metro resolveSelection exposed to test hook', metroSrc.includes('resolveSelection:resolveSelection'));
-check('metro map zoom state initialised on first render', metroSrc.includes('if(!viewBox) viewBox='));
-check('app.css link versioned', /href="assets\/app\.css\?v=1\.3\.2"/.test(index));
+check('metro map zoom state initialised on first render', metroSrc.includes('if(!viewBox){const f=fitBoundsForMode()'));
+check('app.css link versioned', /href="assets\/app\.css\?v=1\.3\.3"/.test(index));
 check('sw serves shell from cache (canonical/versioned fallback)', sw.includes("SHELL.includes(rel)") && sw.includes("'?v=' + VERSION"));
 check('sw manifest network-first with cache fallback', sw.includes("rel === 'manifest.webmanifest'") && sw.includes('Offline — manifest not cached yet'));
 check('sw worker script never cached', sw.includes("if (rel === 'sw.js')"));
@@ -122,6 +122,57 @@ const resumeSrc = read('assets/tool-resume.js');
 check('resume menu-open lifts section clipping', resumeSrc.includes('.rs-sec.menu-open{overflow:visible}'));
 check('resume menu-open class applied when open', resumeSrc.includes('menu-open'));
 check('resume menu button reports expanded state', resumeSrc.includes("aria-expanded=\"'+(menuOpen===sec.id)+'\""));
+
+// v1.3.3: global copy cleanup, Scanner redesign, Metro map modes + collision-aware
+// labels, catalogue cards.
+const scannerSrc = read('assets/tool-scanner.js');
+check('scanner label Save scan draft', scannerSrc.includes('Save scan draft'));
+check('scanner label Delete draft after export', scannerSrc.includes('Delete draft after export'));
+check('scanner autoclear hidden until draft on', scannerSrc.includes('data-draft-autoclear-wrap') && scannerSrc.includes('syncDraftAutoWrap'));
+check('scanner gallery hint one line', scannerSrc.includes('Select multiple photos to add pages.'));
+check('scanner quality concise', scannerSrc.includes('Fast · 720p') && scannerSrc.includes('Balanced · 1080p') && scannerSrc.includes('Ultra · 4K'));
+check('scanner draft detail in expandable', scannerSrc.includes('About scan drafts'));
+check('scanner quality detail in expandable', scannerSrc.includes('About scan quality'));
+check('scanner long draft text gone', !scannerSrc.includes('Keep a draft of this scan on this device — restore it here'));
+check('metro map modes route + network', metroSrc.includes('data-mapmode="route"') && metroSrc.includes('data-mapmode="network"'));
+check('metro map auto-fit route bounds', metroSrc.includes('function routeBounds') && metroSrc.includes('function fitBoundsForMode'));
+check('metro map collision-aware labels', metroSrc.includes('collision-aware label layout'));
+check('metro map zoom-dependent label tiers', metroSrc.includes('function labelTier') && metroSrc.includes('function applyLabelTiers'));
+check('metro map viewBox built from bounds array', metroSrc.includes('viewBox=[f.minX,f.minY,f.maxX-f.minX,f.maxY-f.minY]'));
+check('scanner autoclear uses hidden class (checkline overrides [hidden])', scannerSrc.includes("classList.toggle('hidden'"));
+check('metro map zoom clamped', metroSrc.includes('function clampViewBox'));
+check('metro sources in expandable details', metroSrc.includes('data-metro-sources') && metroSrc.includes('Data &amp; sources'));
+check('metro long names abbreviated when needed', metroSrc.includes('Raj.') || metroSrc.includes('abbrev'));
+check('catalogue category cards grid', index.includes('cat-grid') && index.includes('>Categories</div>') && index.includes('cat-chev'));
+check('catalogue category view state', index.includes('homeCatView'));
+check('catalogue tool rows compact', read('assets/app.css').includes('.tool-row'));
+/* v1.3.3 mockup: Home (New UI), Tools Catalogue, Metro Journey, Settings (New) */
+check('home title block', index.includes('home-title') && index.includes('Chirag&rsquo;s Toolbox') && index.includes('offline tools for study, work'));
+check('home quick access edit', index.includes('Quick Access') && index.includes('data-qa-edit') && index.includes('data-qa-remove'));
+check('home recent tools clear', index.includes('Recent Tools') && index.includes('data-clear-recent'));
+check('tools chips short labels', index.includes('short:"PDF"') && index.includes('short:"Excel"') && index.includes('short:"Study"') && index.includes('short:"Travel"'));
+check('tools heading All Tools (N)', index.includes('All Tools ("+TOOLS.length+")'));
+check('tool blurbs short', (()=>{const m=[...index.matchAll(/blurb:"([^"]+)"/g)];return m.length>=26&&m.every(x=>x[1].length<=55)})());
+check('tool rows use blurb', index.includes('t.blurb'));
+check('metro journey/network seg at top', metroSrc.includes('data-mapmode="route"') && metroSrc.includes('Journey') && metroSrc.includes('Network') && metroSrc.includes('metro-modeseg'));
+check('metro timeline inputs', metroSrc.includes('metro-journey') && metroSrc.includes('metro-rail') && metroSrc.includes('metro-swap'));
+check('metro stats row', metroSrc.includes('metro-stats') && metroSrc.includes('Stations') && metroSrc.includes('Changes') && metroSrc.includes('Fare'));
+check('metro route diagram', metroSrc.includes('metro-diagram') && metroSrc.includes('function diagramHTML'));
+check('metro route details heading', metroSrc.includes('Route details'));
+check('metro fit route button', metroSrc.includes('Fit Route'));
+check('metro network hides labels', metroSrc.includes('if(!inRoute){tx.style.display="none";return;}'));
+check('settings header card', index.includes('set-about-card') && index.includes('setVersionLine') && index.includes('setCheck'));
+check('settings icon rows', index.includes('set-summary') && index.includes('set-ic') && index.includes('set-chev'));
+check('settings home & navigation group', index.includes('Home &amp; Navigation'));
+check('settings tool preferences group', index.includes('Tool Preferences'));
+check('settings help & diagnostics group', index.includes('Help & Diagnostics'));
+/* v1.3.3 architecture: versioned prefs, toast, resource packs */
+check('prefs schema versioned', index.includes('PREFS_SCHEMA_VERSION=1') && index.includes('function migratePrefs') && index.includes('ptb-prefs-version'));
+check('toast component', index.includes('function showToast') && read('assets/app.css').includes('.toast'));
+check('resource packs registry', index.includes('const RESOURCE_PACKS=') && index.includes('function resourcePackFiles') && index.includes('resourcePackFiles("core")'));
+check('manifest generator enforces pack files', read('tools/generate-manifest.mjs').includes('RESOURCE_PACKS') && read('tools/generate-manifest.mjs').includes('no SHA-256'));
+check('help expandables present', (index.match(/<details class="help"/g) || []).length >= 1 && scannerSrc.includes('<details class="help"'));
+check('no long scanner intro paragraph', !scannerSrc.includes('Gallery tip: long-press one photo'));
 // Independent shortest-distance routing over the dataset (not the tool module)
 function metroDj(from, to) {
   const seg = (a, b) => MD.segments[a + '>' + b] || MD.segments[b + '>' + a] || null;
@@ -187,8 +238,8 @@ for (const [name, needle] of [
   ['metro tool module', 'delhi-metro'],
   ['metro saved journeys keys', 'ptb-metro-favs'],
   ['resume fictional sample', 'RS_SAMPLE'],
-  ['resume sample banner', 'Sample resume — replace with your details'],
-  ['resume template gallery real previews', 'Previews below are real renders'],
+  ['resume sample banner', 'Sample resume — fictional data. Replace it with your details'],
+  ['resume template gallery real previews', 'Previews are real renders of the PDF engine'],
   ['background remover tabbed editor', 'data-brush'],
   ['background remover tiled brush history', 'tiled'],
 ]) check('feature: ' + name, featureHaystack.includes(needle));

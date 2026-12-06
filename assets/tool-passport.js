@@ -263,7 +263,8 @@ RENDER["passport-photo"]=function(root){
   +'<p class="kbd-note" data-fileinfo>No photo chosen yet. You can also drag &amp; drop a photo onto the editor below.</p>'
   +'<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px">'
   +'<b>Optional: remove the background (online)</b>'
-  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Remove background first runs a quick Cloudflare bot check (Turnstile — it may show a short challenge in the box below), and only after that check passes is this photo uploaded to your Cloudflare Worker for AI processing. The verification token is single-use and is never stored. Keeping the original stays fully on-device. The photo is sent only when you tap the button below — never automatically — and this app never stores it.</p>'
+  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Only tapping Remove background below sends this photo online — after a quick bot check — for AI processing. The app never stores your photo, and keeping the original stays fully on-device.</p>'
+  +'<details class="help"><summary>How the online step works</summary><p>Remove background first runs a Cloudflare bot check (Turnstile — it may show a short challenge in the box below), and only after that check passes is this photo uploaded to your Cloudflare Worker. The verification token is single-use and is never stored.</p></details>'
   +'<div class="row"><button type="button" class="btn primary" data-remove-bg disabled>Remove background</button>'
   +'<button type="button" class="btn danger hidden" data-cancel-bg>Cancel</button></div>'
   +'<div data-turnstile class="hidden" style="margin-top:10px" role="group" aria-label="Cloudflare bot verification challenge"></div>'
@@ -283,7 +284,7 @@ RENDER["passport-photo"]=function(root){
   +'<p class="kbd-note hidden" data-transnote>Transparent background: JPG and PDF downloads flatten it to white — download PNG to keep the transparency.</p>'
   +'<div data-editorwrap style="margin-top:10px;text-align:center">'
   +'<canvas data-editor width="660" height="849" tabindex="0" role="img" aria-label="Photo editor preview. Drag to move the photo; arrow keys move it too." style="max-width:min(100%,380px);width:100%;height:auto;border:1px solid var(--line);border-radius:8px;touch-action:none;background:#fff"></canvas></div>'
-  +'<p class="kbd-note">Drag the photo to position it. The dashed oval and eye line are a framing guide only — they are never printed.</p>'
+  +'<p class="kbd-note">Drag to position it. The dashed oval and eye line are a framing guide only — never printed.</p>'
   +'<div class="row"><div><label class="f">Zoom <span data-zoomv>100%</span></label><input type="range" data-zoom min="100" max="400" value="100" aria-label="Zoom"></div>'
   +'<div><label class="f">Tilt <span data-rotv>0°</span></label><input type="range" data-rot min="-30" max="30" value="0" step="0.5" aria-label="Fine rotation in degrees"></div></div>'
   +'<div class="row" style="margin-top:6px"><button type="button" class="btn small" data-rotl aria-label="Rotate 90 degrees left">⟲ 90°</button>'
@@ -300,7 +301,7 @@ RENDER["passport-photo"]=function(root){
   +'<option value="custom">Custom size…</option></select>'
   +'<div data-customsize class="hidden"><div class="row"><div><label class="f">Width (mm)</label><input type="number" data-cw min="10" max="100" step="0.1" value="35"></div>'
   +'<div><label class="f">Height (mm)</label><input type="number" data-ch min="10" max="100" step="0.1" value="45"></div></div></div>'
-  +'<p class="kbd-note">Sizes are exact physical millimetres. Requirements differ by document and country — check the official size for your passport, visa or exam form before printing.</p>'
+  +'<p class="kbd-note">Sizes are exact millimetres — check the official size for your passport, visa or exam form before printing.</p>'
   +'<div class="status" data-status3></div></div>'
   /* ---------- 4 · print sheet ---------- */
   +'<div class="panel"><h2>4 · Print sheet &amp; downloads</h2>'
@@ -324,7 +325,7 @@ RENDER["passport-photo"]=function(root){
   +'<button type="button" class="btn" data-dl-photojpg>Photo JPG</button>'
   +'<button type="button" class="btn" data-dl-photopng>Photo PNG</button>'
   +'<button type="button" class="btn" data-share-photo>Share photo</button></div>'
-  +'<p class="kbd-note" style="margin-top:10px">Please note: a photo with a digitally removed or replaced background may not meet official passport, visa or ID requirements — check the rules for your document before using an edited photo.</p>'
+  +'<p class="kbd-note" style="margin-top:10px">A photo with a digitally removed or replaced background may not meet official passport, visa or ID rules — check before using an edited photo.</p>'
   +'<div class="status" data-status4></div></div>';
 
   const q=a=>root.querySelector("[data-"+a+"]");
@@ -494,7 +495,7 @@ RENDER["passport-photo"]=function(root){
        picker, camera, Change Photo, drag & drop, or any indirect
        handler that reaches this function. The visible controls are
        disabled by setProcessingLock(); this guard covers the rest. */
-    if(S.busy){statusBox(s1,"info","Background removal is still running — tap Cancel, or wait for it to finish, before changing the photo. Your current photo is unchanged.");return}
+    if(S.busy){statusBox(s1,"info","Background removal is still running — tap Cancel, or wait for it to finish, before changing the photo.");return}
     /* AUD-003: a new photo supersedes everything in flight. Bump the
        photo generation, invalidate any running background-removal
        request and abort its fetch — its late response must never land
@@ -514,7 +515,7 @@ RENDER["passport-photo"]=function(root){
     }catch(e){
       if(myGen!==S.photoGen)return;
       q("remove-bg").disabled=!S.snap; /* the previous photo (if any) is untouched and still removable */
-      if(e&&e.name==="NotReadableError")statusBox(s1,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked gallery or camera file. Nothing was changed. Please pick the photo again; if it keeps happening, choose it through the Files app instead of the gallery.");
+      if(e&&e.name==="NotReadableError")statusBox(s1,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked file. Nothing was changed. Pick it again, or choose it through the Files app instead of the gallery.");
       else statusBox(s1,"err","Could not open that photo. "+esc((e&&e.message)||e));
       return;
     }
@@ -535,7 +536,7 @@ RENDER["passport-photo"]=function(root){
     q("cutseg").classList.add("hidden");
     root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","true");
     root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","false");
-    statusBox(s1,"ok","Photo loaded. Adjust the background and alignment below — or tap Remove background for the AI cutout.");
+    statusBox(s1,"ok","Photo loaded. Adjust below, or tap Remove background for the AI cutout.");
     rebuildWork();refresh();
   }
   const setPick=wirePick(root,setFile);
@@ -656,7 +657,7 @@ RENDER["passport-photo"]=function(root){
       root.querySelector('[data-src="orig"]').setAttribute("aria-pressed","false");
       root.querySelector('[data-src="cut"]').setAttribute("aria-pressed","true");
       rebuildWork();refresh();
-      statusBox(s1,"ok","Background removed. The cutout is being used — switch back to the Original any time with the toggle above. Pick a background colour next.");
+      statusBox(s1,"ok","Background removed — the cutout is in use. Switch back with the Original toggle.");
     }catch(e){
       if(stale())return; /* a newer photo/request owns the UI now — stay silent */
       if(S.cancelFlag)statusBox(s1,"info","Background removal cancelled. Your original photo is unchanged.");
@@ -664,12 +665,12 @@ RENDER["passport-photo"]=function(root){
       else if(e&&e.name==="AbortError"||(e&&e.cloudCode==="cancelled"))statusBox(s1,"info","Background removal stopped. Your original photo is unchanged.");
       /* v1.2.4: verification failures — in every one of these the
          photo was NOT uploaded and the original is unchanged. */
-      else if(e&&e.cloudCode==="rate-limit")statusBox(s1,"err","The background service is receiving too many requests right now (rate limit, HTTP 429). Your original photo is unchanged — wait a moment, then try again.");
-      else if(e&&e.cloudCode==="http")statusBox(s1,"err","The background service replied with an error (HTTP "+e.status+"). Your original photo is unchanged — you can keep editing it, or try again.");
-      else if(e&&e.cloudCode==="blocked")statusBox(s1,"err","Bot verification couldn&rsquo;t load — check your connection, or disable any content blocker for this site, then try again. Your photo was not uploaded, and your original photo is unchanged.");
-      else if(e&&e.cloudCode==="expired")statusBox(s1,"err","Bot verification expired before it completed. Your photo was not uploaded — tap Remove background to verify again. Your original photo is unchanged.");
-      else if(e&&e.cloudCode==="verify-timeout")statusBox(s1,"err","Bot verification timed out. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
-      else if(e&&e.cloudCode==="failed")statusBox(s1,"err","Bot verification didn&rsquo;t pass. Your photo was not uploaded — tap Remove background to try again. Your original photo is unchanged.");
+      else if(e&&e.cloudCode==="rate-limit")statusBox(s1,"err","Too many requests right now (rate limit, HTTP 429). Your original photo is unchanged — wait a moment, then try again.");
+      else if(e&&e.cloudCode==="http")statusBox(s1,"err","The background service replied with an error (HTTP "+e.status+"). Your original photo is unchanged — keep editing it, or try again.");
+      else if(e&&e.cloudCode==="blocked")statusBox(s1,"err","Bot verification couldn&rsquo;t load — check your connection, or disable any content blocker for this site, then try again. Your photo was not uploaded.");
+      else if(e&&e.cloudCode==="expired")statusBox(s1,"err","Bot verification expired before it completed. Your photo was not uploaded — tap Remove background to verify again.");
+      else if(e&&e.cloudCode==="verify-timeout")statusBox(s1,"err","Bot verification timed out. Your photo was not uploaded — tap Remove background to try again.");
+      else if(e&&e.cloudCode==="failed")statusBox(s1,"err","Bot verification didn&rsquo;t pass. Your photo was not uploaded — tap Remove background to try again.");
       else statusBox(s1,"err",esc((e&&e.message)||"Background removal failed. Your original photo is unchanged — you can keep editing it, or try again when you have a connection."));
     }finally{
       /* Only the CURRENT request may reset the busy/button state — a
@@ -841,7 +842,7 @@ RENDER["passport-photo"]=function(root){
       const r=await encodePhotoJpg(cv,target);
       if(!r.blob){statusBox(s4,"err","The photo could not be encoded as a JPG on this device — try again, or use the PNG download.");return}
       download(r.blob,smartName("Passport_Photo","jpg"));
-      statusBox(s4,"ok","Photo JPG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px, 300 DPI marked in the file)."+kbNote(r,target));
+      statusBox(s4,"ok","Photo JPG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)."+kbNote(r,target));
     }finally{releaseCanvas(cv)}
   });
   q("dl-photopng").addEventListener("click",async()=>{
@@ -852,7 +853,7 @@ RENDER["passport-photo"]=function(root){
       if(!raw){statusBox(s4,"err","The photo could not be encoded as a PNG on this device — try again, or use the JPG download.");return}
       const b=await blobWithDpi(raw,"image/png");
       download(b,smartName("Passport_Photo","png"));
-      statusBox(s4,"ok","Photo PNG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px, 300 DPI marked in the file)"+(S.bg==="transparent"?", transparency kept":"")+".");
+      statusBox(s4,"ok","Photo PNG downloaded — exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI ("+cv.width+" × "+cv.height+" px)"+(S.bg==="transparent"?", transparency kept":"")+".");
     }finally{releaseCanvas(cv)}
   });
   q("share-photo").addEventListener("click",async()=>{
@@ -892,7 +893,7 @@ RENDER["passport-photo"]=function(root){
     const isA3=Math.min(P.pw,P.ph)>=297&&Math.max(P.pw,P.ph)>=420;
     if(isA3&&!S.a3Warned){
       S.a3Warned=true;
-      statusBox(s4,"info","Heads-up: an A3 sheet at 300 DPI is a very large image ("+ppMmToPx300(P.pw)+" × "+ppMmToPx300(P.ph)+" px) and may run a low-memory phone out of memory. The print-ready PDF gives the same exact photo sizes in a much smaller file. Tap the same button again to continue with the "+kind.toUpperCase()+" anyway.");
+      statusBox(s4,"info","An A3 sheet at 300 DPI is a very large image ("+ppMmToPx300(P.pw)+" × "+ppMmToPx300(P.ph)+" px) and may run a low-memory phone out of memory. The print-ready PDF gives the same exact sizes in a much smaller file. Tap the same button again to continue with "+kind.toUpperCase()+" anyway.");
       return;
     }
     const target=kind==="jpg"?targetKB():null;
@@ -913,7 +914,7 @@ RENDER["passport-photo"]=function(root){
           if(!blob)throw new Error("encode-failed");
           const suffix=P.layout.pages>1?"_page"+(pg+1):"";
           download(blob,"Passport_Sheet_"+dateStamp()+suffix+"."+kind);
-          statusBox(s4,"ok","Sheet "+kind.toUpperCase()+" downloaded — page "+(pg+1)+" of "+P.layout.pages+", "+P.copies+" copies total, each photo exactly "+S.photoW+" × "+S.photoH+" mm at 300 DPI."+note);
+          statusBox(s4,"ok","Sheet "+kind.toUpperCase()+" downloaded — page "+(pg+1)+" of "+P.layout.pages+", "+P.copies+" copies, each photo "+S.photoW+" × "+S.photoH+" mm at 300 DPI."+note);
           if(P.layout.pages>1)await new Promise(r=>setTimeout(r,350));
         }finally{releaseCanvas(pageCv)}
       }
@@ -921,7 +922,7 @@ RENDER["passport-photo"]=function(root){
       /* Canvas allocation / encoding can fail on big sheets (notably
          A3) when the device is out of memory — report it usefully
          instead of failing silently, and point at the PDF path. */
-      statusBox(s4,"err","The sheet image could not be created on this device — the sheet may be too large for its memory. Try the print-ready PDF instead (same exact sizes, much lighter), or a smaller paper size.");
+      statusBox(s4,"err","The sheet image could not be created — it may be too large for this device's memory. Try the print-ready PDF instead (same exact sizes, much lighter), or a smaller paper size.");
     }finally{if(photoCv)releaseCanvas(photoCv)}
   }
   q("dl-sheetjpg").addEventListener("click",()=>downloadSheet("jpg"));
@@ -954,7 +955,7 @@ RENDER["passport-photo"]=function(root){
       }
       const out=await doc.save();
       download(new Blob([out],{type:"application/pdf"}),smartName("Passport_Sheet","pdf"));
-      statusBox(s4,"ok","Print-ready PDF downloaded — "+P.layout.pages+" page"+(P.layout.pages===1?"":"s")+", "+P.copies+" copies, each photo exactly "+S.photoW+" × "+S.photoH+" mm."+(flatten?" Transparent background was flattened to white, as PDF print requires.":""));
+      statusBox(s4,"ok","Print-ready PDF downloaded — "+P.layout.pages+" page"+(P.layout.pages===1?"":"s")+", "+P.copies+" copies, each photo "+S.photoW+" × "+S.photoH+" mm."+(flatten?" Transparent background was flattened to white, as PDF print requires.":""));
     }catch(e){statusBox(s4,"err","Could not build the PDF. "+esc(e.message||e))}
     finally{releaseCanvas(photoCv)}
   });

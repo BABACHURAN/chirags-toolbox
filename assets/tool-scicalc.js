@@ -121,7 +121,7 @@ RENDER["scicalc"]=function(root){
     +'<div class="calc-display"><div class="calc-expr" data-expr aria-label="Expression"></div><div class="calc-result" data-result aria-label="Result">0</div></div>'
     +'<div class="calc-hist" data-hist></div>'
     +'<div class="calc-keys" data-keys></div>'
-    +'<p class="kbd-note" style="margin-top:12px">A physical keyboard works too: digits, + − * / ^ % ( ) and !, Enter for =, Backspace to delete, Esc to clear. History is kept only while this page stays open.</p>'
+    +'<details class="help" style="margin-top:12px"><summary>Keyboard shortcuts</summary><p>Digits, + − * / ^ % ( ) and !, Enter for =, Backspace to delete, Esc to clear. History is kept only while this page stays open.</p></details>'
     +'</div>';
   const exprEl=root.querySelector("[data-expr]"),resEl=root.querySelector("[data-result]"),histEl=root.querySelector("[data-hist]"),keysEl=root.querySelector("[data-keys]");
   let expr="",ans=0,deg=true,inv=false,justEvaled=false;

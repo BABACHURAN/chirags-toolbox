@@ -20,6 +20,15 @@ function list(name) {
 }
 const shell = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css', 'assets/qpdf.wasm', 'assets/qpdf.js'];
 const files = [...new Set([...shell, ...list('OFFLINE_LIBS'), ...list('OFFLINE_TOOLS')])];
+// v1.3.3: resource packs must only reference files the pack ships —
+// a pack file without a SHA-256 entry could never be verified on download.
+// The core pack references OFFLINE_FILES (already hashed above); this
+// check bites for future optional packs with literal file lists.
+const packsBlock = index.match(/const RESOURCE_PACKS=\[([\s\S]*?)\];/);
+if (!packsBlock) throw new Error('RESOURCE_PACKS not found in index.html');
+for (const f of [...packsBlock[1].matchAll(/"(assets\/[^"]+)"/g)].map(x => x[1])) {
+  if (!files.includes(f)) throw new Error(`resource pack file not in offline pack (no SHA-256): ${f}`);
+}
 const hashes = {};
 for (const f of files) {
   if (f === 'index.html') continue; // index cannot hash itself

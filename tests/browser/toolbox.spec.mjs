@@ -118,7 +118,7 @@ test('passport processing lock disables photo change, cancel restores', async ({
 test('image tools: header, long filename ellipsis, same-file reselection', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openTool(page, 'Compress, Resize');
-  await expect(page.locator('h1')).toContainText('Image Tools');
+  await expect(page.locator('.bname-wrap')).toContainText('Image Tools');
   const png = await syntheticPng(page);
   const file = { name: 'IMG_20261206_very_long_numeric_filename_1234567890.png', mimeType: 'image/png', buffer: png };
   const input = page.locator('main input[type=file][accept*="image"]').first();
@@ -249,7 +249,7 @@ test('background remover: explicit consent, verified upload, local brush and off
   await root.locator('[data-remove]').click();
   expect(calls).toBe(0);
   await page.locator('#sheetYes').click();
-  await expect(root.locator('[data-status]')).toContainText('Background removed.',{timeout:20000});
+  await expect(root.locator('[data-status]')).toContainText('Background removed',{timeout:20000});
   expect(calls).toBe(1);expect(token).toBe('mock-token');
   await context.setOffline(true);
   await root.locator('[data-brush]').selectOption('restore');
@@ -288,11 +288,11 @@ test('background remover: cancelled verification never uploads',async({page})=>{
   expect(calls).toBe(0);
 });
 
-test('settings: seven categories collapsed, original preferences work',async({page})=>{
+test('settings: eight categories collapsed, original preferences work',async({page})=>{
   await page.goto('/index.html');
   await page.locator('#headerSettingsBtn').click();
   const settings=page.locator('#settingsView');
-  await expect(settings.locator(':scope > details')).toHaveCount(7);
+  await expect(settings.locator(':scope > details')).toHaveCount(8);
   await expect(settings.locator(':scope > details[open]')).toHaveCount(0);
   // Summary text includes a nested subtitle span, so exact-text match never resolves; match the summary by substring instead.
   await settings.locator('details > summary',{hasText:'Appearance'}).click();
@@ -519,7 +519,7 @@ test('resume: sample prefilled and labelled, Start blank clears it; no label ove
   await page.setViewportSize({ width: 360, height: 800 });
   await openTool(page, 'Resume / CV Builder');
   const root = page.locator('#toolBody');
-  await expect(root.locator('.rs-sample')).toContainText('Sample resume — replace with your details');
+  await expect(root.locator('.rs-sample')).toContainText('Sample resume — fictional data. Replace it with your details');
   await expect(root.locator('[data-field="name"]')).toHaveValue('Aarav Sharma');
   // Section heading label sits above its input (no overlap) at 360px.
   const overlap = await root.evaluate(() => {
@@ -595,11 +595,15 @@ test('metro v1.3.2: map labels only the selected route stations', async ({ page 
 });
 
 // v1.3.2 hotfix: scanner draft checkboxes compact and aligned to the first line.
+// v1.3.3: the autoclear checkbox is hidden until draft saving is enabled,
+// so enable the toggle before measuring it.
 test('scanner v1.3.2: draft checkboxes compact and first-line aligned (light + dark)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openTool(page, 'Document Scanner');
   const root = page.locator('#toolBody');
   await expect(root.locator('[data-draft-toggle]')).toBeVisible();
+  await root.locator('[data-draft-toggle]').click();
+  await expect(root.locator('[data-draft-autoclear-wrap]')).toBeVisible();
   async function measure() {
     return await page.evaluate(() => {
       const out = [];
@@ -664,4 +668,273 @@ test('resume v1.3.2: overflow menu opens unclipped and Hide works at 360px', asy
     return sec ? sec.querySelector('small')?.textContent.trim() : null;
   });
   expect(hidden).toBe('Hidden');
+});
+
+// v1.3.3: Scanner conditional draft controls — autoclear hidden until saving is on.
+test('scanner v1.3.3: draft controls are conditional and copy is concise', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Document Scanner');
+  const root = page.locator('#toolBody');
+  await expect(root.getByText('Save scan draft', { exact: false })).toBeVisible();
+  await expect(root.getByText('Resume unfinished scans on this device.')).toBeVisible();
+  // Autoclear is hidden while draft saving is off (the default).
+  // (The label text also appears inside the "About scan drafts" details
+  // paragraph, so assert on the wrapper + checkbox, not on the text.)
+  await expect(root.locator('[data-draft-autoclear-wrap]')).toBeHidden();
+  await expect(root.locator('[data-draft-autoclear]')).toBeHidden();
+  // Enabling draft saving reveals it.
+  await root.locator('[data-draft-toggle]').click();
+  await expect(root.locator('[data-draft-autoclear-wrap]')).toBeVisible();
+  await expect(root.locator('[data-draft-autoclear]')).toBeVisible();
+  // Gallery hint is one line; detail lives behind a help expander.
+  await expect(root.getByText('Select multiple photos to add pages.')).toBeVisible();
+  await expect(root.getByText('About scan drafts')).toBeVisible();
+  // Quality labels are concise (button label + small resolution).
+  await expect(root.locator('[data-scanq-set="fast"]')).toContainText('Fast');
+  await expect(root.locator('[data-scanq-set="fast"] small')).toHaveText('720p');
+  await expect(root.locator('[data-scanq-set="balanced"] small')).toHaveText('1080p');
+  await expect(root.locator('[data-scanq-set="ultra"] small')).toHaveText('4K');
+  // Primary actions are above the fold.
+  await expect(root.locator('[data-opencam], [data-addfiles]').first()).toBeVisible();
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// v1.3.3: Metro map auto-fits the route, has two modes, and long station names
+// never produce overlapping labels.
+test('metro v1.3.3: map auto-fit, mode switching, long names without label overlap', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Mohit Sharma', 'major-mohit-sharma-rajender-nagar');
+  await pickMetroStation(page, '[data-to-input]', 'Arthala', 'arthala');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-results]')).toContainText('Arthala');
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  // Default mode after a journey is Selected route.
+  await expect(root.locator('[data-mapmode="route"]')).toHaveAttribute('aria-pressed', 'true');
+  // Auto-fit: the route viewBox is smaller than the full network bounds.
+  const fitted = await wrap.locator('svg').getAttribute('viewBox');
+  const fittedW = parseFloat(fitted.split(' ')[2]);
+  // Switch to Full network: viewBox widens to the whole network.
+  await root.locator('[data-mapmode="network"]').click();
+  await expect(root.locator('[data-mapmode="network"]')).toHaveAttribute('aria-pressed', 'true');
+  const network = await wrap.locator('svg').getAttribute('viewBox');
+  const networkW = parseFloat(network.split(' ')[2]);
+  expect(networkW).toBeGreaterThan(fittedW);
+  // Back to Selected route.
+  await root.locator('[data-mapmode="route"]').click();
+  await expect(root.locator('[data-mapmode="route"]')).toHaveAttribute('aria-pressed', 'true');
+  // No visible label overlaps on the long-name route.
+  const boxes = await wrap.locator('svg text').evaluateAll(els =>
+    els.filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+    }).map(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height, t: el.textContent };
+    }));
+  expect(boxes.length).toBeGreaterThan(0);
+  expect(boxes.map(b => b.t)).toContain('Major Mohit Sharma Rajender Nagar');
+  let overlaps = 0;
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    if (ox > 1 && oy > 1) overlaps++;
+  }
+  expect(overlaps).toBe(0);
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// v1.3.3: Metro labels stay inside the viewport on the fitted route view.
+test('metro v1.3.3: fitted route labels are inside the map viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Kaushambi', 'kaushambi');
+  await pickMetroStation(page, '[data-to-input]', 'Civil Lines', 'civil-lines');
+  await root.locator('[data-find]').click();
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  const inside = await wrap.evaluate(w => {
+    const svg = w.querySelector('svg');
+    const sr = svg.getBoundingClientRect();
+    const bad = [];
+    for (const el of svg.querySelectorAll('text')) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || getComputedStyle(el).display === 'none') continue;
+      if (r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1)
+        bad.push(el.textContent);
+    }
+    return bad;
+  });
+  expect(inside).toEqual([]);
+});
+
+// v1.3.3: Home catalogue — category cards, dedicated list, back, search.
+test('catalogue v1.3.3: category cards open a dedicated tool list; search works', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await expect(page.locator('.cat-grid')).toBeVisible();
+  const cards = await page.locator('.cat-card').count();
+  expect(cards).toBeGreaterThanOrEqual(8);
+  // Each card shows a name and a tool count.
+  const first = page.locator('.cat-card').first();
+  await expect(first).toContainText(/tools?$/);
+  await first.click();
+  // Dedicated list view with a back affordance.
+  await expect(page.locator('[data-cat-back]')).toBeVisible();
+  const rows = await page.locator('.tool-row').count();
+  expect(rows).toBeGreaterThan(0);
+  // Tool rows are compact (blurbs may wrap to two lines on phones: 84px max).
+  const h = await page.locator('.tool-row').first().evaluate(el => el.getBoundingClientRect().height);
+  expect(h).toBeLessThanOrEqual(84);
+  await page.locator('[data-cat-back]').click();
+  await expect(page.locator('.cat-grid')).toBeVisible();
+  // Search across all 33 tools from Home.
+  await page.locator('#searchInput').fill('Resume');
+  await expect(page.getByText('Resume / CV Builder', { exact: false }).first()).toBeVisible();
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// v1.3.3: expandable help sections keep detail one tap away (scanner + metro).
+test('help v1.3.3: detail lives in expandable sections, not in long paragraphs', async ({ page }) => {
+  await openTool(page, 'Document Scanner');
+  const root = page.locator('#toolBody');
+  const det = root.locator('details', { hasText: 'About scan drafts' });
+  await expect(det).toBeVisible();
+  await det.locator('summary').click();
+  await expect(det).toContainText('never uploaded');
+  await openTool(page, 'Delhi Metro');
+  const metro = page.locator('#toolBody');
+  await expect(metro.locator('[data-metro-sources]')).toBeVisible();
+  await metro.locator('[data-metro-sources] summary').click();
+  await expect(metro.locator('[data-metro-sources]')).toContainText('Soorghat');
+});
+
+// v1.3.3: no horizontal overflow at 320px on Home, Scanner and Metro.
+test('overflow v1.3.3: no horizontal overflow at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/index.html');
+  const home = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(home).toBeLessThanOrEqual(0);
+  await openTool(page, 'Document Scanner');
+  const scan = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(scan).toBeLessThanOrEqual(0);
+  await openTool(page, 'Delhi Metro');
+  const metro = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(metro).toBeLessThanOrEqual(0);
+});
+
+// v1.3.3 mockup: Home (New UI) — title, Quick Access with Edit, Categories, Recent Tools.
+test('home mockup: title, Quick Access with Edit, Categories, Recent Tools', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await expect(page.locator('.home-title h1')).toContainText("Chirag’s Toolbox");
+  await expect(page.locator('#homeSub')).toContainText('33 offline tools');
+  await expect(page.locator('#homeLists').getByText('Quick Access', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-qa-edit]')).toHaveText('Edit');
+  await expect(page.getByText('Categories', { exact: true })).toBeVisible();
+  await expect(page.locator('.cat-card').first()).toContainText(/tools?$/);
+  // Edit mode shows a remove × on each Quick Access tile.
+  // (Fresh profile: no real favourites yet, so defaults carry no ×.)
+  await page.locator('[data-qa-edit]').click();
+  await expect(page.locator('[data-qa-edit]')).toHaveText('Done');
+  await expect(page.locator('[data-qa-remove]')).toHaveCount(0);
+  await page.locator('[data-qa-edit]').click();
+  await expect(page.locator('[data-qa-edit]')).toHaveText('Edit');
+});
+
+// v1.3.3 mockup: Tools Catalogue — short filter chips and "All Tools (33)".
+test('tools mockup: short category chips and All Tools count', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await page.locator('.bottomnav [data-nav="tools"]').click();
+  await expect(page.locator('#toolsCount')).toContainText('All Tools (33)');
+  for (const chip of ['All', 'PDF', 'Image', 'Excel', 'Study', 'Travel']) {
+    await expect(page.locator('#catChips').getByText(chip, { exact: true })).toBeVisible();
+  }
+  // Every tool row carries a one-line blurb.
+  await expect(page.locator('.tool-row small').first()).toBeVisible();
+  // Filtering by a chip narrows the list.
+  await page.locator('#catChips').getByText('Travel', { exact: true }).click();
+  await expect(page.locator('#toolsCount')).toContainText('Travel & Transport (1)');
+  await expect(page.locator('.tool-row')).toHaveCount(1);
+});
+
+// v1.3.3 mockup: Delhi Metro Journey — top Journey/Network switch, timeline
+// inputs, stats row with real values, linear diagram, Route Details.
+test('metro mockup: journey UI, stats, diagram and route details', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await expect(root.locator('[data-mapmode="route"]')).toContainText('Journey');
+  await expect(root.locator('[data-mapmode="network"]')).toContainText('Network');
+  await expect(root.locator('.metro-journey')).toBeVisible();
+  await expect(root.locator('[data-from-input]')).toHaveAttribute('placeholder', /From/);
+  await expect(root.locator('[data-to-input]')).toHaveAttribute('placeholder', /To/);
+  await pickMetroStation(page, '[data-from-input]', 'Mohit Sharma', 'major-mohit-sharma-rajender-nagar');
+  await pickMetroStation(page, '[data-to-input]', 'Arthala', 'arthala');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-results]')).toContainText('Arthala');
+  const stats = root.locator('.metro-stat');
+  await expect(stats.nth(0)).toContainText('Stations');
+  await expect(stats.nth(0)).toContainText('4');
+  await expect(stats.nth(1)).toContainText('Changes');
+  await expect(stats.nth(1)).toContainText('0');
+  await expect(stats.nth(2)).toContainText('Fare');
+  await expect(stats.nth(2)).toContainText('₹21');
+  const names = await root.locator('.metro-diagram .md-name').allTextContents();
+  expect(names).toEqual(['Major Mohit Sharma Rajender Nagar', 'Shyam Park', 'Mohan Nagar', 'Arthala']);
+  await expect(root.locator('h3')).toContainText('Route details');
+  // Network mode from the top switch opens the full-network map.
+  await root.locator('[data-mapmode="network"]').click();
+  await expect(root.locator('[data-mapmode="network"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(root.locator('[data-mapwrap] svg')).toBeVisible();
+  await root.locator('[data-mapmode="route"]').click();
+  await expect(root.locator('[data-mapmode="route"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+// v1.3.3 mockup: Settings (New) — header card, icon rows, Home & Navigation.
+test('settings mockup: header card and icon rows', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await page.locator('#headerSettingsBtn').click();
+  await expect(page.locator('.set-about-card')).toContainText("Chirag’s Toolbox");
+  await expect(page.locator('#setVersionLine')).toContainText('Version 1.3.3');
+  for (const row of ['Appearance', 'Home & Navigation', 'Offline & Storage', 'Performance', 'Tool Preferences', 'Privacy & Data', 'Help & Diagnostics', 'About']) {
+    await expect(page.locator('#settingsView .set-summary', { hasText: row })).toBeVisible();
+  }
+  await expect(page.locator('#settingsView .set-summary', { hasText: 'Tool Preferences' })).toContainText('Default quality and export options');
+  // Rows still open their content.
+  await page.locator('#settingsView .set-summary', { hasText: 'Home & Navigation' }).click();
+  await expect(page.locator('#favCountLine')).toBeVisible();
+});
+
+// v1.3.3 architecture: versioned prefs schema is stamped, and Quick Access
+// edit mode removes a real favourite with a toast confirmation.
+test('prefs schema v1 stamped; Quick Access remove toasts', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-prefs-version'))).resolves.toBe('1');
+  await page.locator('.cat-card').first().click();
+  await page.locator('.tool-row .star').first().click();
+  await page.locator('[data-cat-back]').click();
+  await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(1);
+  await page.locator('[data-qa-edit]').click();
+  await page.locator('[data-qa-remove]').first().click();
+  await expect(page.locator('#toast')).toContainText('Removed TAG_BAG Generator from Quick Access');
+  await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(0);
 });

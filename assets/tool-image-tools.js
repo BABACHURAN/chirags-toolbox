@@ -19,7 +19,7 @@ const IMG_PRESETS=[
 ];
 RENDER["img-tools"]=function(root){
   root.innerHTML='<div class="panel"><div class="filepick" data-mpick tabindex="0" role="button" aria-label="Add image files"><div class="fname">Tap to add images</div><div class="fmeta">JPG / PNG / WebP · batch supported</div><input type="file" class="hidden" data-minput accept="image/*" multiple aria-label="Add image files"></div>'
-    +'<p class="kbd-note" style="margin:8px 0 0">Gallery tip: long-press one photo, then tap the others to select many at once. Adding images again appends to the batch — nothing is replaced. Use the arrows on a row to reorder the batch.</p>'
+    +'<p class="kbd-note" style="margin:8px 0 0">Long-press one photo, then tap the others to select many. Adding more appends to the batch; use the arrows on a row to reorder.</p>'
     +'<div class="row" style="margin-top:6px"><button type="button" class="btn" data-addfiles>Choose from Files app</button></div>'
     +'<input type="file" class="hidden" data-mfilefm accept="image/*" multiple aria-label="Choose images from the Files app">'
     +'<div class="filelist" data-list></div>'
@@ -27,9 +27,9 @@ RENDER["img-tools"]=function(root){
     +'<div class="rz-stage" data-stage style="margin-top:14px"><img data-pvimg alt="Selected image preview"><div class="croplayer" data-rzlayer><div class="rzrect" data-rzrect tabindex="0" role="group" aria-label="Crop area — use the arrow keys to move it"></div></div><div class="croplayer rz-hlayer" data-rzhlayer></div></div>'
     +'<div class="rotbar"><button type="button" class="btn" data-rotl aria-label="Rotate selected image 90 degrees left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Rotate left</button><button type="button" class="btn" data-rotr aria-label="Rotate selected image 90 degrees right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Rotate right</button></div>'
     +'<div class="row" style="margin-top:10px"><div><label class="f">Crop aspect</label><select data-aspect><option value="free">Free</option><option value="orig">Original</option><option value="1:1">1 : 1</option><option value="3.5:4.5">3.5 : 4.5</option><option value="4.5:2">4.5 : 2</option><option value="2:2">2 : 2</option><option value="140:60">140 : 60</option></select></div><div><label class="f">&nbsp;</label><button class="btn block" data-resetcrop>Reset crop</button></div></div>'
-    +'<p class="kbd-note">Drag inside the box to move it; drag the round handles to resize. The crop is applied before resizing.</p>'
+    +'<p class="kbd-note">Drag inside the box to move it; drag the handles to resize. The crop is applied before resizing.</p>'
     +'<h3 style="margin-top:18px">Presets for forms &amp; ID photos</h3><div class="presetrow" data-presets></div>'
-    +'<p class="kbd-note">One tap sets the crop shape, exact size, DPI, JPG format and max file size — everything stays editable afterwards. <b>Check your portal/form — specs change.</b></p>'
+    +'<p class="kbd-note">One tap sets the crop shape, exact size, DPI, JPG format and max file size — all editable afterwards. <b>Check your portal/form — specs change.</b></p>'
     +'<div class="subcard"><h3>Output size</h3>'
     +'<label class="checkline"><input type="checkbox" data-exact/> Set exact output size</label>'
     +'<div class="row"><div><label class="f">Width</label><input type="number" data-w step="any" min="0"></div><div><label class="f">Height</label><input type="number" data-h step="any" min="0"></div><div><label class="f">Unit</label><select data-unit><option value="px">px</option><option value="cm">cm</option><option value="mm">mm</option><option value="inch">inch</option></select></div><div><label class="f">DPI</label><input type="number" data-dpi value="300" min="1" max="1200"></div></div>'
@@ -67,7 +67,7 @@ RENDER["img-tools"]=function(root){
     else origInfo.textContent="";
     if(exactChk.checked){
       sizeInfo.innerHTML=(outPx.w>0&&outPx.h>0)?"Output size: <b>"+outPx.w+" × "+outPx.h+" px</b> · "+dpiVal()+" DPI":"<span style=\"color:var(--danger);font-weight:600\">Enter a valid width and height (1–8000 px each).</span>";
-    }else sizeInfo.innerHTML="Output size: <b>the crop region at full resolution</b> — tick “Set exact output size” to type an exact width &amp; height.";
+    }else sizeInfo.innerHTML="Output size: <b>the crop region at full resolution</b> — tick “Set exact output size” for exact dimensions.";
   }
   /* ---------- crop ---------- */
   function aspectValue(){
@@ -199,7 +199,7 @@ RENDER["img-tools"]=function(root){
       fitCropToAspect(p.aspect); /* fit the crop first… */
       outPx.w=toPx(p.w,p.unit);outPx.h=toPx(p.h,p.unit); /* …then set the exact preset pixels (no lock rounding) */
       refreshSizeInputs();updateInfo();
-      statusBox(s,"ok","Preset applied: <b>"+esc(p.name)+"</b> — output "+outPx.w+" × "+outPx.h+" px"+(p.targetKB?", target ≤ "+p.targetKB+" KB":"")+". Everything stays editable — and check your portal/form, specs change.");
+      statusBox(s,"ok","Preset applied: <b>"+esc(p.name)+"</b> — output "+outPx.w+" × "+outPx.h+" px"+(p.targetKB?", target ≤ "+p.targetKB+" KB":"")+". All editable — check your portal, specs change.");
     });
     presetWrap.appendChild(b);
   });
@@ -286,8 +286,8 @@ RENDER["img-tools"]=function(root){
           await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
         }catch(err){URL.revokeObjectURL(e.url);failed.push(f.name);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
         e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;entries.push(e);added++;
-        if(total===1&&lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+", "+fmtBytes(f.size)+") in Low Memory Mode — processing still works at full quality, but work on one photo at a time.");
-        else if(total===1&&lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — processing still works, but if the phone slows down, work on one photo at a time.");
+        if(total===1&&lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") in Low Memory Mode — still full quality; work on one photo at a time.");
+        else if(total===1&&lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — if it slows down, work on one photo at a time.");
         done++;prog.update(done,"Importing images — "+added+" added so far");
         renderList();
         await uiYield(); /* keep the progress bar + Cancel responsive between images */
@@ -300,7 +300,7 @@ RENDER["img-tools"]=function(root){
         let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+entries.length+" in the batch now.";
         if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
         if(notReadable)msg+=" Your phone withdrew access to "+(notReadable===1?"one of the picked files":"some picked files")+" before it could be read — pick it again, or choose it through the Files app instead of the gallery.";
-        if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and add again — images are always appended.";
+        if(total>1&&added===1)msg+=" If only one photo arrived, long-press in the gallery to select several, or use <b>Choose from Files app</b>.";
         statusBox(s,failed.length?"info":"ok",msg);
       }
       if(entries.length)select(Math.min(startIdx,entries.length-1));
@@ -379,7 +379,7 @@ RENDER["img-tools"]=function(root){
       html+='</div>';if(entries.length>1)html+='<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>';
       res.innerHTML=html;const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>download(await zip.generateAsync(),smartName("Images","zip")));
       imgProg.done();
-      statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warning on those results; the dimensions are exact, only the file size is over.":""));
+      statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warnings on those results.":""));
     }catch(e){imgProg.fail();statusBox(s,"err","Processing failed: "+esc(e.message||e))}
     endHeavy(hv);
     goBtn.disabled=false;
@@ -393,7 +393,7 @@ RENDER["img-tools"]=function(root){
 RENDER["redact"]=function(root){
   root.innerHTML='<div class="panel">'+pickPanelHTML("image/*","Choose a screenshot or photo")
     +'<div data-ed class="hidden"><div class="row"><div><label class="f">Cover style</label><select data-style><option value="black">Solid black</option><option value="blur">Blur</option><option value="pixel">Pixelate</option></select></div></div>'
-    +'<p class="kbd-note">Drag on the image to draw a box over each name, number or face. Boxes are burned into the exported image — they cannot be undone afterwards.</p>'
+    +'<p class="kbd-note">Drag on the image to draw a box over each name, number or face. Boxes are burned into the exported image — they cannot be undone.</p>'
     +'<canvas class="stage" data-cv width="600" height="400"></canvas>'
     +'<div class="row" style="margin-top:10px"><button class="btn" data-undo>Undo last box</button><button class="btn" data-clear>Clear all</button></div>'
     +'<div class="row" style="margin-top:10px"><div><label class="f">Export as</label><select data-fmt><option value="png">PNG</option><option value="jpeg">JPG</option></select></div></div>'
@@ -423,15 +423,15 @@ RENDER["redact"]=function(root){
        picker File before it finishes (NotReadableError). */
     let src=f;
     try{src=await snapshotFile(f)}catch(e){
-      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that image — Android sometimes withdraws access to a just-picked gallery file. Please pick the image again; if it keeps happening, choose it through the Files app instead of the gallery.");return}
+      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that image — pick it again, or choose it through the Files app instead of the gallery.");return}
     }
     if(curUrl)URL.revokeObjectURL(curUrl);
     const url=URL.createObjectURL(src);curUrl=url;const i=new Image();
-    i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+". Drag on the image to cover sensitive parts.");URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};
+    i.onload=()=>{img=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;boxes=[];redraw();root.querySelector("[data-ed]").classList.remove("hidden");statusBox(s,"ok","Loaded "+esc(f.name)+".");URL.revokeObjectURL(url);if(curUrl===url)curUrl=null};
     /* AUD-010: a failed decode used to fail SILENTLY (no onerror handler
        at all) — the user just never saw the editor open. Say what
        happened and what to try instead. */
-    i.onerror=()=>{URL.revokeObjectURL(url);if(curUrl===url)curUrl=null;statusBox(s,"err","That image could not be opened — the file may be corrupted, still downloading, or in a format this browser can't read (for example HEIC). Try a JPG or PNG copy of the image instead.")};
+    i.onerror=()=>{URL.revokeObjectURL(url);if(curUrl===url)curUrl=null;statusBox(s,"err","That image could not be opened — it may be corrupted, still downloading, or HEIC. Try a JPG or PNG copy instead.")};
     i.src=url;
   });
   let drag=null;
@@ -465,11 +465,11 @@ RENDER["metadata"]=function(root){
     let snap;
     try{snap=await snapshotFile(f)}
     catch(e){
-      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that photo — Android sometimes withdraws access to a just-picked gallery file. Please pick the photo again.");return}
+      if(e&&e.name==="NotReadableError"){statusBox(s,"err","Your phone couldn't read that photo — pick it again.");return}
       snap=f;
     }
     file=snap;root.querySelector("[data-go]").disabled=false;
-    root.querySelector("[data-info]").innerHTML='<div class="statgrid"><div class="stat"><b>'+fmtBytes(f.size)+'</b><span>original size</span></div><div class="stat"><b>'+esc(f.type||"image")+'</b><span>type</span></div></div><p class="kbd-note">The clean copy is re-encoded pixel-by-pixel, which drops EXIF, GPS location, camera model and timestamps embedded in the file.</p>';
+    root.querySelector("[data-info]").innerHTML='<div class="statgrid"><div class="stat"><b>'+fmtBytes(f.size)+'</b><span>original size</span></div><div class="stat"><b>'+esc(f.type||"image")+'</b><span>type</span></div></div><p class="kbd-note">The clean copy is re-encoded pixel-by-pixel, dropping EXIF, GPS location, camera model and timestamps.</p>';
     statusBox(s,"ok","Loaded "+esc(f.name)+".")});
   root.querySelector("[data-go]").addEventListener("click",()=>{
     if(!file)return;const url=URL.createObjectURL(file);const img=new Image();

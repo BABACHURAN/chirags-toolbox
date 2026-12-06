@@ -31,11 +31,11 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Chirag's Toolbox – Free Offline PDF &amp; Student Tools</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chirag's Toolbox","description":"Free offline PDF tools, document scanner, image compressor, Excel utilities and student tools. Process files privately on your device.","url":"https://babachuran.github.io/chirags-toolbox/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","softwareVersion":"1.3.3","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <script>/* Set the saved theme before first paint: light by default, dark only when the user chose it. */
 try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<link rel="stylesheet" href="assets/app.css?v=1.3.2" />
+<link rel="stylesheet" href="assets/app.css?v=1.3.3" />
 <!-- Heavy libraries (pdf-lib, SheetJS) are lazy-loaded by libPdfLib()/libXLSX() only when a tool needs them — the home screen and scanner open without them. -->
 </head>
 <body>
@@ -61,6 +61,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
 <main class="wrap">
   <!-- ============ HOME ============ -->
   <div id="homeView">
+    <div class="home-title"><h1>Chirag&rsquo;s Toolbox</h1><p id="homeSub">33 offline tools for study, work &amp; daily use.</p></div>
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="text" id="searchInput" name="searchInput" placeholder="Search tools..." aria-label="Search tools" />
@@ -83,7 +84,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
     <div id="homeLists"></div>
 
     <footer>
-      <p><strong>Private by design.</strong> Every tool runs inside your browser. Files, passwords and data you enter are never uploaded, and file contents are never stored — only your favourite tools and recent tool names are remembered on this device.</p>
+      <p><strong>Private by design.</strong> Every tool runs in your browser — files and passwords are never uploaded or stored. Only favourite and recent tool names are remembered on this device.</p>
       <p style="margin-top:12px;text-align:center"><button class="btn small" id="shareBtnHome" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share Toolbox</button></p>
       <p class="status" id="shareMsgHome" role="status" aria-live="polite" style="text-align:center"></p>
       <p style="margin-top:10px;font-weight:600;color:var(--ink);text-align:center">Made with ❤️ Chirag (baba_churan)</p>
@@ -92,7 +93,7 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
 
   <!-- ============ TOOLS ============ -->
   <div id="toolsView" class="hidden">
-    <div class="viewhead"><h2>All tools</h2><p id="toolsCount"></p></div>
+    <div class="viewhead"><h2>Tools</h2><p id="toolsCount"></p></div>
     <div class="searchbar">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="text" id="toolsSearch" name="toolsSearch" placeholder="Search tools…" aria-label="Search all tools" />
@@ -110,8 +111,9 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
   <!-- ============ SETTINGS ============ -->
   <div id="settingsView" class="hidden">
     <div class="viewhead"><h2>Settings</h2><p>Manage your toolbox.</p></div>
+    <div class="panel set-about-card"><span class="tile" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.5v9l-8 4.5-8-4.5v-9l8-4.5z"/><path d="M12 11.5L4 7M12 11.5L20 7M12 11.5v9"/></svg></span><div class="grow"><b>Chirag&rsquo;s Toolbox</b><p id="setVersionLine">Version 1.3.3</p></div><span class="set-check" id="setCheck" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span></div>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Appearance<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Light or dark theme</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-.8 2-1.8 0-1.2-1-1.7-1-2.9 0-1.3 1-2.3 2.5-2.3H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Appearance</b><span>Theme, layout and animations</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <div class="setrow"><div class="grow"><b>Theme</b><p>Light by default. Dark is easier on the eyes at night.</p></div></div>
       <div class="seg" role="group" aria-label="Theme">
@@ -121,9 +123,17 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Offline &amp; storage<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Downloads, updates and installation</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></span><span class="set-t"><b>Home &amp; Navigation</b><span>Start screen, Quick Access, recent tools</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut on its own only saves the page you opened, so unopened tools would fail without internet. The offline pack saves the app shell and <b>all</b> tool libraries to this device in one go — download it once while you&rsquo;re online, then all local features work offline (AI background removal requires internet). Packs are per-version: a new app version needs its own pack.</p>
+      <div class="setrow"><div class="grow"><b>Quick Access</b><p>Starred tools pinned on Home. Tap a tool&rsquo;s star anywhere to add or remove it.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
+      <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
+      </div>
+    </details>
+    <details class="panel" style="padding:0">
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></span><span class="set-t"><b>Offline & Storage</b><span>Offline pack, storage and repair</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
+      <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut only saves the page you opened. The offline pack saves the app shell and <b>all</b> tool libraries in one go — download once while online, then all local features work offline (AI background removal needs internet). Packs are per-version: a new version needs its own pack.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Storage</b><p id="storageStatus">Checking storage on this device&hellip;</p></div></div>
@@ -137,21 +147,21 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
         <button class="btn primary" id="offlineDownloadBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Download offline pack</button>
         <button class="btn danger" id="offlineClearBtn">Clear offline pack</button>
       </div>
-      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. Offline packs are per-version: after an update, download the new version&rsquo;s pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched by an update.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
+      <div class="setrow"><div class="grow"><b>App updates</b><p id="updateStatus">Updates come from the published site. After an update, download the new version&rsquo;s offline pack — the old pack can&rsquo;t run the new version. Favourites, recents, preferences and saved profiles are never touched.</p></div><button class="btn" id="updateCheckBtn">Check for updates</button></div>
 
-      <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app. If your browser offers an install prompt, this button uses it; otherwise it shows the steps.</p></div>
+      <div class="setrow"><div class="grow"><b>Add to Home screen</b><p>Opens full-screen like an app. Uses your browser&rsquo;s install prompt when offered, otherwise shows the steps.</p></div>
       <button class="btn primary" id="installBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg> Install</button></div>
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Performance<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Memory optimization and screen wake lock</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a9 9 0 1 1 14 0"/><path d="M12 13l4-4"/><path d="M12 13l-2.5 2"/></svg></span><span class="set-t"><b>Performance</b><span>Keep awake, device capabilities</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>For 2 GB RAM phones: smaller previews, images decoded one at a time, stricter large-file warnings. Export quality is never lowered. Independent of the automatic low-end detection.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Low Memory Mode</b><p>For 2 GB RAM phones: smaller previews, one-at-a-time decoding, stricter large-file warnings. Export quality is never lowered.</p></div></div>
       <div class="seg" role="group" aria-label="Low Memory Mode">
         <button data-lowmem-set="off" aria-pressed="true">Off</button>
         <button data-lowmem-set="on" aria-pressed="false">On</button>
       </div>
-      <div class="setrow"><div class="grow"><b>Keep screen awake during processing</b><p>While a long job runs (compression, scanning, batch imports, large exports, the offline download), the screen stays on so the job isn&rsquo;t interrupted. The lock is released as soon as the job ends, is cancelled or fails, or you leave the tool. On by default; browsers without Screen Wake Lock support ignore it.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Keep screen awake during processing</b><p>During long jobs (compression, scanning, batch imports, large exports, the offline download), the screen stays on so the job isn&rsquo;t interrupted. The lock releases when the job ends, is cancelled or fails, or you leave the tool. On by default; unsupported browsers ignore it.</p></div></div>
       <div class="seg" role="group" aria-label="Keep screen awake during processing">
         <button data-wakelock-set="off" aria-pressed="false">Off</button>
         <button data-wakelock-set="on" aria-pressed="true">On</button>
@@ -160,9 +170,9 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Scanner preferences<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Optional draft recovery and saved scans</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><span class="set-t"><b>Tool Preferences</b><span>Default quality and export options</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep the pages of an unfinished scan in this browser&rsquo;s IndexedDB (as image files, never as text in localStorage), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filter settings are kept. Drafts are never uploaded.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Scanner draft recovery</b><p>Off by default. When on, the Document Scanner and Photo to PDF keep an unfinished scan&rsquo;s pages in this browser (as images), so you can restore them after a refresh or if the browser closes. Page order, crop, corners, rotation and filters are kept. Drafts are never uploaded.</p></div></div>
       <div class="seg" role="group" aria-label="Scanner draft recovery">
         <button data-drafts-set="off" aria-pressed="true">Off</button>
         <button data-drafts-set="on" aria-pressed="false">On</button>
@@ -172,50 +182,48 @@ try{var _t=localStorage.getItem("ptb-theme");if(_t==="dark")document.documentEle
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Privacy &amp; data<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Manage local information and online processing</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/></svg></span><span class="set-t"><b>Privacy & Data</b><span>Clear data, backup and restore</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first resource downloads and for app updates (the app&rsquo;s own files are hosted on GitHub Pages; the files you process never go there). Camera access is used only while you scan or capture a photo.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: your theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, any front-page or resume profiles or signature you chose to save, and &mdash; only if you turn it on below &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if the device runs very low on space. Each kind of data can be cleared separately below; every clear asks for confirmation first, and you can also clear this app&rsquo;s storage from your browser settings.</p>
-      <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Every other tool is fully on-device, and so are Passport Photo Studio and AI Background Remover unless you tap their &ldquo;Remove background&rdquo; button. Tapping it first runs a Cloudflare Turnstile bot verification in your browser &mdash; Cloudflare&rsquo;s script loads only at that moment, it may show a short challenge, and it helps confirm the request comes from a person rather than a bot. Only after that check passes is that one photo uploaded to the toolbox&rsquo;s own Cloudflare Worker for AI background removal; the transparent PNG result comes straight back to this device. Cloudflare processes the photo and returns a cutout. Its retention is governed by its policies. The verification token is single-use, travels only with that one upload, and is never stored (not in localStorage, not in IndexedDB, and never in the offline pack &mdash; Turnstile itself is not part of the offline pack, so background removal needs internet while everything else keeps working offline). The upload never happens automatically, the app never stores the photo, and keeping the original photo stays fully on-device. Editing and export remain local.</p></div></div>
-      <div class="setrow"><div class="grow"><b>Local storage</b><p>Preferences, lists, optional profiles and scanner drafts are saved on this device. Your browser can evict cached resources. Clearing data requires confirmation.</p></div></div>
-      <div class="setrow"><div class="grow"><b>Favourites</b><p id="favCountLine"></p></div><button class="btn danger" id="clearFavsBtn">Clear</button></div>
-      <div class="setrow"><div class="grow"><b>Recent tools</b><p id="recentCountLine"></p></div><button class="btn danger" id="clearRecentBtn">Clear</button></div>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first downloads and app updates. Camera access is used only while you scan or capture a photo.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: theme, Low Memory Mode, scan quality and keep-screen-awake choices, favourite and recent tool names, profiles or a signature you chose to save, and &mdash; only if you turn it on &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if space runs very low. Each kind of data can be cleared separately below; every clear asks first.</p>
+      <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Every tool is fully on-device — including Passport Photo Studio and AI Background Remover, unless you tap their &ldquo;Remove background&rdquo; button. That first runs a Cloudflare bot check, then uploads only that one photo to the toolbox&rsquo;s Cloudflare Worker for AI background removal. The upload never happens automatically, and the app never stores the photo.</p><details class="help"><summary>How background removal works</summary><p>The bot check is Cloudflare Turnstile: its script loads only at that moment, it may show a short challenge, and it confirms the request comes from a person rather than a bot. Only after it passes is the photo uploaded; the transparent PNG result comes straight back to this device. Cloudflare processes the photo and returns a cutout; its retention is governed by its policies. The verification token is single-use, travels only with that one upload, and is never stored — not in localStorage, not in IndexedDB, and never in the offline pack. Turnstile is not part of the offline pack, so background removal needs internet while everything else keeps working offline. Keeping the original photo stays fully on-device, and editing and export remain local.</p></details></div></div>
+      <div class="setrow"><div class="grow"><b>Local storage</b><p>Preferences, lists, optional profiles and scanner drafts are saved on this device. Clearing data always asks for confirmation first.</p></div></div>
       <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page and resume profiles, plus a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Saved metro journeys</b><p>Favourite and recent Delhi Metro journeys saved in the Route &amp; Fare Planner on this device.</p></div><button class="btn danger" id="clearMetroBtn">Clear</button></div>
       <div class="setrow"><div class="grow"><b>Offline resources</b><p>The downloaded offline pack (tool libraries and the QPDF engine) stored in the browser cache. The app shell stays cached.</p></div><button class="btn danger" id="clearOfflineResBtn">Clear</button></div>
-      <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to their defaults. Favourites, recent tools, saved profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
+      <div class="setrow"><div class="grow"><b>Reset preferences</b><p>Theme, Low Memory Mode, scan quality, keep-screen-awake and draft-recovery choices return to defaults. Favourites, recents, profiles and drafts are kept.</p></div><button class="btn danger" id="resetPrefsBtn">Reset</button></div>
       <div class="setrow"><div class="grow"><b>Clear all app data</b><p>Everything above in one go: favourites, recent tools, saved profiles, saved drafts, offline resources and all preferences.</p></div><button class="btn danger" id="clearAllBtn">Clear all</button></div>
       <div class="status" id="dataMsg" role="status" aria-live="polite"></div>
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">Help &amp; support<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Tool limitations and troubleshooting</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Help & Diagnostics</b><span>Diagnostics, bug report and help</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> reproduces values and basic layout — charts, images and macros in a workbook cannot be carried over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can reduce text sharpness. <b>Password protection</b> uses standard 256-bit AES via the qpdf engine, running locally on this device; an open password is never guessed or brute-forced. Each tool page also notes its own limits where they apply.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> keeps values and basic layout — charts, images and macros don&rsquo;t carry over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can soften text. <b>Password protection</b> uses 256-bit AES locally; a password is never guessed or brute-forced. Each tool page notes its own limits.</p>
       <div class="setrow"><div class="grow"><b>Report an issue</b><p>Include your device, browser and steps to reproduce. Do not attach private files.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox/issues" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </details>
     <details class="panel" style="padding:0">
-      <summary style="cursor:pointer;padding:16px;min-height:44px;line-height:1.5;font-weight:600">About<span style="display:block;padding-left:18px;font-size:13px;font-weight:400;color:var(--ink2)">Version, credits and library information</span></summary>
+      <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>About</b><span>Version, what&rsquo;s new, licenses</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
       <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
       <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
-      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.2</p></div></div>
+      <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.3</p></div></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile bot verification is fetched on demand, loaded on demand only when Remove background is tapped in either image tool (see Privacy &amp; data above). Inventory reviewed for the v1.1.2 dependency security update and unchanged in v1.2.4; versions are read from the bundled files themselves.</p>
-      <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets. Updated from 0.18.5, which had known prototype-pollution and ReDoS advisories (CVE-2023-30533, CVE-2024-22363).</p></div></div>
-      <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer. ExcelJS was removed in v1.1.2 — it has unpatched advisories and was only used for this one export.</p></div></div>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile is fetched on demand, only when Remove background is tapped in either image tool (see Privacy &amp; Data above).</p>
+      <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
       <div class="setrow"><div class="grow"><b>jsPDF</b><p>4.2.1 · MIT · Builds simple generated PDFs (receipts, Excel-to-PDF, front pages fallback).</p></div></div>
       <div class="setrow"><div class="grow"><b>jsPDF-AutoTable</b><p>5.0.9 · MIT · Table layout plugin for jsPDF (companion to jsPDF, not a duplicate).</p></div></div>
-      <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>6.5.438 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as two files — viewer library + its Web Worker — both are required, not duplicates. Updated from 3.11.174 (CVE-2024-4367 and later fixes); it always runs with PDF script evaluation disabled.</p></div></div>
+      <div class="setrow"><div class="grow"><b>pdf.js (Mozilla)</b><p>6.5.438 · Apache-2.0 · Renders PDF pages for previews, thumbnails and PDF-to-image. Ships as viewer library + Web Worker — both are required. Always runs with PDF script evaluation disabled.</p></div></div>
       <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>2.0.4 · Kazuhiko Arase · MIT · QR code generation.</p></div></div>
-      <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1, Emscripten WASM build (qpdf.js + qpdf.wasm) · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES. The exact bundled files are retained.</p></div></div>
-      <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for optional background removal in Passport Photo Studio and AI Background Remover. Cloudflare&rsquo;s script is loaded from challenges.cloudflare.com on demand when Remove background is tapped — never at app load, never for other tools, and never saved into the offline pack. Only the public site key is in the app; verification itself is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why multiple PDF libraries?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot, so none is a removable duplicate. jsPDF is kept for the simple generated documents it already produces reliably.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by their signature bytes (PDF, image, spreadsheet) before parsing, and are only ever read as data — scripts and macros inside documents are never executed, and pdf.js renders with script evaluation switched off. CSV exports neutralise spreadsheet formula injection. Passwords you type are used in memory only and never stored or sent anywhere. Every library file is loaded with the app version in its address, and the offline pack verifies each file's SHA-256 fingerprint before saving it, to reduce the risk of mixing files from different versions.</p>
+      <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1 · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES.</p></div></div>
+      <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for optional background removal. Cloudflare&rsquo;s script loads on demand when Remove background is tapped — never at app load, never for other tools, never in the offline pack. Only the public site key is in the app; verification is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why multiple PDF libraries?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot. jsPDF is kept for simple generated documents.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by signature bytes before parsing and only ever read as data — scripts and macros are never executed, and pdf.js renders with script evaluation off. CSV exports neutralise formula injection. Passwords you type are used in memory only and never stored or sent. The offline pack verifies each file&rsquo;s SHA-256 fingerprint before saving it.</p>
       </details>
       </div>
     </details>
@@ -479,6 +487,16 @@ async function qpdfRunMain(args,inputBytes){
   return out;
 }
 function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=msg}
+/* ---- Toast notifications (v1.3.3): one transient banner for lightweight
+   shell-level confirmations (e.g. "Removed from Quick Access"). Tool work
+   still reports in its own inline .status line via statusBox; the toast is
+   only for shell feedback, never for errors or privacy notices. */
+function showToast(msg){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t);}
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),2600);
+}
 /* ---- Screen Wake Lock (Stage 3 processing experience): keep the
    display awake ONLY while a long job is actually running, so a
    750-page compression, a scan session or a big export is not
@@ -494,6 +512,27 @@ function statusBox(el,kind,msg){el.className="status show "+kind;el.innerHTML=ms
    strand the lock. No external dependencies. ---- */
 function getWakeLockPref(){try{const v=localStorage.getItem("ptb-wakelock");return v===null?true:v==="1"}catch(e){return true}}
 function setWakeLockPref(on){try{localStorage.setItem("ptb-wakelock",on?"1":"0")}catch(e){}}
+/* ---- Versioned preference schema (v1.3.3): every user preference lives
+   under a ptb-* localStorage key (see resetPreferences for the full list).
+   PREFS_SCHEMA_VERSION stamps the shape those keys are in. migratePrefs()
+   runs once at boot: a device on an older stamp gets its keys migrated
+   here — never by deleting them — and new keys are added with their
+   defaults, so user data survives updates. To add a preference in a
+   future version: add its get/set pair, bump the version, and add an
+   `if(v<NEW)` migration step below. */
+const PREFS_SCHEMA_VERSION=1;
+function migratePrefs(){
+  try{
+    const v=+(localStorage.getItem("ptb-prefs-version")||"0");
+    if(v<PREFS_SCHEMA_VERSION){
+      /* v0 → v1: the v1 key shapes (ptb-theme, ptb-lowmem, ptb-wakelock,
+         ptb-scanq, ptb-drafts, ptb-drafts-autoclear) are the shapes
+         already in use — nothing to rewrite, just stamp the version. */
+      localStorage.setItem("ptb-prefs-version",String(PREFS_SCHEMA_VERSION));
+    }
+  }catch(e){}
+}
+migratePrefs();
 const WakeLock={
   count:0,sentinel:null,requesting:false,
   supported:function(){return "wakeLock" in navigator&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==="function"},
@@ -694,7 +733,7 @@ function lowEndDevice(){
    every versioned asset URL, the Settings version display and the
    Check for Updates comparison — bump it in exactly one place per
    release. */
-const APP_VERSION="1.3.2";
+const APP_VERSION="1.3.3";
 function getLowMem(){try{return localStorage.getItem("ptb-lowmem")==="1"}catch(e){return false}}
 function setLowMem(on){try{localStorage.setItem("ptb-lowmem",on?"1":"0")}catch(e){}}
 function lowMemEffective(){return getLowMem()||lowEndDevice()}
@@ -877,49 +916,49 @@ const ICONS={
 };
 function icon(name,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.pdf)+'</svg>'}
 const CATS=[
-  {id:"audit",name:"Audit & Excel",sub:"Sheets, checks and the Tata TAG_BAG file"},
-  {id:"pdf",name:"PDF & Scanning",sub:"Scan, merge, split, compress, protect"},
-  {id:"images",name:"Images",sub:"Compress, convert, redact, clean metadata"},
-  {id:"science",name:"Science & Lab",sub:"Unit conversions, constants and lab graphs"},
-  {id:"student",name:"Student Tools",sub:"Assignment covers and college paperwork"},
-  {id:"tuition",name:"Tuition",sub:"Receipts, QR codes and fee charts"},
-  {id:"calc",name:"Calculators",sub:"Everyday maths, done on-device"},
-  {id:"travel",name:"Travel & Transport",sub:"Delhi Metro routes, fares and timings"},
+  {id:"audit",name:"Audit & Excel",sub:"Sheets, checks and the Tata TAG_BAG file",short:"Excel"},
+  {id:"pdf",name:"PDF & Scanning",sub:"Scan, merge, split, compress, protect",short:"PDF"},
+  {id:"images",name:"Images",sub:"Compress, convert, redact, clean metadata",short:"Image"},
+  {id:"science",name:"Science & Lab",sub:"Unit conversions, constants and lab graphs",short:"Science"},
+  {id:"student",name:"Student Tools",sub:"Assignment covers and college paperwork",short:"Study"},
+  {id:"tuition",name:"Tuition",sub:"Receipts, QR codes and fee charts",short:"Tuition"},
+  {id:"calc",name:"Calculators",sub:"Everyday maths, done on-device",short:"Calc"},
+  {id:"travel",name:"Travel & Transport",sub:"Delhi Metro routes, fares and timings",short:"Travel"},
 ];
 const TOOLS=[
-  {id:"tagbag",cat:"audit",icon:"tag",name:"TAG_BAG Generator",desc:"Tata expiry audit: extract tags from the audit file, enter physical weights, export the exact TAG_BAG.xlsx.",kw:"tata expiry audit tags bag weight"},
-  {id:"excel-pdf",cat:"audit",icon:"sheet",name:"Excel to PDF",desc:"Convert .xlsx, .xls or .csv sheets to a clean, paginated PDF.",kw:"xlsx xls csv spreadsheet convert"},
-  {id:"analyzer",cat:"audit",icon:"chart",name:"Excel / CSV Analyzer",desc:"Column types, blanks, uniques, totals, averages and outliers.",kw:"analyse statistics summary data"},
+  {id:"tagbag",cat:"audit",icon:"tag",name:"TAG_BAG Generator",blurb:"Extract tags, enter weights, export TAG_BAG.xlsx.",desc:"Tata expiry audit: extract tags from the audit file, enter physical weights, export the exact TAG_BAG.xlsx.",kw:"tata expiry audit tags bag weight"},
+  {id:"excel-pdf",cat:"audit",icon:"sheet",name:"Excel to PDF",blurb:"Convert sheets to a clean, paginated PDF.",desc:"Convert .xlsx, .xls or .csv sheets to a clean, paginated PDF.",kw:"xlsx xls csv spreadsheet convert"},
+  {id:"analyzer",cat:"audit",icon:"chart",name:"Excel / CSV Analyzer",blurb:"Column types, blanks, totals and outliers.",desc:"Column types, blanks, uniques, totals, averages and outliers.",kw:"analyse statistics summary data"},
   {id:"duplicates",cat:"audit",icon:"dup",name:"Duplicate Row Finder",desc:"Find exact duplicate rows and download a cleaned file.",kw:"dedupe repeat rows clean"},
-  {id:"missing",cat:"audit",icon:"missing",name:"Missing Value Finder",desc:"Blank cells by column and rows with gaps, with a cleaned download.",kw:"blank empty null gaps"},
-  {id:"compare",cat:"audit",icon:"compare",name:"Compare Two Files",desc:"Diff two CSV / Excel / text files — added, removed and changed rows.",kw:"diff two sheets versions"},
-  {id:"scanner",cat:"pdf",icon:"scan",name:"Document Scanner",desc:"Capture pages with the camera, enhance them and save as one PDF.",kw:"camera scan document"},
-  {id:"photo-pdf",cat:"pdf",icon:"photo",name:"Photo to PDF",desc:"Turn gallery photos into one PDF — reorder, rotate, crop, enhance.",kw:"images pictures gallery convert"},
+  {id:"missing",cat:"audit",icon:"missing",name:"Missing Value Finder",blurb:"Blank cells by column and rows with gaps.",desc:"Blank cells by column and rows with gaps, with a cleaned download.",kw:"blank empty null gaps"},
+  {id:"compare",cat:"audit",icon:"compare",name:"Compare Two Files",blurb:"Diff two files — added, removed, changed rows.",desc:"Diff two CSV / Excel / text files — added, removed and changed rows.",kw:"diff two sheets versions"},
+  {id:"scanner",cat:"pdf",icon:"scan",name:"Document Scanner",blurb:"Capture pages and save them as one PDF.",desc:"Capture pages with the camera, enhance them and save as one PDF.",kw:"camera scan document"},
+  {id:"photo-pdf",cat:"pdf",icon:"photo",name:"Photo to PDF",blurb:"Turn gallery photos into one PDF.",desc:"Turn gallery photos into one PDF — reorder, rotate, crop, enhance.",kw:"images pictures gallery convert"},
   {id:"merge",cat:"pdf",icon:"merge",name:"Merge PDF",desc:"Combine several PDFs in the order you choose.",kw:"combine join pdfs"},
-  {id:"split",cat:"pdf",icon:"split",name:"Split / Extract Pages",desc:"Split by ranges, extract selected pages, or one PDF per page.",kw:"extract separate pages range"},
-  {id:"compress",cat:"pdf",icon:"compress",name:"Compress PDF",desc:"Quality presets or an exact target size — 200 KB, 500 KB, 1 MB…",kw:"reduce size smaller target kb mb"},
+  {id:"split",cat:"pdf",icon:"split",name:"Split / Extract Pages",blurb:"Split by ranges or extract selected pages.",desc:"Split by ranges, extract selected pages, or one PDF per page.",kw:"extract separate pages range"},
+  {id:"compress",cat:"pdf",icon:"compress",name:"Compress PDF",blurb:"Quality presets or an exact target size.",desc:"Quality presets or an exact target size — 200 KB, 500 KB, 1 MB…",kw:"reduce size smaller target kb mb"},
   {id:"pdf-images",cat:"pdf",icon:"img",name:"PDF to Image",desc:"Convert pages to JPG or PNG, singly or as a ZIP.",kw:"pages jpg png pictures export"},
   {id:"pagenumbers",cat:"pdf",icon:"num",name:"Add Page Numbers",desc:"Stamp page numbers in the position and format you pick.",kw:"numbering stamp footer"},
-  {id:"watermark",cat:"pdf",icon:"drop",name:"PDF Watermark",desc:"Text or image watermark — font, colour, opacity, rotation, 9 positions, tiling and page ranges, with live preview.",kw:"watermark stamp confidential draft text image overlay"},
-  {id:"pdf-sign",cat:"pdf",icon:"pen",name:"PDF Signature",desc:"Draw, upload or type a visual signature and drag it onto pages. Visual only — not a cryptographic digital signature.",kw:"sign signature draw sign pdf esign"},
-  {id:"pdf-organizer",cat:"pdf",icon:"organize",name:"PDF Page Organizer",desc:"Reorder, rotate, delete and duplicate pages with thumbnails; insert pages or blank pages, then export.",kw:"organize reorder rearrange pages rotate delete duplicate insert blank"},
-  {id:"pdf-nup",cat:"pdf",icon:"nup",name:"PDF N-up",desc:"Put 2, 4, 6, 8, 9 or 16 pages on one sheet — paper size, margins, spacing, borders and live layout preview.",kw:"nup n-up multiple pages per sheet impose handout booklet"},
+  {id:"watermark",cat:"pdf",icon:"drop",name:"PDF Watermark",blurb:"Text or image watermark with live preview.",desc:"Text or image watermark with live preview — font, colour, opacity, rotation, positions and tiling.",kw:"watermark stamp confidential draft text image overlay"},
+  {id:"pdf-sign",cat:"pdf",icon:"pen",name:"PDF Signature",blurb:"Draw or type a signature onto PDF pages.",desc:"Draw, upload or type a visual signature and drag it onto pages. Visual only — not a cryptographic digital signature.",kw:"sign signature draw sign pdf esign"},
+  {id:"pdf-organizer",cat:"pdf",icon:"organize",name:"PDF Page Organizer",blurb:"Reorder, rotate, delete and duplicate pages.",desc:"Reorder, rotate, delete and duplicate pages; insert pages or blank pages, then export.",kw:"organize reorder rearrange pages rotate delete duplicate insert blank"},
+  {id:"pdf-nup",cat:"pdf",icon:"nup",name:"PDF N-up",blurb:"Put 2–16 pages on one sheet.",desc:"Put 2–16 pages on one sheet — paper size, margins, spacing, borders and live preview.",kw:"nup n-up multiple pages per sheet impose handout booklet"},
   {id:"protect",cat:"pdf",icon:"lock",name:"Protect PDF",desc:"Add a password with 256-bit AES encryption.",kw:"password encrypt lock secure"},
-  {id:"unlock",cat:"pdf",icon:"unlock",name:"Unlock PDF",desc:"Remove copy/edit restrictions, or unlock with a password you know.",kw:"decrypt remove password restrictions"},
-  {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",short:"Image Tools",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
-  {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
-  {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
-  {id:"background-remover",cat:"images",icon:"img",name:"AI Background Remover",short:"Remove BG",desc:"Remove backgrounds online, refine the subject and export locally.",kw:"remove background transparent png cutout ai photo"},
-  {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",desc:"Make exact-size passport & ID photos: optional AI background removal, white/blue/red backgrounds, crop & align, and print-ready sheets (PDF/JPG/PNG) at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
-  {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",desc:"18 unit categories with correct factors, plus CODATA / SI scientific constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
-  {id:"graph-plotter",cat:"science",icon:"graph",name:"Graph Plotter",desc:"Enter your readings, name the axes, and get the graph with best-fit line, slope and equation — automatically.",kw:"graph plotter scatter best fit slope regression log semilog chart observations lab"},
-  {id:"resume",cat:"student",icon:"doc",name:"Resume / CV Builder",short:"Resume",desc:"Build a text-based student resume offline with templates, profiles and PDF export.",kw:"ats resume cv curriculum vitae internship job"},
-  {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
+  {id:"unlock",cat:"pdf",icon:"unlock",name:"Unlock PDF",blurb:"Remove restrictions or unlock a PDF you know.",desc:"Remove copy/edit restrictions, or unlock with a password you know.",kw:"decrypt remove password restrictions"},
+  {id:"img-tools",cat:"images",icon:"shrink",name:"Compress, Resize & Convert",blurb:"Convert, resize and compress images.",short:"Image Tools",desc:"JPG / PNG / WebP conversion, resize and target-size compression.",kw:"image photo shrink convert webp jpg png"},
+  {id:"redact",cat:"images",icon:"redact",name:"Blur / Redact Screenshot",blurb:"Black out names, numbers or faces for good.",desc:"Draw boxes over names, numbers or faces and black them out for good.",kw:"hide blur censor screenshot privacy"},
+  {id:"metadata",cat:"images",icon:"meta",name:"Remove Photo Metadata",blurb:"Strip EXIF, GPS and camera details.",desc:"Strip EXIF, GPS and camera details from photos before sharing.",kw:"exif gps strip clean photo"},
+  {id:"background-remover",cat:"images",icon:"img",name:"AI Background Remover",blurb:"Remove backgrounds, refine and export locally.",short:"Remove BG",desc:"Remove backgrounds online, refine the subject and export locally.",kw:"remove background transparent png cutout ai photo"},
+  {id:"passport-photo",cat:"images",icon:"idphoto",name:"Passport Photo Studio",blurb:"Exact-size passport & ID photos at 300 DPI.",desc:"Exact-size passport & ID photos: AI background removal, crop & align, print-ready sheets at 300 DPI.",kw:"passport photo id visa background remove print sheet 35x45 studio"},
+  {id:"unit-converter",cat:"science",icon:"ruler",name:"Unit Converter + Constants",blurb:"18 unit categories plus science constants.",desc:"18 unit categories plus CODATA / SI constants — searchable, copyable, fully offline.",kw:"unit converter constants codata planck avogadro conversion length pressure energy magnetic field"},
+  {id:"graph-plotter",cat:"science",icon:"graph",name:"Graph Plotter",blurb:"Plot readings with best-fit line and equation.",desc:"Plot readings with best-fit line, slope and equation — automatically.",kw:"graph plotter scatter best fit slope regression log semilog chart observations lab"},
+  {id:"resume",cat:"student",icon:"doc",name:"Resume / CV Builder",blurb:"Build a student resume offline, export PDF.",short:"Resume",desc:"Build a text-based student resume offline with templates, profiles and PDF export.",kw:"ats resume cv curriculum vitae internship job"},
+  {id:"frontpage",cat:"student",icon:"book",name:"Assignment Front Page",blurb:"Polished A4 assignment covers — 6 templates.",desc:"Design a polished A4 assignment / practical-file cover — 6 templates, logo, live preview, PDF + PNG export.",kw:"assignment front page cover practical file project report lab record college university"},
   {id:"receipt",cat:"tuition",icon:"receipt",name:"Receipt Generator",desc:"Clean fee receipt PDF with the amount written in words.",kw:"fee payment receipt lalit tuition"},
   {id:"qr",cat:"tuition",icon:"qr",name:"QR Code Generator",desc:"QR codes for links, text or contact cards — PNG and SVG.",kw:"qr code link contact"},
-  {id:"charts",cat:"tuition",icon:"chart",name:"CSV Charts",desc:"Bar, line and pie charts from CSV / Excel columns, saved as PNG.",kw:"graph chart fees collection plot"},
-  {id:"scicalc",cat:"calc",icon:"calc",name:"Scientific Calculator",desc:"Trig, logs, powers, factorials and brackets — with DEG/RAD, Ans and history.",kw:"calculator maths scientific sin cos tan log trigonometry"},
-  {id:"delhi-metro",cat:"travel",icon:"metro",name:"Delhi Metro",desc:"Route & Fare Planner — fastest, fewest interchanges or shortest route, with fares, a network map and saved journeys. Fully offline.",kw:"delhi metro route fare dmrc station journey planner airport express"},
+  {id:"charts",cat:"tuition",icon:"chart",name:"CSV Charts",blurb:"Bar, line and pie charts from CSV columns.",desc:"Bar, line and pie charts from CSV / Excel columns, saved as PNG.",kw:"graph chart fees collection plot"},
+  {id:"scicalc",cat:"calc",icon:"calc",name:"Scientific Calculator",blurb:"Trig, logs, powers and brackets — with history.",desc:"Trig, logs, powers, factorials and brackets — with DEG/RAD, Ans and history.",kw:"calculator maths scientific sin cos tan log trigonometry"},
+  {id:"delhi-metro",cat:"travel",icon:"metro",name:"Delhi Metro",blurb:"Routes, fares and timings — fully offline.",desc:"Route & fare planner — fastest, fewest interchanges or shortest route, with fares, map and saved journeys. Fully offline.",kw:"delhi metro route fare dmrc station journey planner airport express"},
 ];
 const TOOLMAP={}; TOOLS.forEach(t=>TOOLMAP[t.id]=t);
 
@@ -932,47 +971,85 @@ function starBtn(id){const f=getFavs().includes(id);const lbl=f?"Remove from fav
 
 const CAT_ICONS={audit:"sheet",pdf:"pdf",images:"img",science:"flask",student:"book",tuition:"receipt",calc:"calc",travel:"metro"};
 const SHORT={"resume":"Resume","background-remover":"Remove BG","scicalc":"Calc","qr":"QR","img-tools":"Image","scanner":"Scan","merge":"PDF","photo-pdf":"Photo","compress":"PDF","tagbag":"Tags","receipt":"Receipt","protect":"Lock","unlock":"Unlock","split":"Split","charts":"Charts","excel-pdf":"Excel","analyzer":"Analyse","duplicates":"Dupes","missing":"Missing","compare":"Compare","pdf-images":"Images","pagenumbers":"Pages","redact":"Redact","metadata":"Meta","watermark":"Mark","pdf-sign":"Sign","pdf-organizer":"Organize","pdf-nup":"N-up","frontpage":"Cover","unit-converter":"Units","graph-plotter":"Graph","passport-photo":"Passport Photo","delhi-metro":"Metro"};
-let expandedCats=new Set();
 /* v1.2.3: the fallback no longer slices the first word to 7 chars —
    that is what rendered "Passport Photo Studio" as "Passpor". It now
    keeps the first two whole words, and the tile CSS wraps labels to
    two lines without splitting a word. */
 function shortLabel(t){return SHORT[t.id]||t.name.split(" ").slice(0,2).join(" ")}
+/* v1.3.3 (Part D): compact tool rows — 30px icon tile and a description
+   ONLY when it is short enough (<=60 chars) to show in full on a phone.
+   Longer descriptions are dropped from the row instead of being cut
+   mid-word by an ellipsis; the full text still heads each tool's own
+   page (#toolDesc in openTool). v1.3.3 mockup: every row carries a
+   one-line blurb — TOOLS[].blurb is that short rewrite (<=55 chars),
+   written for the row; tools without one fall back to a short desc. */
 function toolRowHTML(t){
-  return '<div class="tool-row" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+'"><span class="tile">'+icon(t.icon,20)+'</span><span class="rowmeta"><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span>'+starBtn(t.id)+'<span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
+  const d=t.blurb?'<small>'+esc(t.blurb)+'</small>':((t.desc&&t.desc.length<=60)?'<small>'+esc(t.desc)+'</small>':'');
+  return '<div class="tool-row" data-open="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+'"><span class="tile">'+icon(t.icon,17)+'</span><span class="rowmeta"><b>'+esc(t.name)+'</b>'+d+'</span>'+starBtn(t.id)+'<span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
 }
 function cardHTML(t){return toolRowHTML(t)}
 function favShortcutHTML(t){
-  return '<button type="button" class="fav-item" data-open="'+t.id+'" aria-label="'+esc(t.name)+'"><span class="fav-ic">'+icon(t.icon,24)+'</span><span>'+esc(shortLabel(t))+'</span></button>';
+  /* The × appears only on real favourites: the fallback tiles (recents /
+     defaults) shown when nothing is starred are not removable. */
+  const removable=qaEditing&&getFavs().includes(t.id);
+  return '<button type="button" class="fav-item" data-open="'+t.id+'" aria-label="'+esc(t.name)+'"><span class="fav-ic">'+icon(t.icon,24)+'</span><span>'+esc(shortLabel(t))+'</span>'+(removable?'<span class="qa-x" data-qa-remove="'+t.id+'" role="button" tabindex="0" aria-label="Remove '+esc(t.name)+' from Quick Access">×</span>':'')+'</button>';
 }
+/* Quick Access (favourites) edit mode: Edit shows a × on each tile;
+   tapping × unstars that tool. Tiles do not open tools while editing. */
+let qaEditing=false;
 function renderHomeChips(){ /* category chips hidden in compact design; kept for compat */ const el=$("#homeCatChips"); if(el)el.innerHTML=""; }
+/* v1.3.3 (Part D): categories are cards in a grid, tools are compact
+   rows — the two must never look alike. Tapping a card opens that
+   category's dedicated tool list (homeCatView); the top-bar back
+   button and the in-view "All categories" button both leave it.
+   homeCat is the filter-sheet scope and persists across views, as
+   before; an open category view wins over it for search scoping. */
 function renderHome(filter){
   const q=(filter||"").trim().toLowerCase();
-  const box=$("#homeLists"); let html="";
+  const box=$("#homeLists");
+  const hs=$("#homeSub"); if(hs) hs.textContent=TOOLS.length+" offline tools for study, work & daily use.";
+  $("#backBtn").classList.toggle("hidden",!homeCatView); /* back affordance for the category view */
+  const scope=homeCatView||homeCat;
+  let html="";
   if(q){
-    const ts=TOOLS.filter(t=>(homeCat==="all"||t.cat===homeCat)&&(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
-    html+='<div class="section-label">'+ts.length+' result'+(ts.length===1?"":"s")+'</div>';
+    const ts=TOOLS.filter(t=>(scope==="all"||t.cat===scope)&&(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
+    const sc=scope==="all"?null:CATS.find(c=>c.id===scope);
+    html+='<div class="section-label">'+ts.length+' result'+(ts.length===1?"":"s")+(sc?" in "+esc(sc.name):"")+'</div>';
+    if(sc) html+='<p style="margin:0 2px 10px"><button class="chip" data-clear-home-cat>Search all tools</button></p>';
     html+= ts.length ? '<div class="tool-list">'+ts.map(toolRowHTML).join("")+'</div>' : '<p class="empty-note">No tools match &ldquo;'+esc(filter)+'&rdquo;. Try a shorter word.</p>';
     box.innerHTML=html; return;
   }
-  /* Favourites: pinned favourites first, then recents, then sensible defaults — always real tools */
+  if(homeCatView){
+    /* Dedicated category view: no favourites/recents above it, just the
+       category's own tools as compact rows. */
+    const c=CATS.find(x=>x.id===homeCatView);
+    if(!c){homeCatView=null;homeCat="all"}
+    else{
+      const ts=TOOLS.filter(x=>x.cat===homeCatView);
+      html+='<div class="catview"><button type="button" class="catback" data-cat-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> All categories</button>'
+        +'<div class="catview-head"><span class="tile">'+icon(CAT_ICONS[c.id]||"pdf",22)+'</span><h2>'+esc(c.name)+'</h2><span class="catcount">'+ts.length+(ts.length===1?' tool':' tools')+'</span></div>'
+        +'<div class="tool-list">'+ts.map(toolRowHTML).join("")+'</div></div>';
+      box.innerHTML=html; return;
+    }
+  }
+  /* Quick Access: pinned favourites first, then recents, then sensible defaults — always real tools */
   const seen=new Set(), favs=[];
   getFavs().concat(getRecent(),["scicalc","qr","img-tools","merge"]).forEach(id=>{ if(TOOLMAP[id]&&!seen.has(id)){seen.add(id);favs.push(TOOLMAP[id])} });
   const top=favs.slice(0,4);
-  if(top.length) html+='<div class="section-label">Favourites</div><div class="fav-row">'+top.map(favShortcutHTML).join("")+'</div>';
-  /* Recent strip if any and not already only favs */
+  if(top.length) html+='<div class="section-head"><span class="section-label" style="margin:0">Quick Access</span><button type="button" class="linkbtn" data-qa-edit>'+(qaEditing?"Done":"Edit")+'</button></div><div class="fav-row'+(qaEditing?" editing":"")+'">'+top.map(favShortcutHTML).join("")+'</div>';
+  /* Recent tools, newest first */
   const rec=getRecent().map(id=>TOOLMAP[id]).filter(Boolean);
-  if(rec.length) html+='<div class="section-label">Recent</div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
+  if(rec.length) html+='<div class="section-head"><span class="section-label" style="margin:0">Recent Tools</span><button type="button" class="linkbtn" data-clear-recent>Clear</button></div><div class="tool-list">'+rec.slice(0,3).map(toolRowHTML).join("")+'</div>';
   if(homeCat!=="all"){
     const fc=CATS.find(c=>c.id===homeCat);
     html+='<div class="section-label">Showing: '+esc(fc?fc.name:homeCat)+'</div><p style="margin:0 2px 10px"><button class="chip" data-clear-home-cat>Show all categories</button></p>';
   }
-  html+='<div class="section-label">All tools</div><div class="cat-list">';
+  /* Category cards: icon + name + tool count, no description — the
+     descriptions (CATS[].sub) are no longer shown anywhere. */
+  html+='<div class="section-label">Categories</div><div class="cat-grid">';
   (homeCat==="all"?CATS:CATS.filter(c=>c.id===homeCat)).forEach(c=>{
     const ts=TOOLS.filter(x=>x.cat===c.id);
-    const open=expandedCats.has(c.id)||homeCat!=="all";
-    html+='<div class="cat-row" data-cat-toggle="'+c.id+'" role="button" tabindex="0" aria-expanded="'+(open?"true":"false")+'"><span class="tile">'+icon(CAT_ICONS[c.id]||"pdf",20)+'</span><span class="rowmeta"><b>'+esc(c.name)+'</b><small>'+esc(c.sub)+'</small></span><span class="catcount">'+ts.length+(ts.length===1?' tool':' tools')+'</span><span class="chev'+(open?" open":"")+'" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>';
-    if(open) html+='<div class="cat-tools">'+ts.map(toolRowHTML).join("")+'</div>';
+    html+='<button type="button" class="cat-card" data-cat-open="'+c.id+'" aria-label="'+esc(c.name)+', '+ts.length+' tools"><span class="tile">'+icon(CAT_ICONS[c.id]||"pdf",22)+'</span><span class="cat-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><b>'+esc(c.name)+'</b><span class="catcount">'+ts.length+(ts.length===1?' tool':' tools')+'</span></button>';
   });
   html+='</div>';
   box.innerHTML=html;
@@ -981,11 +1058,11 @@ $("#homeFilterBtn").addEventListener("click",()=>{
   const chips=[{id:"all",name:"All tools"}].concat(CATS);
   openSheet("Filter by category","<p>Show tools from one category on the home screen.</p>",
     '<div class="chips">'+chips.map(c=>'<button class="chip" data-sheet-cat="'+c.id+'">'+esc(c.name)+'</button>').join("")+"</div>");
-  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;expandedCats=new Set(homeCat==="all"?[]:[homeCat]);closeSheet();renderHome($("#searchInput").value)}));
+  $$("#sheetActions [data-sheet-cat]").forEach(b=>b.addEventListener("click",()=>{homeCat=b.dataset.sheetCat;homeCatView=homeCat==="all"?null:homeCat;closeSheet();renderHome($("#searchInput").value)}));
 });
 
 /* navigation: tab views (home / tools / favourites / settings) + full-screen tool pages */
-let currentTool=null, handoff={}, currentView="home", toolsCat="all", homeCat="all";
+let currentTool=null, handoff={}, currentView="home", toolsCat="all", homeCat="all", homeCatView=null; /* homeCatView: open category view on Home (null = category grid) */
 const VIEWS=["homeView","toolsView","favsView","settingsView","toolView"];
 function setNavActive(){
   $$("[data-nav]").forEach(b=>b.setAttribute("aria-current",(!currentTool&&b.dataset.nav===currentView)?"page":"false"));
@@ -1007,12 +1084,13 @@ function showView(name){
 function goHome(){showView("home")}
 function renderTools(){
   const q=($("#toolsSearch").value||"").trim().toLowerCase();
-  const chips=[{id:"all",name:"All"}].concat(CATS);
-  $("#catChips").innerHTML=chips.map(c=>'<button class="catchip" data-cat="'+c.id+'" aria-pressed="'+(toolsCat===c.id?"true":"false")+'">'+esc(c.name)+'</button>').join("");
+  const chips=[{id:"all",name:"All",short:"All"}].concat(CATS);
+  $("#catChips").innerHTML=chips.map(c=>'<button class="catchip" data-cat="'+c.id+'" aria-pressed="'+(toolsCat===c.id?"true":"false")+'">'+esc(c.short||c.name)+'</button>').join("");
   $$("#catChips [data-cat]").forEach(b=>b.addEventListener("click",()=>{toolsCat=b.dataset.cat;renderTools()}));
   const match=t=>(toolsCat==="all"||t.cat===toolsCat)&&(!q||(t.name+" "+t.desc+" "+t.kw).toLowerCase().includes(q));
   const ts=TOOLS.filter(match);
-  $("#toolsCount").textContent=ts.length+" of "+TOOLS.length+" tools";
+  const cc=toolsCat==="all"?null:CATS.find(c=>c.id===toolsCat);
+  $("#toolsCount").textContent=!q&&!cc?"All Tools ("+TOOLS.length+")":(cc?cc.name+" ("+ts.length+")":ts.length+" result"+(ts.length===1?"":"s"));
   if(!ts.length){$("#toolsLists").innerHTML='<p class="empty-note">No tools match. Try a shorter word or another category.</p>';return}
   if(toolsCat==="all"&&!q){
     let html="";
@@ -1062,18 +1140,28 @@ document.addEventListener("click",e=>{
     else if(currentView==="tools")renderTools();
     else if(currentView==="favs")renderFavs();
     return}
-  const cc=e.target.closest("[data-clear-home-cat]"); if(cc){homeCat="all";renderHome($("#searchInput").value);return}
-  const ct=e.target.closest("[data-cat-toggle]"); if(ct){const cid=ct.dataset.catToggle; if(expandedCats.has(cid))expandedCats.delete(cid); else expandedCats.add(cid); renderHome($("#searchInput").value); return}
-  const card=e.target.closest("[data-open]"); if(card){openTool(card.dataset.open);return}
+  const qe=e.target.closest("[data-qa-edit]"); if(qe){qaEditing=!qaEditing;renderHome($("#searchInput").value);return}
+  const qx=e.target.closest("[data-qa-remove]"); if(qx){e.stopPropagation();const tn=TOOLMAP[qx.dataset.qaRemove];setFavs(getFavs().filter(x=>x!==qx.dataset.qaRemove));renderHome($("#searchInput").value);if(tn)showToast("Removed "+tn.name+" from Quick Access");return}
+  const cr=e.target.closest("[data-clear-recent]"); if(cr){confirmSheet("Clear recent tools?","The Recent Tools list on Home will be emptied. This only affects this device.","Clear recents",()=>{try{localStorage.removeItem("ptb-recent")}catch(e){}renderHome($("#searchInput").value)});return}
+  const cc=e.target.closest("[data-clear-home-cat]"); if(cc){homeCat="all";homeCatView=null;renderHome($("#searchInput").value);return}
+  const cb=e.target.closest("[data-cat-back]"); if(cb){homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  const co=e.target.closest("[data-cat-open]"); if(co){homeCat="all";homeCatView=co.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  const card=e.target.closest("[data-open]"); if(card){if(qaEditing&&card.closest(".fav-row"))return;openTool(card.dataset.open);return}
 });
 document.addEventListener("keydown",e=>{
-  if((e.key==="Enter"||e.key===" ")&&e.target.matches){ if(e.target.matches("[data-cat-toggle]")){e.preventDefault();const cid=e.target.dataset.catToggle; if(expandedCats.has(cid))expandedCats.delete(cid); else expandedCats.add(cid); renderHome($("#searchInput").value)} else if(e.target.matches("[data-open]")){e.preventDefault();openTool(e.target.dataset.open)} }
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches){ if(e.target.matches("[data-cat-open]")){e.preventDefault();homeCat="all";homeCatView=e.target.dataset.catOpen;renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-cat-back]")){e.preventDefault();homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0)} else if(e.target.matches("[data-open]")){e.preventDefault();openTool(e.target.dataset.open)} }
 });
-$("#backBtn").addEventListener("click",()=>showView(currentView));
+/* v1.3.3 (Part D): from a category view the top-bar back button leaves
+   the view (same as "All categories"); from a tool it returns to the
+   view underneath, as before. */
+$("#backBtn").addEventListener("click",()=>{
+  if(!currentTool&&currentView==="home"&&homeCatView){homeCatView=null;homeCat="all";renderHome($("#searchInput").value);window.scrollTo(0,0);return}
+  showView(currentView);
+});
 const _hsb=$("#headerSettingsBtn"); if(_hsb)_hsb.addEventListener("click",()=>showView("settings"));
 $("#searchInput").addEventListener("input",e=>renderHome(e.target.value));
 $("#toolsSearch").addEventListener("input",()=>renderTools());
-$$("[data-nav]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.nav)));
+$$("[data-nav]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.nav==="home")homeCatView=null; /* Home tab always lands on the category grid */ showView(b.dataset.nav)}));
 
 /* ============ theme: light by default, dark by choice (only this preference is stored) ============ */
 function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light"}
@@ -1108,7 +1196,7 @@ const _ucb=$("#updateCheckBtn");if(_ucb)_ucb.addEventListener("click",async()=>{
     if(!m){st.textContent="Checked — the published copy has no readable version marker, so no update can be confirmed. You have version "+APP_VERSION+".";return}
     const avail=m[1];
     if(avail===APP_VERSION){st.textContent="You're up to date — version "+APP_VERSION+" is the latest published version."}
-    else{st.textContent="Update available: version "+avail+" (you have "+APP_VERSION+"). Reload to switch to it — after reloading, download the new version's offline pack: packs are per-version, so this version's pack can't run the new one.";const b=$("#updateBanner");if(b){const p=b.querySelector("p");if(p)p.innerHTML="<b>Update available.</b> Version "+esc(avail)+" is published — you have "+esc(APP_VERSION)+".";b.classList.remove("hidden")}}
+    else{st.textContent="Update available: version "+avail+" (you have "+APP_VERSION+"). Reload to switch, then download the new version's offline pack — packs are per-version.";const b=$("#updateBanner");if(b){const p=b.querySelector("p");if(p)p.innerHTML="<b>Update available.</b> Version "+esc(avail)+" is published — you have "+esc(APP_VERSION)+".";b.classList.remove("hidden")}}
   }catch(e){st.textContent="Could not check for updates — check your connection and try again. You have version "+APP_VERSION+"."}
 });
 const _urb=$("#updateReloadBtn");if(_urb)_urb.addEventListener("click",()=>location.reload());
@@ -1171,6 +1259,10 @@ function renderSettings(){
   $$("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===currentTheme()?"true":"false"));
   updateInstallBtn();
   refreshSwStatus();
+  /* Header card: version + whether the app can launch offline. */
+  const ready=SW_STATE.controlling&&SW_STATE.active;
+  const sv=$("#setVersionLine"); if(sv) sv.textContent="Version "+APP_VERSION+(ready?" · Offline ready":" · Offline pack not downloaded");
+  const sc=$("#setCheck"); if(sc) sc.classList.toggle("hidden",!ready);
 }
 function confirmSheet(title,text,btnLabel,onYes){
   openSheet(title,"<p>"+esc(text)+"</p>",
@@ -1265,7 +1357,7 @@ $("#installBtn").addEventListener("click",async()=>{
    offers the reload instead. */
 const SW_STATE={supported:("serviceWorker" in navigator),registered:false,active:false,controlling:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)};
 function swStatusText(){
-  if(!SW_STATE.supported)return "Not available in this browser — offline launch needs the published site in a browser that supports service workers.";
+  if(!SW_STATE.supported)return "Not available in this browser — offline launch needs the published site.";
   if(SW_STATE.controlling&&SW_STATE.active)return "Active — the service worker is controlling this page, so the toolbox can launch offline.";
   if(SW_STATE.registered)return "Registered, but not controlling this page yet — reload the app once so it takes over.";
   return "Not registered on this copy — the service worker registers on the published site.";
@@ -1347,6 +1439,16 @@ initServiceWorker();
 const OFFLINE_LIBS=["assets/lib-2.js","assets/lib-3.js","assets/lib-4.js","assets/lib-5.js","assets/lib-6.mjs","assets/lib-7.mjs","assets/lib-8.js"];
 const OFFLINE_TOOLS=["assets/tool-resume.js","assets/tool-background-remover.js","assets/tool-delhi-metro.js","assets/metro-data.js","assets/tool-scicalc.js","assets/tool-qr.js","assets/tool-receipt.js","assets/tool-pdf-watermark.js","assets/tool-pdf-sign.js","assets/tool-pdf-organizer.js","assets/tool-pdf-nup.js","assets/tool-frontpage.js","assets/tool-unit-converter.js","assets/tool-graph-plotter.js","assets/cloud-api.js","assets/tool-passport.js","assets/tool-spreadsheet.js","assets/tool-pdf-tools.js","assets/tool-scanner.js","assets/tool-image-tools.js"];
 const OFFLINE_FILES=["index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","assets/app.css","assets/qpdf.wasm","assets/qpdf.js"].concat(OFFLINE_LIBS).concat(OFFLINE_TOOLS);
+/* Resource packs (v1.3.3): the offline system ships one required pack
+   ("core") today. Optional packs — language packs, heavier processing
+   engines — plug in here as {id, name, required, files} without touching
+   the shell: files are canonical asset paths, and every file must carry a
+   SHA-256 entry in OFFLINE_HASHES (enforced by
+   tools/generate-manifest.mjs) before it can be downloaded. The
+   downloader and status reads go through resourcePackFiles(). */
+const RESOURCE_PACKS=[{id:"core",name:"Offline pack",required:true,files:OFFLINE_FILES}];
+function resourcePack(id){return RESOURCE_PACKS.find(p=>p.id===id)||null}
+function resourcePackFiles(id){const p=resourcePack(id);return p?p.files.slice():[]}
 const APP_CACHE_NAME="chirags-toolbox-v"+APP_VERSION;
 const STAGING_CACHE_NAME=APP_CACHE_NAME+"-staging";
 const LEGACY_CACHE_PREFIX="chirags-toolbox-";
@@ -1366,7 +1468,7 @@ const OFFLINE_HASHES={
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"8953aff9e86b531d839c21e8c35a2febd557cca41099b63a325c0a5b8f86e5ce",
+  "assets/app.css":"de856b7ed954e101660d4750afccbe46957b49386445a3a5fedb08ac7d38f70c",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -1376,26 +1478,26 @@ const OFFLINE_HASHES={
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"50a8a1d9363cc8279bbf5b9cc86d18845e455a03c526d04cf4353ab7ec850a89",
-  "assets/tool-background-remover.js":"b4bfe18f8b2bd03c3e8fb3eba4384c8a13f3fa9eaa3432910263008ab6a25f97",
-  "assets/tool-delhi-metro.js":"f0f647a55641a89330c2a71822ef97916d9a05567a6453369ea06bb0a430e3b8",
+  "assets/tool-resume.js":"986b4294a23ac8c06f177edadea48646aa42dc5047760669cf44db51b311aa1c",
+  "assets/tool-background-remover.js":"f46dcac61aed7e1152c515421113c2091a52ac5e475693849741a93a66474bc9",
+  "assets/tool-delhi-metro.js":"afa27b524088107127092cc8e530645c2083d61dfb2a71ecb4cadcf8c7692d6b",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
-  "assets/tool-scicalc.js":"e7fe189e818bb41f0be73fd4d9ce41f7ee2088319b92dc772134f8a193106955",
-  "assets/tool-qr.js":"c88202afeddcd11c8027b3866ad010398398858ffddfbfe82ce92da6eea99bfc",
-  "assets/tool-receipt.js":"2d08adb781222ca412a7bdc8d2dd87573fe00d4a5e75c7bb06f0963ea2ea2b62",
-  "assets/tool-pdf-watermark.js":"e84dda890d9cf8723f30d6a5a50c55c332cd187eebaf109c4fec9cdf56fa34b7",
-  "assets/tool-pdf-sign.js":"9eab206f16976332d7cdd4181b1b3c26bfb10b3ec3a6277a0c4367fedd627ee2",
-  "assets/tool-pdf-organizer.js":"de8fbf0fcdb64b16f7b19b328913b52188240dae252168fb93b8bd14cfb8b437",
-  "assets/tool-pdf-nup.js":"adcf75b3215f2c4ac503948f230c4182da0cfc174f87cb5d5da7919bcd02fc42",
-  "assets/tool-frontpage.js":"7257eb7afb37a71ec0ad136e0358361e197fcce844c3a2d200d94c912a19a243",
-  "assets/tool-unit-converter.js":"c123f9360a279e253ecadaa6b3d835cefb1ca25fc38390abae23b26c2ff9161b",
-  "assets/tool-graph-plotter.js":"5a04a29cba5fc5e1bd63680d431e625a813c7ebdd651f085d9fb98425b5e5170",
+  "assets/tool-scicalc.js":"e4d9fa6f55f3abb489579005fa95963106d755516ae7882d441d6ac1f2b21800",
+  "assets/tool-qr.js":"8ca0bcd0adcb8fb136a663fedf6add320a0838260a3e937251a5472c3c5231c3",
+  "assets/tool-receipt.js":"11099e17036a03e9f3b8d2b369c5e7c2989f100206ff5e888c165055220fc216",
+  "assets/tool-pdf-watermark.js":"74661a294810806341236f47116491f3eab38cef65459fbdecf7be20ad1e1d9a",
+  "assets/tool-pdf-sign.js":"3df4ef8567e9678fcbefd327ec9a9ae746df85fe5fad5d602aaf2b4e9ebed34e",
+  "assets/tool-pdf-organizer.js":"bc58766cb11712d180a8eb135ae2cfb76139bf45c2d4b726c49eebc2b8804635",
+  "assets/tool-pdf-nup.js":"0de681b419d1cb3a0503efa458eceaa6ab2ecce6d40e198c7ff296e5e52cb070",
+  "assets/tool-frontpage.js":"94c2acf0a12f2eff2003c3e2b7a3fb205ba6df8a622dcd46050ea82ae2ad7a4a",
+  "assets/tool-unit-converter.js":"c475b4c0ef9a7682251a89ae126450a86806bd1f72ba690f971ab9b310ada7c4",
+  "assets/tool-graph-plotter.js":"35fa9530e10ec8cf58e3043013dcf12e7605d355bc02513916dd284f418f9616",
   "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
-  "assets/tool-passport.js":"beb3447fa65206708373420f37d66e25662d46d27d0047940dff4886f94c02dc",
-  "assets/tool-spreadsheet.js":"a12e96290e58050495e38e31b50bd4bd3fd87290338fd019d5d27406dbd4831b",
-  "assets/tool-pdf-tools.js":"50f8d1441c0c12b0d0c7964c0b188234943b556274067e0eab7f7ef5addff13f",
-  "assets/tool-scanner.js":"5fbabe54306ef8559a2974018bab3f60997179014b53b69281e727eb459fc5fa",
-  "assets/tool-image-tools.js":"169490f0a780b44b3cc8be1cf7a74ed85921f982d1650ab5d8cf9a8ef7a2058e"
+  "assets/tool-passport.js":"5eac59f0ab632e8508491cbf6a84972ca367778f0cff8e0603d6517814a1ae82",
+  "assets/tool-spreadsheet.js":"eebabfd66a420fdd8129e3dfcb2e9f75213b48d076fce8bdc6e126e7d46ed11e",
+  "assets/tool-pdf-tools.js":"5fa283b5cd0b72478320c59dfeab39c4d044f42e8b52ca83e9f99a169c7cc9d0",
+  "assets/tool-scanner.js":"8d359f662313649c0652e5ab018d892dbaeaf5b5846151479c1a66ceb46bcc33",
+  "assets/tool-image-tools.js":"7da80f60bada51b81d7522124dac0271814a26c24ac7deb588582ce907a46194"
 };
 /* The URL a pack file is fetched and stored under: versioned for assets
    (exactly what the runtime requests), canonical for shell files. */
@@ -1522,18 +1624,18 @@ async function refreshOfflineStatus(){
     return;
   }
   try{
-    const total=OFFLINE_FILES.length;
+    const total=resourcePackFiles("core").length;
     const cur=await countInCache(APP_CACHE_NAME);
     const controlling=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
     const stagingLeft=await caches.has(STAGING_CACHE_NAME);
     let sizeNote="";
     if(cur>0){const b=await offlinePackBytes();if(b>0)sizeNote=" Pack size on this device: "+fmtBytes(b)+"."}
     if(cur>=total&&controlling&&!stagingLeft){
-      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved in the current cache and the service worker is controlling this page. all local features work offline (AI background removal requires internet)."+sizeNote;
+      line.textContent="Offline Ready — all "+total+" files for version "+APP_VERSION+" are saved and the service worker is controlling this page. All local features work offline (AI background removal needs internet)."+sizeNote;
     }else if(cur>=total&&!stagingLeft){
       line.textContent="All "+total+" files for version "+APP_VERSION+" saved, but the service worker is not controlling this page yet — reload the app once so it can launch offline."+sizeNote;
     }else if(cur>=total){
-      line.textContent="All "+total+" files for version "+APP_VERSION+" are saved, but an interrupted download left temporary files behind, so the pack isn't counted as finished. Download the pack once more to complete it cleanly."+sizeNote;
+      line.textContent="All "+total+" files for version "+APP_VERSION+" are saved, but an interrupted download left temporary files behind — the pack isn't counted as finished. Download the pack once more to complete it."+sizeNote;
     }else{
       const prev=await countInPreviousCaches();
       if(prev>=total){
@@ -1541,7 +1643,7 @@ async function refreshOfflineStatus(){
            version — packs are per-version and there is no rollback: the
            old pack can only run the old version. This version needs its
            own download. */
-        line.textContent="A previous version's offline pack is saved on this device, but it can't run version "+APP_VERSION+" — offline packs are per-version and there is no rollback to the old version from here. Download the version "+APP_VERSION+" pack to use this version offline."+sizeNote;
+        line.textContent="A previous version's offline pack is saved, but it can't run version "+APP_VERSION+" — packs are per-version, with no rollback. Download the version "+APP_VERSION+" pack to use this version offline."+sizeNote;
       }else if(cur>0||prev>0){
         line.textContent=cur+" of "+total+" version "+APP_VERSION+" offline files saved in the current cache — "+(total-cur)+" missing. Download the pack to save the rest."+sizeNote;
       }else{
@@ -1564,7 +1666,7 @@ async function downloadOfflinePack(){
   WakeLock.acquire(); /* long download: keep the screen awake until it finishes, is cancelled or fails (released on every exit path below) */
   const btn=$("#offlineDownloadBtn"), clearBtn=$("#offlineClearBtn"), cancelBtn=$("#offlineCancelBtn");
   const wrap=$("#offlineProgressWrap"), bar=$("#offlineProgress"), txt=$("#offlineProgressText");
-  const total=OFFLINE_FILES.length, t0=Date.now();
+  const total=resourcePackFiles("core").length, t0=Date.now();
   if(btn)btn.disabled=true; if(clearBtn)clearBtn.disabled=true;
   if(cancelBtn){cancelBtn.classList.remove("hidden");cancelBtn.disabled=false}
   setOfflineMsg("");
@@ -1758,9 +1860,16 @@ document.addEventListener("drop",e=>e.preventDefault());
 function pickKeys(el,open){if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})}
 
 /* shared: single-file picker panel */
+function pickAcceptLabel(accept){
+  if(!accept) return "";
+  const map={"image/jpeg":"JPG","image/png":"PNG","image/webp":"WebP","image/*":"Images","application/pdf":"PDF",".pdf":"PDF",".xlsx":"XLSX",".xls":"XLS",".csv":"CSV",".txt":"TXT",".docx":"Word",".pptx":"PowerPoint"};
+  const out=[];
+  accept.split(",").forEach(a=>{const k=a.trim();const v=map[k]||k.replace(/^\./,"").toUpperCase();if(v&&out.indexOf(v)<0)out.push(v)});
+  return out.join(", ");
+}
 function pickPanelHTML(accept,label){
   return '<div class="filepick" data-pick tabindex="0" role="button" aria-label="'+esc(label||"Choose a file")+'">'
-    +'<div class="fname" data-pick-name>Tap to choose a file</div><div class="fmeta" data-pick-meta>'+esc(accept||"")+'</div>'
+    +'<div class="fname" data-pick-name>Tap to choose a file</div><div class="fmeta" data-pick-meta>'+esc(pickAcceptLabel(accept))+'</div>'
     +'<input type="file" class="hidden" data-pick-input accept="'+esc(accept||"")+'" aria-label="'+esc(label||"Choose a file")+'"></div>';
 }
 function wirePick(root,onFile){
