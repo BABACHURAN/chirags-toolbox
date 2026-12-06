@@ -1,4 +1,4 @@
-# Dependency Inventory — Chirag's Toolbox v1.2.6
+# Dependency Inventory — Chirag's Toolbox v1.3.1
 
 All libraries are bundled locally (no runtime CDN) and lazy-loaded where practical.
 Versions below are taken from the bundled files themselves and verified against
@@ -54,12 +54,32 @@ and jsPDF generates simple documents/tables.
 - Offline assets are versioned (`?v=1.1.2`), SHA-256 verified before
   caching, staged, and promoted atomically; see `sw.js`.
 
-## Cloud service (v1.2.6)
+## v1.3.1 — no new production dependencies
 
-Passport Photo Studio background removal optionally POSTs the chosen photo
-(raw bytes, max 5 MB) to `https://chirags-toolbox-api.city16448.workers.dev/remove-background`
+- The Delhi Metro planner adds no library: routing, fares and the SVG
+  map are hand-written vanilla JS, and the network dataset is a plain
+  data file (`assets/metro-data.js`, 71,849 bytes) built by the dev-only
+  `tools/build-metro-data.mjs` from the Delhi Open Transit Data static
+  GTFS feed (patched with 14 Phase-4 stations opened after the feed
+  snapshot). Dataset licence/attribution: "Metro data: Delhi Transport
+  Stack / Open Transit Data Delhi (Dept. of Transport, GNCTD) & DMRC.
+  Fares as revised 25 Aug 2025." OTD material may be reproduced free of
+  charge with the source acknowledged; Transport Stack requires
+  attribution for apps built with its data. No DMRC map image or logo
+  is bundled. See V1.3.1_REPORT.md for the full source and licence
+  notes.
+- The Resume Builder redesign and Background Remover redesign reuse the
+  existing bundled jsPDF 4.2.1, pdf.js 6.5.438 and `cloud-api.js`; no
+  new library was added.
+
+## Cloud service (v1.2.6, extended v1.3.0)
+
+Passport Photo Studio and AI Background Remover background removal
+optionally POST the chosen photo (raw bytes, max 5 MB) to
+`https://chirags-toolbox-api.city16448.workers.dev/remove-background`
 (Cloudflare Worker, no frontend API key) only when the user taps Remove
-background. All other tools remain fully on-device.
+background and completes Turnstile verification. All other tools remain
+fully on-device.
 
 Turnstile integration is a separate pending backend task. No private
 credentials are embedded. No zero-retention claim is made for the Worker.
