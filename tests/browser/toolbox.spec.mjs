@@ -482,3 +482,119 @@ test('background remover: upload screen has no Remove button before a photo', as
   await root.locator('[data-photo]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
   await expect(root.locator('[data-remove]')).toBeVisible();
 });
+
+// v1.3.2 hotfix: Metro dataset text moved to the bottom, short intro on top.
+test('metro v1.3.2: dataset text at the bottom, short intro on top', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await expect(root.locator('.tool-desc')).toContainText('Plan a Delhi Metro journey offline — route, fare and map.');
+  const meta = root.locator('[data-metro-meta]');
+  await expect(meta).toContainText('DMRC lines only');
+  await expect(meta).toContainText('Soorghat');
+  const order = await root.evaluate(() => {
+    const from = document.querySelector('[data-from-input]');
+    const saved = document.querySelector('[data-favs]');
+    const m = document.querySelector('[data-metro-meta]');
+    const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return { metaAfterFrom: after(from, m), metaAfterSaved: after(saved, m) };
+  });
+  expect(order.metaAfterFrom).toBe(true);
+  expect(order.metaAfterSaved).toBe(true);
+});
+
+// v1.3.2 hotfix: map labels only the selected route's stations.
+test('metro v1.3.2: map labels only the selected route stations', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Kaushambi', 'kaushambi');
+  await pickMetroStation(page, '[data-to-input]', 'Civil Lines', 'civil-lines');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-results]')).toContainText('Civil Lines');
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  const labels = await wrap.locator('svg text').allTextContents();
+  // Route stations, from the rendered journey (first text node of each <li>).
+  const routeStations = await root.locator('[data-results] ol li').evaluateAll(els =>
+    [...new Set(els.map(li => li.childNodes[0].textContent.trim()))]);
+  expect([...labels].sort()).toEqual([...routeStations].sort());
+  expect(labels).toContain('Karkarduma'); // on this route (Blue → Pink at Anand Vihar)
+  expect(labels).not.toContain('Mandi House'); // a valid station NOT on this route: no label
+  expect(labels).not.toContain('Azadpur'); // interchange NOT on this route: no label
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// v1.3.2 hotfix: scanner draft checkboxes compact and aligned to the first line.
+test('scanner v1.3.2: draft checkboxes compact and first-line aligned (light + dark)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Document Scanner');
+  const root = page.locator('#toolBody');
+  await expect(root.locator('[data-draft-toggle]')).toBeVisible();
+  async function measure() {
+    return await page.evaluate(() => {
+      const out = [];
+      for (const sel of ['[data-draft-toggle]', '[data-draft-autoclear]']) {
+        const el = document.querySelector(sel);
+        const r = el.getBoundingClientRect();
+        const lr = el.closest('label').getBoundingClientRect();
+        out.push({ w: Math.round(r.width), h: Math.round(r.height), topOffset: Math.round(r.top - lr.top) });
+      }
+      return out;
+    });
+  }
+  for (const m of await measure()) {
+    expect(m.w).toBe(20);
+    expect(m.h).toBe(20);
+    expect(m.topOffset).toBeGreaterThanOrEqual(5);
+    expect(m.topOffset).toBeLessThanOrEqual(16);
+  }
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  for (const m of await measure()) {
+    expect(m.w).toBe(20);
+    expect(m.h).toBe(20);
+    expect(m.topOffset).toBeGreaterThanOrEqual(5);
+    expect(m.topOffset).toBeLessThanOrEqual(16);
+  }
+});
+
+// v1.3.2 hotfix: Resume overflow menu opens fully on a collapsed section.
+test('resume v1.3.2: overflow menu opens unclipped and Hide works at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Resume / CV Builder');
+  const root = page.locator('#toolBody');
+  const btn = root.locator('[data-menu][aria-label*="Internships"]');
+  await btn.scrollIntoViewIfNeeded();
+  await expect(btn).toBeVisible();
+  await btn.click();
+  const pop = root.locator('.rs-menu-pop');
+  await expect(pop).toBeVisible();
+  const geom = await root.evaluate(() => {
+    const p = document.querySelector('.rs-menu-pop');
+    const btns = [...p.querySelectorAll('button')];
+    const last = btns[btns.length - 1];
+    const r = last.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return {
+      popHeight: Math.round(p.getBoundingClientRect().height),
+      lastItemHit: hit === last || last.contains(hit),
+      items: btns.map(b => b.textContent.trim()),
+      expanded: document.querySelector('[data-menu][aria-label*="Internships"]').getAttribute('aria-expanded'),
+    };
+  });
+  expect(geom.popHeight).toBeGreaterThanOrEqual(180);
+  expect(geom.lastItemHit).toBe(true);
+  expect(geom.items).toEqual(['Hide section', 'Move up', 'Move down', 'Delete section']);
+  expect(geom.expanded).toBe('true');
+  await pop.getByText('Hide section').click();
+  await expect(pop).toHaveCount(0);
+  const hidden = await root.evaluate(() => {
+    const sec = [...document.querySelectorAll('.rs-sec')].find(s =>
+      s.querySelector('.rs-sec-t b')?.textContent.trim() === 'Internships');
+    return sec ? sec.querySelector('small')?.textContent.trim() : null;
+  });
+  expect(hidden).toBe('Hidden');
+});

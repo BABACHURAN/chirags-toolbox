@@ -18,8 +18,8 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.3.1', /APP_VERSION\s*=\s*"1\.3\.1"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.1'));
+check('APP_VERSION 1.3.2', /APP_VERSION\s*=\s*"1\.3\.2"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.2'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -94,6 +94,22 @@ check('metro card 10% peak / 20% off-peak', MD.fares.card.peak === 0.10 && MD.fa
 check('metro airport matrix 42 directed pairs', Object.keys(MD.fares.airport).length === 42, String(Object.keys(MD.fares.airport).length));
 check('metro airport NDLS-IGI 64', MD.fares.airport['new-delhi|igi-airport'] === 64);
 check('metro airport max fare 75', Math.max(...Object.values(MD.fares.airport)) === 75);
+
+// v1.3.2 hotfix: Metro dataset text at the bottom, route-only map labels,
+// compact scanner checkboxes, Resume overflow menu not clipped.
+const metroSrc = read('assets/tool-delhi-metro.js');
+check('metro meta block has data hook', metroSrc.includes('data-metro-meta'));
+check('metro meta after From input', metroSrc.indexOf('data-metro-meta') > metroSrc.indexOf('data-from-input'));
+check('metro meta after saved journeys', metroSrc.indexOf('data-metro-meta') > metroSrc.indexOf('data-clearhist'));
+check('metro top keeps short intro only', metroSrc.includes('Plan a Delhi Metro journey offline — route, fare and map.'));
+check('metro map labels only on-route stations', metroSrc.includes("(on?'<text") && !metroSrc.includes("(on||inter?'<text"));
+const css = read('assets/app.css');
+check('checkline aligns checkbox to first line', /\.checkline\{[^}]*align-items:flex-start/.test(css));
+check('checkline checkbox does not shrink', css.includes('.checkline input[type="checkbox"],.checkline input[type="radio"]{flex:none'));
+const resumeSrc = read('assets/tool-resume.js');
+check('resume menu-open lifts section clipping', resumeSrc.includes('.rs-sec.menu-open{overflow:visible}'));
+check('resume menu-open class applied when open', resumeSrc.includes('menu-open'));
+check('resume menu button reports expanded state', resumeSrc.includes("aria-expanded=\"'+(menuOpen===sec.id)+'\""));
 // Independent shortest-distance routing over the dataset (not the tool module)
 function metroDj(from, to) {
   const seg = (a, b) => MD.segments[a + '>' + b] || MD.segments[b + '>' + a] || null;
