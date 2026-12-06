@@ -528,19 +528,40 @@ function scanEditor(root,withCamera){
        corrupted/unsupported file is skipped and reported by name instead
        of cancelling the batch. Progress is real (decoded/total) with
        elapsed time and a Cancel that stops between images. Thumbnails
-       stay on the existing batched idle queue (lightweight, cached). */
+       stay on the existing batched idle queue (lightweight, cached).
+       v1.3.5 (audit #1 Issue 2): WINDOWED EARLY SNAPSHOTS — the
+       snapshot for the NEXT file starts while the current file decodes,
+       so file 52 is read seconds after selection, not minutes later
+       after Android has withdrawn access to it. Failures are classified
+       (not-readable / HEIC / corrupt / not-an-image), listed in full
+       with reasons, and retryable. */
     const files=Array.from(fileList||[]);
     if(!files.length)return;
     if(importing){statusBox(s,"info","An import is already running — wait for it to finish, then add more photos.");return}
+    const oldRetry=root.querySelector("[data-retry-import]");if(oldRetry)oldRetry.remove();
+    const totalBytes=files.reduce((a,f)=>a+(f.size||0),0);
+    const pre=await preflightSheet(workloadLimits("scanner-import",{count:files.length,totalBytes:totalBytes}),"Importing "+files.length+" photo(s)");
+    if(pre==="cancel"){statusBox(s,"info","Import cancelled before it started — nothing was added.");return}
+    const safeMode=pre==="safe";
     importing=true;
-    const total=files.length,failed=[];let done=0,added=0,cancelled=false,notReadable=0;
+    const total=files.length,failed=[],failedFiles=[];let done=0,added=0,cancelled=false,notReadable=0;
     const prog=createProgress(s);
     prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
     statusBox(s,"info","Importing <b>"+total+" selected image"+(total===1?"":"s")+"</b> — one at a time to keep memory low. New pages are added after your existing "+pages.length+" page(s); nothing is replaced.");
+    /* One-ahead snapshot window: pendingSnap holds the snapshot (or its
+       error) for files[pendingIdx], started while the previous file was
+       decoding. */
+    let pendingSnap=null,pendingIdx=-1;
+    const startSnap=i=>{if(i<files.length){pendingIdx=i;pendingSnap=snapshotFile(files[i]).then(v=>({ok:true,file:v})).catch(e=>({ok:false,error:e}))}};
+    startSnap(0);
     try{
-      for(const f of files){
+      for(let idx=0;idx<files.length;idx++){
+        const f=files[idx];
         if(prog.cancelled()){cancelled=true;break}
-        if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
+        let snap=null;
+        if(pendingIdx===idx&&pendingSnap)snap=await pendingSnap;
+        startSnap(idx+1); /* snapshot the next file while this one decodes */
+        if(f.type&&f.type.indexOf("image/")!==0){failed.push({name:f.name,reason:"not an image file"});failedFiles.push(f);done++;prog.update(done,"Importing images…");continue}
         /* v1.2.1: snapshot this file's bytes into a memory-backed File
            BEFORE decoding. The page keeps the blob for draft saving
            and, in Low Memory Mode, a full-resolution re-decode at
@@ -551,14 +572,23 @@ function scanEditor(root,withCamera){
            original file is used and the decode below reports the file
            by name exactly as before. */
         let src=f,snapNR=false;
-        try{src=await snapshotFile(f)}catch(e){snapNR=!!(e&&e.name==="NotReadableError")}
+        if(snap&&snap.ok)src=snap.file;
+        else if(snap&&!snap.ok){snapNR=!!(snap.error&&snap.error.name==="NotReadableError")}
+        else{try{src=await snapshotFile(f)}catch(e){snapNR=!!(e&&e.name==="NotReadableError")}}
+        /* HEIC/HEIF check on the first bytes: name it instead of
+           calling the photo corrupt. */
+        try{
+          const head=new Uint8Array(await src.slice(0,16).arrayBuffer());
+          const kind=sniffKind(head);
+          if(kind==="heic"||kind==="heif"){failed.push({name:f.name,reason:"HEIC/HEIF photo — this browser can't open it. Convert it to JPG first (your gallery app can usually do this when sharing)."});failedFiles.push(f);done++;prog.update(done,"Importing images…");continue}
+        }catch(e){/* unreadable header: the decode below reports it */}
         const url=URL.createObjectURL(src);const img=new Image();
         try{await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url})}
-        catch(e){URL.revokeObjectURL(url);failed.push(f.name);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
+        catch(e){URL.revokeObjectURL(url);failed.push({name:f.name,reason:snapNR?"your phone withdrew access before it could be read — pick it again, or choose it through the Files app instead of the gallery":classifyImportError(e)});failedFiles.push(f);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
         addImage(img,url,src,total>1);
         added++;
         const pg=pages[pages.length-1];
-        if(pg&&lowMemEffective()){
+        if(pg&&(lowMemEffective()||safeMode)){
           const mx=Math.max(img.naturalWidth||0,img.naturalHeight||0);
           if(mx>2560){const sc=2560/mx;const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);pg.img=cv}
         }
@@ -574,10 +604,15 @@ function scanEditor(root,withCamera){
       else{
         prog.done();
         let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+pages.length+" page(s) total now.";
-        if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(failed.length)msg+=" <b>"+failed.length+" skipped</b>: <details style=\"margin-top:6px\"><summary>See which files and why ("+failed.length+")</summary><ul style=\"margin:6px 0 0;padding-left:18px\">"+failed.map(x=>"<li>"+esc(x.name)+" — "+esc(x.reason)+"</li>").join("")+"</ul></details> The rest imported fine.";
         if(notReadable)msg+=" Your phone withdrew access to "+(notReadable===1?"one of the picked files":"some picked files")+" before it could be read — pick it again, or choose it through the Files app instead of the gallery.";
         if(total>1&&added===1)msg+=" If your gallery app only sent one photo, long-press a photo in the gallery to select several, or use <b>Choose from Files app</b> and tap Add photos again — new photos are always appended.";
         statusBox(s,failed.length?"info":"ok",msg);
+        if(failedFiles.length){
+          const rb=document.createElement("button");rb.className="btn small";rb.setAttribute("data-retry-import","");rb.textContent="Retry failed ("+failedFiles.length+")";
+          rb.addEventListener("click",()=>{rb.remove();loadFiles(failedFiles)});
+          s.insertAdjacentElement("afterend",rb);
+        }
       }
     }
   }
@@ -1325,6 +1360,12 @@ function scanEditor(root,withCamera){
   function renderFinal(p,maxDim){return processPage(p,maxDim||0)}
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!pages.length){statusBox(s,"err","Add at least one page first.");return}
+    /* v1.3.5 (audit #1 Issues 5+6): preflight from the known source
+       dimensions. Safe Mode changes nothing here — the export already
+       renders one page at a time, yields between pages and releases
+       each canvas — the preflight warning itself is the protection. */
+    const pre=await preflightSheet(workloadLimits("image-batch",{images:pages.map(p=>({w:p.srcW||0,h:p.srcH||0})),count:pages.length}),"Exporting "+pages.length+" page(s) as PDF");
+    if(pre==="cancel"){statusBox(s,"info","Export cancelled before it started — no file was downloaded.");return}
     const hv=beginHeavy("scanner-export");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish before exporting.");return}
     const qSel=(root.querySelector("[data-quality]")||{}).value||"high";
@@ -1370,8 +1411,7 @@ function scanEditor(root,withCamera){
       if(getDraftPref()&&getDraftAutoClear()){try{await draftDelete(draftToolId);draftNote=" Your saved draft was deleted (auto-delete after export is on)."}catch(e){} refreshDraftIndicator()}
       statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+"."+draftNote);
     }catch(e){scanProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","PDF export cancelled — no file was downloaded. Your pages are still here; tap Create PDF to try again.");else statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
-    endHeavy(hv);
-    goBtn.disabled=false;
+    finally{endHeavy(hv);goBtn.disabled=false}
   });
   root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
   /* Tab-list keyboard pattern: Left/Right move between editor tabs,

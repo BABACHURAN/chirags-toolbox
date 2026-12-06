@@ -19,27 +19,43 @@ RENDER["merge"]=function(root){
      chance to hit an Android NotReadableError). The buffer from the
      first read is reused either way; the File itself is only kept for
      its name/size label, never re-read. */
-  wireMultiPick(root,async f=>{let buf=null,pages=null;try{buf=await readBuf(f);pages=await pdfPageCount(buf)}catch(e){}if(!buf){try{buf=await readBuf(f)}catch(e){buf=new Uint8Array(0)}}mp.files.push({file:f,buf,pages});mp.render()});
+  wireMultiPick(root,async f=>{let buf=null,pages=null,error=null;
+    try{buf=await readBuf(f);pages=await pdfPageCount(buf)}
+    catch(e){/* AUD-010's single re-read for a transient failure; a second
+      failure is RECORDED, never papered over — v1.3.5 removed the old
+      `buf=new Uint8Array(0)` fallback, which made the merge silently
+      drop the file (audit #1 Issue 6: no silent omissions). */
+      try{buf=await readBuf(f);pages=await pdfPageCount(buf)}catch(e2){error="Could not be read — pick it again, or choose it through the Files app."}}
+    mp.files.push({file:f,buf:buf,pages:pages,error:error});mp.render()});
   const mergeProg=createProgress(s);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
-    if(mp.files.length<2){statusBox(s,"err","Add at least two PDFs to merge.");return}
-    mergeProg.start({total:mp.files.length,unit:"files",stage:"Merging PDFs…",cancellable:true});
+    const usable=mp.files.filter(f=>f.buf&&!f.error);
+    if(usable.length<2){statusBox(s,"err","Add at least two readable PDFs to merge."+(mp.files.length-usable.length?" "+(mp.files.length-usable.length)+" file(s) could not be read and will be skipped.":""));return}
+    const totalBytes=usable.reduce((a,f)=>a+f.file.size,0),totalPages=usable.reduce((a,f)=>a+(f.pages||0),0);
+    const pre=await preflightSheet(workloadLimits("pdf-copy",{pages:totalPages,inputBytes:totalBytes}),"Merging "+usable.length+" PDFs");
+    if(pre==="cancel"){statusBox(s,"info","Merge cancelled before it started — no file was downloaded.");return}
+    const hv=beginHeavy("pdf-merge");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
+    mergeProg.start({total:usable.length,unit:"files",stage:"Merging PDFs…",cancellable:true});
+    const skipped=mp.files.filter(f=>!f.buf||f.error).map(f=>f.file.name);
     try{
       await libPdfLib();
       const out=await PDFDocument.create();
       let fi=0;
-      for(const f of mp.files){
+      for(const f of usable){
         if(mergeProg.cancelled())throw new Error("__cancelled__");
         const src=await PDFDocument.load(f.buf,{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));
         fi++;mergeProg.update(fi,"Merging PDFs — added "+esc(f.file.name));
         await uiYield();
       }
+      if(mergeProg.cancelled())throw new Error("__cancelled__");
       mergeProg.indeterminate("Saving the merged PDF…");
       const bytes=await out.save({useObjectStreams:true});
       mergeProg.done();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
-      statusBox(s,"ok","Merged "+mp.files.length+" PDFs into "+out.getPageCount()+" pages ("+fmtBytes(bytes.length)+").");
+      statusBox(s,"ok","Merged "+usable.length+" PDFs into "+out.getPageCount()+" pages ("+fmtBytes(bytes.length)+")."+(skipped.length?" Skipped (could not be read): "+skipped.map(esc).join(", ")+".":""));
     }catch(e){mergeProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Merge cancelled — no file was downloaded.");else statusBox(s,"err","Merge failed: "+esc(e.message||e))}
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("merge");if(hf){(async()=>{const buf=await readBuf(hf);mp.files.push({file:hf,buf,pages:await pdfPageCount(buf).catch(()=>null)});mp.render()})()}
 };
@@ -68,6 +84,12 @@ RENDER["split"]=function(root){
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const mode=root.querySelector("[data-mode]").value;const rangeStr=root.querySelector("[data-range]").value;
+    /* v1.3.5 (audit #1 Issues 5+6): preflight + one-heavy-job guard, like
+       the other PDF tools. `total` is the page count from file load. */
+    const pre=await preflightSheet(workloadLimits("pdf-copy",{pages:total,inputBytes:buf.length}),"Splitting a "+total+"-page PDF");
+    if(pre==="cancel"){statusBox(s,"info","Split cancelled before it started — no file was downloaded.");return}
+    const hv=beginHeavy("pdf-split");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     splitProg.start({stage:"Splitting…"});
     try{
       const src=await PDFDocument.load(buf,{ignoreEncryption:true});
@@ -104,41 +126,163 @@ RENDER["split"]=function(root){
         download(await zip.generateAsync(),smartName("Split_PDF_Pages","zip"));splitProg.done();statusBox(s,"ok","Split into "+total+" single-page PDFs (ZIP).");
       }
     }catch(e){splitProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Split cancelled — no file was downloaded.");else statusBox(s,"err","Split failed: "+esc(e.message||e))}
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("split");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
 
 /* ============ Compress PDF ============ */
-async function rasterizePdf(buf,dpi,quality,onProg,tok){
+/* Render ONE pdf.js page to JPEG bytes. The page is released
+   (page.cleanup()) as soon as the render is encoded, so a 500-page job
+   never holds 500 rendered pages — the v1.3.4 crash held every page's
+   canvas + JPEG in pdf-lib until save(). The caller owns the returned
+   bytes and must embed them promptly (batched path) or release them. */
+async function renderPageToJpeg(pdf,pageNo,dpi,quality){
+  const page=await pdf.getPage(pageNo);
+  try{
+    const vp1=page.getViewport({scale:1});
+    const vp=page.getViewport({scale:dpi/72});
+    const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    try{
+      /* JPEG has no alpha channel: pdf.js renders onto a transparent
+         canvas, and encoding that straight to JPEG composites the
+         transparent areas onto BLACK (AUD-004 — a page with no painted
+         background came out black). Fill opaque white first, exactly
+         as the PDF-to-Image tool's JPEG path already did, so pages
+         keep their white paper look. */
+      const cx=cv.getContext("2d");cx.fillStyle="#ffffff";cx.fillRect(0,0,cv.width,cv.height);
+      await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
+      const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
+      if(!blob)throw new Error("Page "+pageNo+" could not be encoded as an image on this device — try a lower compression level or fewer pages at a time.");
+      return {bytes:new Uint8Array(await blob.arrayBuffer()),w:vp1.width,h:vp1.height};
+    }finally{releaseCanvas(cv)} /* released on success AND on render failure, before the next page */
+  }finally{try{page.cleanup()}catch(e){}} /* pdf.js page resources freed per page, not at document destroy */
+}
+/* The render loop shared by every rasterizing path. `opts`:
+   safeMode (smaller batches), batchPages (0 = one pdf-lib document for
+   the whole file), isCancelled() (checked before each page and before
+   the final save/concat), attemptLabel (e.g. "attempt 2 of 2").
+   Batched mode (>100 pages, or >25 in Safe Mode): each batch is saved
+   and released on its own, then the parts are concatenated with qpdf
+   (streaming copy — pdf-lib never holds all pages at once, and the
+   final save() spike of the old single-document path disappears). */
+async function rasterizePdfWithDoc(pdf,dpi,quality,onProg,tok,opts){
+  opts=opts||{};
+  const total=pdf.numPages;
+  const batchSize=opts.safeMode?(opts.batchPages||25):(total>100?(opts.batchPages||50):0);
+  const cancelled=()=>{if(opts.isCancelled&&opts.isCancelled())throw new Error("__cancelled__");if(tok!=null&&opStale(tok))throw new Error("Cancelled — you left the tool, so the unfinished job was stopped and its memory released.")};
+  if(!batchSize){
+    const out=await PDFDocument.create();
+    benchMark("render-start");
+    for(let i=1;i<=total;i++){
+      cancelled();
+      const r=await renderPageToJpeg(pdf,i,dpi,quality);
+      const img=await out.embedJpg(r.bytes);
+      const pg=out.addPage([r.w,r.h]);pg.drawImage(img,{x:0,y:0,width:r.w,height:r.h});
+      if(onProg)onProg(i,total,opts.attemptLabel);
+      await uiYield(); /* keep the progress bar + Cancel responsive between pages */
+    }
+    benchMark("render-end");
+    cancelled(); /* never start the synchronous save() after a cancel */
+    benchMark("save-start");
+    const saved=await out.save();
+    benchMark("save-end");
+    return saved;
+  }
+  const parts=[];
+  let done=0;
+  benchMark("render-start");
+  for(let start=1;start<=total;start+=batchSize){
+    cancelled();
+    const end=Math.min(total,start+batchSize-1);
+    const out=await PDFDocument.create();
+    for(let i=start;i<=end;i++){
+      cancelled();
+      const r=await renderPageToJpeg(pdf,i,dpi,quality);
+      const img=await out.embedJpg(r.bytes);
+      const pg=out.addPage([r.w,r.h]);pg.drawImage(img,{x:0,y:0,width:r.w,height:r.h});
+      done++;if(onProg)onProg(done,total,opts.attemptLabel);
+      await uiYield();
+    }
+    benchMark("batch-save-start");
+    parts.push(await out.save()); /* this batch's JPEGs are released with `out` */
+    benchMark("batch-save-end");
+  }
+  benchMark("render-end");
+  cancelled(); /* never start the concat after a cancel */
+  benchMark("concat-start");
+  const joined=await qpdfConcat(parts);
+  benchMark("concat-end");
+  return joined;
+}
+async function rasterizePdf(buf,dpi,quality,onProg,tok,opts){
   await libPdfJs();
   await libPdfLib();
-  assertPdfBytes(buf);const pdf=await loadPdfDoc(buf.slice());
-  const out=await PDFDocument.create();
+  assertPdfBytes(buf);
+  /* v1.3.5 (audit #1 Issue 1): no buf.slice() — the old code copied the
+     whole input a second time before pdf.js saw it. The buffer is handed
+     to pdf.js as-is; the caller must capture buf.length BEFORE this call
+     (pdf.js may detach the buffer when it takes ownership) and must not
+     use buf afterwards. */
+  const pdf=await loadPdfDoc(buf);
   try{
-    for(let i=1;i<=pdf.numPages;i++){
-      if(tok!=null&&opStale(tok))throw new Error("Cancelled — you left the tool, so the unfinished job was stopped and its memory released.");
-      const page=await pdf.getPage(i);const vp1=page.getViewport({scale:1});
-      const scale=dpi/72;const vp=page.getViewport({scale});
-      const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      try{
-        /* JPEG has no alpha channel: pdf.js renders onto a transparent
-           canvas, and encoding that straight to JPEG composites the
-           transparent areas onto BLACK (AUD-004 — a page with no painted
-           background came out black). Fill opaque white first, exactly
-           as the PDF-to-Image tool's JPEG path already did, so pages
-           keep their white paper look. */
-        const cx=cv.getContext("2d");cx.fillStyle="#ffffff";cx.fillRect(0,0,cv.width,cv.height);
-        await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
-        const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",quality));
-        if(!blob)throw new Error("Page "+i+" could not be encoded as an image on this device — try a lower compression level or fewer pages at a time.");
-        const img=await out.embedJpg(await blob.arrayBuffer());
-        const pg=out.addPage([vp1.width,vp1.height]);pg.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height});
-      }finally{releaseCanvas(cv)} /* released on success AND on render failure, before the next page */
-      if(onProg)onProg(i,pdf.numPages);
-    }
-    return await out.save();
+    return await rasterizePdfWithDoc(pdf,dpi,quality,onProg,tok,opts);
   }finally{
     try{await pdf.destroy()}catch(e){} /* destroys the pdf.js document and its worker tasks */
+  }
+}
+/* Sample-based Target estimation (v1.3.5, audit #1 Issue 1): the old
+   ladder re-rendered the WHOLE document up to 9 times, highest DPI
+   first. Now up to 5 sample pages spread across the document are
+   rendered at each rung, highest first, and the full document is
+   rendered ONCE at the best rung whose estimated size fits the target
+   (mean sample JPEG bytes × pages + ~400 B/page of PDF overhead). If
+   even the lowest rung is estimated over target, the lowest rung is
+   still tried once — the result is then reported honestly as a miss.
+   Small documents (≤10 pages) skip estimation: a full pass is cheaper
+   than sampling them. */
+async function estimateTargetRung(pdf,total,ladder,target,onStage){
+  const n=Math.min(5,total),idx=[];
+  for(let k=0;k<n;k++)idx.push(Math.min(total,Math.max(1,Math.round((k+0.5)*total/n))));
+  const samples=[...new Set(idx)];
+  for(let r=0;r<ladder.length;r++){
+    const dpi=ladder[r][0],q=ladder[r][1];
+    if(onStage)onStage("Estimating the best quality for your target size ("+dpi+" DPI sample)…");
+    let sampleBytes=0;
+    for(const pno of samples){
+      const img=await renderPageToJpeg(pdf,pno,dpi,q);
+      sampleBytes+=img.bytes.length;
+      await uiYield();
+    }
+    const est=Math.ceil(sampleBytes/samples.length*total+total*400+2048);
+    if(est<=target)return {rung:r,dpi:dpi,q:q,estimate:est};
+  }
+  const last=ladder[ladder.length-1];
+  return {rung:ladder.length-1,dpi:last[0],q:last[1],estimate:null};
+}
+/* Target mode with ONE shared pdf.js document: estimate, one full pass,
+   and at most ONE justified retry at the next lower rung. Never more
+   than 2 full passes. Returns {bytes,note,attempts,estimate}. */
+async function rasterizeTarget(buf,target,ladder,onProg,tok,opts){
+  await libPdfJs();
+  await libPdfLib();
+  assertPdfBytes(buf);
+  const pdf=await loadPdfDoc(buf);
+  const total=pdf.numPages;
+  try{
+    let pick={rung:0,dpi:ladder[0][0],q:ladder[0][1],estimate:null};
+    if(total>10){benchMark("estimate-start");pick=await estimateTargetRung(pdf,total,ladder,target,opts&&opts.onStage);benchMark("estimate-end")}
+    let bytes=await rasterizePdfWithDoc(pdf,pick.dpi,pick.q,onProg,tok,Object.assign({},opts,{attemptLabel:null}));
+    let note=pick.dpi+" DPI, quality "+Math.round(pick.q*100)+"%",attempts=1;
+    if(bytes.length>target&&pick.rung+1<ladder.length){
+      const dpi2=ladder[pick.rung+1][0],q2=ladder[pick.rung+1][1];
+      bytes=await rasterizePdfWithDoc(pdf,dpi2,q2,onProg,tok,Object.assign({},opts,{attemptLabel:"attempt 2 of 2"}));
+      note=dpi2+" DPI, quality "+Math.round(q2*100)+"%";
+      attempts=2;
+    }
+    return {bytes:bytes,note:note,attempts:attempts,estimate:pick.estimate};
+  }finally{
+    try{await pdf.destroy()}catch(e){}
   }
 }
 RENDER["compress"]=function(root){
@@ -164,43 +308,63 @@ RENDER["compress"]=function(root){
   presetSel.addEventListener("change",()=>root.querySelector("[data-customwrap]").classList.toggle("hidden",presetSel.value!=="custom"));
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
-    const hv=beginHeavy("pdf-compress");
-    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
-    const tok=opToken();
-    const prog=createProgress(s);prog.start({stage:"Compressing…",cancellable:true});
+    /* v1.3.5 (audit #1 Issue 1): capture the input size NOW. The raster
+       paths hand buf to pdf.js, which may detach the buffer when it
+       takes ownership — buf.length after that reads 0. */
+    const inLen=buf.length;
+    const prog=createProgress(s);
     /* AUD-002: the Light and already-under-target paths below call
        PDFDocument.load() directly. In a fresh session where Compress is
        the FIRST tool opened, pdf-lib may not have loaded yet (the
        openTool preload is best-effort), so PDFDocument was undefined
        and Light mode crashed. Load it here, before every path. */
-    try{await libPdfLib()}catch(e){prog.fail();statusBox(s,"err","Compression failed: "+esc(e.message||e));endHeavy(hv);return}
-    const onProg=(i,n)=>{prog.setTotal(n);prog.update(i,"Rendering page "+i+" of "+n+"…");if(prog.cancelled())throw new Error("__cancelled__")};
+    try{await libPdfLib()}catch(e){prog.fail();statusBox(s,"err","Compression failed: "+esc(e.message||e));return}
+    /* v1.3.5 (audit #1 Issues 5+6): preflight BEFORE the heavy job
+       starts, from real numbers — page count + first-page size from one
+       pdf-lib parse (no rendering). A cancelled preflight costs nothing. */
+    let pages=0,pw=612,ph=792;
+    try{const d=await PDFDocument.load(buf,{ignoreEncryption:true});pages=d.getPageCount();const sz=d.getPage(0).getSize();pw=sz.width;ph=sz.height}catch(e){pages=0}
+    benchMark("parse-done");
+    const mode=modeSel.value;
+    const dpiFor=mode==="balanced"?150:mode==="small"?110:200;
+    const limits=workloadLimits("pdf-raster",{pages:pages||1,dpi:dpiFor,pageWpt:pw,pageHpt:ph,inputBytes:inLen});
+    const pre=await preflightSheet(limits,"Compressing "+(file?file.name:"this PDF"));
+    benchMark("preflight-done");
+    if(pre==="cancel"){statusBox(s,"info","Compression cancelled before it started — no file was downloaded.");return}
+    const safeMode=pre==="safe";
+    const hv=beginHeavy("pdf-compress");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
+    const tok=opToken();
+    prog.start({stage:"Compressing…",cancellable:true});
+    const onProg=(i,n,label)=>{prog.setTotal(n);prog.update(i,"Rendering page "+i+" of "+n+(label?" ("+label+")":"")+"…");if(prog.cancelled())throw new Error("__cancelled__")};
     try{
-      let bytes=null,note="";
-      if(modeSel.value==="light"){prog.indeterminate("Applying lossless tidy-up…");
-        const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="lossless tidy-up";
-      }else if(modeSel.value==="balanced"||modeSel.value==="small"){
-        const dpi=modeSel.value==="balanced"?150:110,q=modeSel.value==="balanced"?0.75:0.6;
-        bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
+      let bytes=null,note="",targetInfo=null;
+      if(mode==="light"){prog.indeterminate("Applying lossless tidy-up…");
+        const d=await PDFDocument.load(buf,{ignoreEncryption:true});benchMark("save-start");bytes=await d.save({useObjectStreams:true});benchMark("save-end");note="lossless tidy-up";
+      }else if(mode==="balanced"||mode==="small"){
+        const dpi=mode==="balanced"?150:110,q=mode==="balanced"?0.75:0.6;
+        bytes=await rasterizePdf(buf,dpi,q,onProg,tok,{safeMode:safeMode,isCancelled:()=>prog.cancelled()});note=dpi+" DPI, quality "+Math.round(q*100)+"%";
       }else{
         let target=Number(presetSel.value);if(presetSel.value==="custom")target=(Number(root.querySelector("[data-customkb]").value)||200)*1024;
-        if(buf.length<=target){const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="already under target — applied lossless tidy-up"}
+        if(inLen<=target){const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="already under target — applied lossless tidy-up"}
         else{
+          /* v1.3.5: sample-based estimation + at most 2 full passes
+             (was: up to 9 full passes, highest DPI first). */
           const ladder=[[200,0.82],[170,0.76],[150,0.7],[130,0.64],[110,0.58],[96,0.52],[80,0.47],[72,0.42],[60,0.36]];
-          for(const [dpi,q] of ladder){prog.stage("Trying "+dpi+" DPI, quality "+Math.round(q*100)+"%…");bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
+          targetInfo=await rasterizeTarget(buf,target,ladder,onProg,tok,{safeMode:safeMode,isCancelled:()=>prog.cancelled(),onStage:t=>prog.stage(t)});
+          bytes=targetInfo.bytes;note=targetInfo.note;
         }
         prog.done();
-        const pct=Math.round((1-bytes.length/buf.length)*100);
+        const pct=Math.round((1-bytes.length/inLen)*100);
         download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
-        statusBox(s,bytes.length<=target?"ok":"info","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% smaller, "+note+")."+(bytes.length<=target?" Target met.":" Even the lowest setting could not reach the target — this is the smallest version produced."));
-        endHeavy(hv);
+        statusBox(s,bytes.length<=target?"ok":"info","Done: "+fmtBytes(inLen)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% smaller, "+note+")."+(bytes.length<=target?" Target met.":(targetInfo&&targetInfo.attempts>1?" Even the lowest setting could not reach the target after "+targetInfo.attempts+" passes — this is the smallest version produced.":" Even the lowest setting could not reach the target — this is the smallest version produced."))+(targetInfo&&targetInfo.estimate?" (Estimated "+fmtBytes(targetInfo.estimate)+" before rendering.)":""));
         return;
       }
-      prog.done();const pct=Math.round((1-bytes.length/buf.length)*100);
+      prog.done();const pct=Math.round((1-bytes.length/inLen)*100);
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
-      statusBox(s,"ok","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% change, "+note+").");
+      statusBox(s,"ok","Done: "+fmtBytes(inLen)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% change, "+note+")."+(safeMode?" Safe Mode was on — same quality, steadier pace.":""));
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Compression cancelled — no file was downloaded.");else statusBox(s,"err","Compression failed: "+esc(e.message||e))}
-    endHeavy(hv);
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("compress");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -225,39 +389,47 @@ RENDER["pdf-images"]=function(root){
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const prog=createProgress(s),res=root.querySelector("[data-results]");
     prog.start({stage:"Converting pages…",unit:"pages",cancellable:true});res.innerHTML="";
+    let pdf=null;
     try{
       await libPdfJs();
-      assertPdfBytes(buf);const pdf=await loadPdfDoc(buf.slice());
+      /* v1.3.5 (audit #1 Issue 1): no buf.slice() — see rasterizePdf. */
+      assertPdfBytes(buf);pdf=await loadPdfDoc(buf);
       const total=pdf.numPages;
       const rangeStr=root.querySelector("[data-range]").value.trim();
       const pages=rangeStr?parseRanges(rangeStr,total):Array.from({length:total},(_,i)=>i+1);
-      if(!pages.length){statusBox(s,"err","No valid pages selected.");prog.fail();endHeavy(hv);return}
+      if(!pages.length){statusBox(s,"err","No valid pages selected.");prog.fail();return}
+      const dpi=Number(root.querySelector("[data-dpi]").value);
+      const vp0=(await pdf.getPage(pages[0])).getViewport({scale:1});
+      const pre=await preflightSheet(workloadLimits("pdf-raster",{pages:pages.length,dpi:dpi,pageWpt:vp0.width,pageHpt:vp0.height,inputBytes:buf.length}),"Converting "+pages.length+" page(s) to images");
+      if(pre==="cancel"){prog.fail();statusBox(s,"info","Conversion cancelled before it started — nothing was downloaded.");return}
       prog.setTotal(pages.length);
-      const fmt=root.querySelector("[data-fmt]").value,dpi=Number(root.querySelector("[data-dpi]").value),q=Math.min(100,Math.max(10,Number(root.querySelector("[data-q]").value)||88))/100;
+      const fmt=root.querySelector("[data-fmt]").value,q=Math.min(100,Math.max(10,Number(root.querySelector("[data-q]").value)||88))/100;
       const zip=new MiniZip();const ext=fmt==="jpeg"?"jpg":"png";let done=0;
       let grid='<div class="thumbs">';
       for(const pno of pages){
-        if(prog.cancelled()){try{await pdf.destroy()}catch(e){}throw new Error("__cancelled__")}
+        if(prog.cancelled())throw new Error("__cancelled__");
         const page=await pdf.getPage(pno);const vp=page.getViewport({scale:dpi/72});
         const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-        const ctx=cv.getContext("2d");if(fmt==="jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
-        await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
-        const blob=await new Promise(r=>cv.toBlob(r,"image/"+fmt,q));
-        releaseCanvas(cv);
-        const name="Page_"+String(pno).padStart(3,"0")+"."+ext;
-        zip.file(name,blob);
-        const url=URL.createObjectURL(blob);resultUrls.push(url);
-        grid+='<div class="thumb"><img src="'+url+'" alt="Page '+pno+'"><div class="tbar"><span class="n">Page '+pno+'</span><a class="btn small" href="'+url+'" download="'+name+'">Save</a></div></div>';
-        done++;prog.update(done,"Converting page "+pno+" of "+total+"…");
+        try{
+          const ctx=cv.getContext("2d");if(fmt==="jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
+          await page.render({canvas:cv,viewport:vp,annotationMode:0}).promise;
+          const blob=await new Promise(r=>cv.toBlob(r,"image/"+fmt,q));
+          releaseCanvas(cv);
+          const name="Page_"+String(pno).padStart(3,"0")+"."+ext;
+          zip.file(name,blob);
+          const url=URL.createObjectURL(blob);resultUrls.push(url);
+          grid+='<div class="thumb"><img src="'+url+'" alt="Page '+pno+'"><div class="tbar"><span class="n">Page '+pno+'</span><a class="btn small" href="'+url+'" download="'+name+'">Save</a></div></div>';
+        }finally{try{page.cleanup()}catch(e){}} /* v1.3.5: free each rendered page promptly */
+        done++;prog.update(done,"Converting "+done+" of "+pages.length+" selected pages (page "+pno+")…");
+        await uiYield();
       }
-      try{await pdf.destroy()}catch(e){}
       grid+='</div>';
       res.innerHTML=grid+(pages.length>1?'<div style="margin-top:12px"><button class="btn primary block" data-zip>Download all as ZIP</button></div>':"");
       const zb=res.querySelector("[data-zip]");if(zb)zb.addEventListener("click",async()=>{download(await zip.generateAsync(),smartName("PDF_Pages","zip"))});
       prog.done();
       statusBox(s,"ok","Converted "+pages.length+" page(s) at "+dpi+" DPI.");
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Conversion cancelled — nothing was downloaded.");else statusBox(s,"err","Conversion failed: "+esc(e.message||e))}
-    endHeavy(hv);
+    finally{if(pdf){try{await pdf.destroy()}catch(e){}}endHeavy(hv)}
   });
   const hf=takeHandoff("pdf-images");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -275,13 +447,25 @@ RENDER["pagenumbers"]=function(root){
   wirePick(root,setF);
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
+    /* v1.3.5 (audit #1 Issue 6): Page Numbers had no progress, no Cancel
+       and no heavy-job guard at all — a 500-page file froze the UI with
+       no way out. It now gets all three, plus a preflight. */
+    let total=0;
+    try{await libPdfLib();const d=await PDFDocument.load(buf,{ignoreEncryption:true});total=d.getPageCount()}catch(e){statusBox(s,"err","Could not open this PDF — it may be password-protected. Unlock it first.");return}
+    const pre=await preflightSheet(workloadLimits("pdf-copy",{pages:total,inputBytes:buf.length}),"Adding page numbers to "+total+" pages");
+    if(pre==="cancel"){statusBox(s,"info","Cancelled before it started — no file was downloaded.");return}
+    const hv=beginHeavy("pdf-pagenumbers");
+    if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
+    const prog=createProgress(s);prog.start({total:total,unit:"pages",stage:"Adding page numbers…",cancellable:true});
     try{
       await libPdfLib();
       const doc=await PDFDocument.load(buf,{ignoreEncryption:true});
       const font=await doc.embedFont(StandardFonts.Helvetica);
       const pages=doc.getPages();const start=Number(root.querySelector("[data-start]").value)||1;
       const pos=root.querySelector("[data-pos]").value,fmt=root.querySelector("[data-fmt]").value;
-      pages.forEach((pg,i)=>{
+      for(let i=0;i<pages.length;i++){
+        if(prog.cancelled())throw new Error("__cancelled__");
+        const pg=pages[i];
         const n=start+i;let label=fmt==="page"?"Page "+n:fmt==="nofn"?n+" / "+(start+pages.length-1):String(n);
         const {width,height}=pg.getSize();const tw=font.widthOfTextAtSize(label,10);
         /* AUD-010: pdf-lib draws in the page's RAW coordinate space, but
@@ -302,10 +486,15 @@ RENDER["pagenumbers"]=function(root){
         else if(rot===270){x=yv;y=height-xv}
         else{x=xv;y=yv}
         pg.drawText(label,{x,y,size:10,font,color:rgb(0.35,0.33,0.3),rotate:degrees(rot)});
-      });
-      const bytes=await doc.save();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
+        prog.update(i+1,"Adding page numbers — "+(i+1)+" of "+pages.length+"…");
+        await uiYield();
+      }
+      if(prog.cancelled())throw new Error("__cancelled__");
+      prog.indeterminate("Saving the numbered PDF…");
+      const bytes=await doc.save();prog.done();download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Numbered "+pages.length+" pages.");
-    }catch(e){statusBox(s,"err","Failed: "+esc(e.message||e))}
+    }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Cancelled — no file was downloaded.");else statusBox(s,"err","Failed: "+esc(e.message||e))}
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("pagenumbers");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -327,6 +516,8 @@ RENDER["protect"]=function(root){
     if(!pw){statusBox(s,"err","Enter a password.");return}
     if(pw!==pw2){statusBox(s,"err","The two passwords do not match.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
+    const hv=beginHeavy("pdf-protect");
+    if(!hv){goBtn.disabled=false;statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const protProg=createProgress(s);protProg.start({stage:"Encrypting on this device…"});protProg.indeterminate("Encrypting on this device (256-bit AES, qpdf engine)…");
     try{
       const out=await qpdfRun(["--encrypt",pw,pw,"256","--","/in.pdf","/out.pdf"],buf);
@@ -337,7 +528,7 @@ RENDER["protect"]=function(root){
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Protected PDF ready ("+fmtBytes(out.length)+") — verified encrypted (256-bit AES). Test it opens with your password before sharing.");
     }catch(e){protProg.fail();statusBox(s,"err","Encryption failed: "+esc(e.message||e))}
-    goBtn.disabled=false;
+    finally{endHeavy(hv);goBtn.disabled=false}
   });
   const hf=takeHandoff("protect");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
@@ -354,13 +545,15 @@ RENDER["unlock"]=function(root){
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
+    const hv=beginHeavy("pdf-unlock");
+    if(!hv){goBtn.disabled=false;statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     try{
       await libPdfLib();
       const doc=await PDFDocument.load(buf); // throws if user-password protected
       const bytes=await doc.save();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Unlocked copy saved — print / copy / edit restrictions removed ("+fmtBytes(bytes.length)+").");
-      goBtn.disabled=false;
+      goBtn.disabled=false;endHeavy(hv);
       return;
     }catch(e){/* encrypted: fall through to qpdf below */}
     const pw=root.querySelector("[data-pw]").value;
@@ -383,9 +576,9 @@ RENDER["unlock"]=function(root){
         unlProg.done();
         download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
         statusBox(s,"ok","Unlocked copy saved — empty open password and owner restrictions removed ("+fmtBytes(out.length)+").");
-        goBtn.disabled=false;
+        goBtn.disabled=false;endHeavy(hv);
         return;
-      }catch(e){unlProg.fail();root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;return}
+      }catch(e){unlProg.fail();root.querySelector("[data-pwwrap]").classList.remove("hidden");statusBox(s,"info","This PDF needs its open password. Enter it above and tap Unlock again.");goBtn.disabled=false;endHeavy(hv);return}
     }
     unlProg.start({stage:"Unlocking on this device…"});unlProg.indeterminate("Unlocking on this device (qpdf engine)…");
     try{
@@ -394,7 +587,7 @@ RENDER["unlock"]=function(root){
       download(new Blob([out],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Unlocked copy saved ("+fmtBytes(out.length)+").");
     }catch(e){unlProg.fail();statusBox(s,"err","Unlock failed: "+esc(e.message||e))}
-    goBtn.disabled=false;
+    endHeavy(hv);goBtn.disabled=false;
   });
   const hf=takeHandoff("unlock");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
