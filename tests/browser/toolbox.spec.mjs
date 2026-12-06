@@ -90,6 +90,13 @@ async function syntheticPng(page, w = 800, h = 600) {
 }
 
 test('passport processing lock disables photo change, cancel restores', async ({ page }) => {
+  // Hermetic like the other Turnstile tests: the script is stubbed, so
+  // this test never depends on the real challenges.cloudflare.com service
+  // (a slow or blocked external load used to time the test out).
+  await page.route('**/challenges.cloudflare.com/**', async route => {
+    await route.fulfill({ status: 200, contentType: 'application/javascript', body: `
+      window.turnstile = { render: (el, opts) => { setTimeout(() => opts.callback && opts.callback('tok-cancel-test'), 50); return 'w1'; }, remove: () => {}, reset: () => {} };` });
+  });
   let release; const gate = new Promise(r => { release = r; });
   await page.route('**/remove-background', async route => {
     await gate;
@@ -404,7 +411,7 @@ test('metro: airport express fare in the UI, saved journeys and history', async 
   await expect(page.locator('#toolBody [data-favs]')).toContainText('No saved journeys yet');
 });
 
-test('metro: map renders, station tap, zoom reset; no overflow at mobile widths', async ({ page }) => {
+test('metro: map renders, fresh zoom works before any tap, station tap, zoom reset; no overflow at mobile widths', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openTool(page, 'Delhi Metro');
   const root = page.locator('#toolBody');
@@ -413,6 +420,14 @@ test('metro: map renders, station tap, zoom reset; no overflow at mobile widths'
   await expect(wrap.locator('svg')).toBeVisible();
   const circles = await wrap.locator('svg g[data-station]').count();
   expect(circles).toBe(244);
+  // Zoom buttons must work on a freshly opened map — no station tap or
+  // drag first (the viewBox state used to exist only after a gesture).
+  const vbFresh = await wrap.locator('svg').getAttribute('viewBox');
+  await root.locator('[data-zoomin]').click();
+  const vbZoomed = await wrap.locator('svg').getAttribute('viewBox');
+  expect(vbZoomed).not.toBe(vbFresh);
+  await root.locator('[data-zoomreset]').click();
+  expect(await wrap.locator('svg').getAttribute('viewBox')).toBe(vbFresh);
   await wrap.locator('svg g[data-station="rajiv-chowk"]').click();
   await expect(root.locator('[data-mapinfo]')).toContainText('Rajiv Chowk');
   const vb0 = await wrap.locator('svg').getAttribute('viewBox');
@@ -445,6 +460,58 @@ test('metro: offline cold start (no network) still routes and prices', async ({ 
   await root.locator('[data-find]').click();
   await expect(root.locator('[data-results]')).toContainText('₹');
   await expect(root.locator('[data-results]')).toContainText('interchange');
+});
+
+// v1.3.2: Metro stale selection — editing an input invalidates its station.
+test('metro: editing a station input invalidates the old selection', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Rithala', 'rithala');
+  await pickMetroStation(page, '[data-to-input]', 'Civil Lines', 'civil-lines');
+  // Chirag's case: retype the From text without picking from suggestions.
+  await root.locator('[data-from-input]').fill('Rajiv Chowk');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-status]')).toContainText("isn't selected");
+  await expect(root.locator('[data-results]')).toBeHidden();
+  // Same on the To side.
+  await pickMetroStation(page, '[data-from-input]', 'Rithala', 'rithala');
+  await root.locator('[data-to-input]').fill('Welcome');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-status]')).toContainText("isn't selected");
+  await expect(root.locator('[data-results]')).toBeHidden();
+  // Re-picking properly routes again.
+  await pickMetroStation(page, '[data-to-input]', 'Welcome', 'welcome');
+  await root.locator('[data-find]').click();
+  await expect(root.locator('[data-results]')).toContainText('Rithala → Welcome');
+});
+
+// v1.3.2: Offline app.css must load with the browser HTTP cache disabled.
+test('offline: app.css loads with HTTP cache disabled on a fresh offline page', async ({ page, context }) => {
+  test.setTimeout(180000); // the 6 MB pack download + hash verification is slow on this VM
+  await openTool(page, 'Delhi Metro');
+  await page.goto('/index.html');
+  await page.locator('#headerSettingsBtn').click();
+  const settings = page.locator('#settingsView');
+  await settings.locator('details > summary', { hasText: 'Offline' }).click();
+  await settings.locator('#offlineDownloadBtn').click();
+  await expect(settings.locator('#offlineStatus')).toContainText('Offline Ready', { timeout: 120000 });
+  // Chirag's repro: HTTP cache cleared + disabled, then a fresh offline page.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await context.setOffline(true);
+  const fresh = await context.newPage();
+  const failed = [];
+  fresh.on('requestfailed', r => { if (r.url().includes('app.css')) failed.push(r.url()); });
+  await fresh.goto('/index.html', { waitUntil: 'load' });
+  await expect(fresh.locator('#searchInput')).toBeVisible();
+  expect(failed).toEqual([]);
+  const rules = await fresh.evaluate(() => {
+    const s = [...document.styleSheets].find(x => x.href && x.href.includes('app.css'));
+    if (!s) return 0;
+    try { return s.cssRules.length; } catch { return -1; }
+  });
+  expect(rules).toBeGreaterThan(100);
 });
 
 // v1.3.1 Resume redesign: sample prefill + 360px label layout.

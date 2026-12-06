@@ -103,6 +103,18 @@ check('metro meta after From input', metroSrc.indexOf('data-metro-meta') > metro
 check('metro meta after saved journeys', metroSrc.indexOf('data-metro-meta') > metroSrc.indexOf('data-clearhist'));
 check('metro top keeps short intro only', metroSrc.includes('Plan a Delhi Metro journey offline — route, fare and map.'));
 check('metro map labels only on-route stations', metroSrc.includes("(on?'<text") && !metroSrc.includes("(on||inter?'<text"));
+check('metro stale selection invalidated on edit', metroSrc.includes('resolveSelection(inp.value,cur)===null') && metroSrc.includes('setter(null)'));
+check('metro findRoute re-validates stored ids', metroSrc.includes('fromId=resolveSelection(') && metroSrc.includes("isn't selected"));
+check('metro resolveSelection exposed to test hook', metroSrc.includes('resolveSelection:resolveSelection'));
+check('metro map zoom state initialised on first render', metroSrc.includes('if(!viewBox) viewBox='));
+check('app.css link versioned', /href="assets\/app\.css\?v=1\.3\.2"/.test(index));
+check('sw serves shell from cache (canonical/versioned fallback)', sw.includes("SHELL.includes(rel)") && sw.includes("'?v=' + VERSION"));
+check('sw manifest network-first with cache fallback', sw.includes("rel === 'manifest.webmanifest'") && sw.includes('Offline — manifest not cached yet'));
+check('sw worker script never cached', sw.includes("if (rel === 'sw.js')"));
+check('manifest generator syncs app.css href version', read('tools/generate-manifest.mjs').includes('assets/app.css?v='));
+const spec = read('tests/browser/toolbox.spec.mjs');
+const cancelTest = spec.slice(spec.indexOf("test('passport processing lock"), spec.indexOf("test('image tools: header"));
+check('passport cancel test mocks turnstile (hermetic)', cancelTest.includes('challenges.cloudflare.com'));
 const css = read('assets/app.css');
 check('checkline aligns checkbox to first line', /\.checkline\{[^}]*align-items:flex-start/.test(css));
 check('checkline checkbox does not shrink', css.includes('.checkline input[type="checkbox"],.checkline input[type="radio"]{flex:none'));
