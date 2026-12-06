@@ -581,7 +581,10 @@ test('metro v1.3.2: map labels only the selected route stations', async ({ page 
   await root.locator('[data-mapbtn]').click();
   const wrap = root.locator('[data-mapwrap]');
   await expect(wrap.locator('svg')).toBeVisible();
-  const labels = await wrap.locator('svg text').allTextContents();
+  // A wrapped label renders as two tspans; join them with a space so the
+  // label text still reads as the station name.
+  const labels = await wrap.locator('svg text').evaluateAll(els =>
+    els.map(el => [...el.childNodes].map(n => n.textContent.trim()).join(' ')));
   // Route stations, from the rendered journey (first text node of each <li>).
   const routeStations = await root.locator('[data-results] ol li').evaluateAll(els =>
     [...new Set(els.map(li => li.childNodes[0].textContent.trim()))]);
@@ -778,6 +781,173 @@ test('metro v1.3.3: fitted route labels are inside the map viewport', async ({ p
   expect(inside).toEqual([]);
 });
 
+// v1.3.4: Metro measured label bounds — real canvas widths (not char
+// counts), cached; wrapping and leader lines; Network-mode tiers.
+test('metro v1.3.4: measured widths, cache and wrapping via the test hook', async ({ page }) => {
+  await openTool(page, 'Delhi Metro');
+  await expect(page.locator('#toolBody [data-from-input]')).toBeVisible();
+  const out = await page.evaluate(() => {
+    const T = RENDER['delhi-metro']._test;
+    T.clearLabelCache();
+    const narrow = T.measureLabelWidth('iiii');
+    const wide = T.measureLabelWidth('WWWW');
+    const sizeAfter = T.labelCacheSize();
+    T.measureLabelWidth('iiii');
+    T.measureLabelWidth('WWWW');
+    return {
+      narrow, wide, est: 4 * 7, sizeAfter, sizeRepeat: T.labelCacheSize(),
+      cands: T.labelCandidates('Major Mohit Sharma Rajender Nagar', T.measureLabelWidth).map(c => c.lines),
+    };
+  });
+  // Measured, not estimated: narrow glyphs are much narrower than 7/char,
+  // wide glyphs much wider — and the two differ from each other.
+  expect(out.narrow).toBeLessThan(out.est);
+  expect(out.wide).toBeGreaterThan(out.est);
+  expect(out.wide).toBeGreaterThan(out.narrow);
+  // Cache: two distinct strings measured once each; repeats add nothing.
+  expect(out.sizeAfter).toBe(2);
+  expect(out.sizeRepeat).toBe(2);
+  // Candidates: full single-line first, then the wrapped two-line full
+  // name (no truncation for the longest station name).
+  expect(out.cands[0]).toEqual(['Major Mohit Sharma Rajender Nagar']);
+  expect(out.cands[1]).toEqual(['Major Mohit Sharma', 'Rajender Nagar']);
+});
+
+// v1.3.4: the audit routes Ghevra → Civil Lines and Kaushambi → Civil
+// Lines render with non-overlapping labels (bounding-box check in the
+// DOM/SVG, not just a screenshot).
+test('metro v1.3.4: Ghevra → Civil Lines and Kaushambi → Civil Lines have no overlapping labels', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  async function overlapCheck() {
+    const boxes = await root.locator('[data-mapwrap] svg text').evaluateAll(els =>
+      els.filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+      }).map(el => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height, t: [...el.childNodes].map(n => n.textContent.trim()).join(' ') };
+      }));
+    let overlaps = 0;
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      if (ox > 1 && oy > 1) overlaps++;
+    }
+    return { boxes, overlaps };
+  }
+  for (const [fromQ, fromId, toQ, toId] of [
+    ['Ghevra', 'ghevra', 'Civil Lines', 'civil-lines'],
+    ['Kaushambi', 'kaushambi', 'Civil Lines', 'civil-lines'],
+  ]) {
+    await pickMetroStation(page, '[data-from-input]', fromQ, fromId);
+    await pickMetroStation(page, '[data-to-input]', toQ, toId);
+    await root.locator('[data-find]').click();
+    await expect(root.locator('[data-results]')).toContainText('₹');
+    const panelHidden = await root.locator('[data-mappanel]').evaluate(el => el.hidden);
+    if (panelHidden) await root.locator('[data-mapbtn]').click();
+    await expect(root.locator('[data-mapwrap] svg')).toBeVisible();
+    const { boxes, overlaps } = await overlapCheck();
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(overlaps).toBe(0);
+  }
+});
+
+// v1.3.4: Metro pan — dragging the map changes the viewBox and the
+// labels stay non-overlapping.
+test('metro v1.3.4: panning the map changes the viewBox and labels stay non-overlapping', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Mohit Sharma', 'major-mohit-sharma-rajender-nagar');
+  await pickMetroStation(page, '[data-to-input]', 'Arthala', 'arthala');
+  await root.locator('[data-find]').click();
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  const vb0 = await wrap.locator('svg').getAttribute('viewBox');
+  await wrap.scrollIntoViewIfNeeded();
+  const box = await wrap.locator('svg').boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx - 60, cy - 30, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  const vb1 = await wrap.locator('svg').getAttribute('viewBox');
+  expect(vb1).not.toBe(vb0);
+  const overlaps = await wrap.locator('svg text').evaluateAll(els => {
+    const rs = els.filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+    }).map(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    let n = 0;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      const a = rs[i], b = rs[j];
+      const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      if (ox > 1 && oy > 1) n++;
+    }
+    return n;
+  });
+  expect(overlaps).toBe(0);
+});
+
+// v1.3.4: Network mode no longer hides route labels entirely — the
+// endpoints are labelled at whole-network zoom, and zooming in reveals
+// more labels (route stations, interchanges, nearby stations) including
+// wrapped two-line labels and leader lines, still without overlap.
+test('metro v1.3.4: Network mode shows route labels at zoom-in', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Delhi Metro');
+  const root = page.locator('#toolBody');
+  await pickMetroStation(page, '[data-from-input]', 'Mohit Sharma', 'major-mohit-sharma-rajender-nagar');
+  await pickMetroStation(page, '[data-to-input]', 'Arthala', 'arthala');
+  await root.locator('[data-find]').click();
+  await root.locator('[data-mapbtn]').click();
+  const wrap = root.locator('[data-mapwrap]');
+  await expect(wrap.locator('svg')).toBeVisible();
+  await root.locator('[data-mapmode="network"]').click();
+  const whole = await wrap.evaluate(w => {
+    const svg = w.querySelector('svg');
+    const shown = [...svg.querySelectorAll('text')].filter(el => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0);
+    return { count: shown.length, names: shown.map(el => [...el.childNodes].map(n => n.textContent.trim()).join(' ')) };
+  });
+  expect(whole.names).toContain('Major Mohit Sharma Rajender Nagar');
+  expect(whole.names).toContain('Arthala');
+  for (let i = 0; i < 3; i++) await root.locator('[data-zoomin]').click();
+  await page.waitForTimeout(600); // debounced network relayout (250 ms)
+  const zoomed = await wrap.evaluate(w => {
+    const svg = w.querySelector('svg');
+    const shown = [...svg.querySelectorAll('text')].filter(el => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0);
+    const boxes = shown.map(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    let overlaps = 0;
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      if (ox > 1 && oy > 1) overlaps++;
+    }
+    return {
+      count: shown.length, overlaps,
+      hasWrapped: shown.some(el => el.querySelectorAll('tspan').length > 0),
+      hasLeader: [...svg.querySelectorAll('line.metro-leader')].some(el => getComputedStyle(el).display !== 'none'),
+    };
+  });
+  expect(zoomed.count).toBeGreaterThan(whole.count);
+  expect(zoomed.overlaps).toBe(0);
+  expect(zoomed.hasWrapped).toBe(true);
+  expect(zoomed.hasLeader).toBe(true);
+});
+
 // v1.3.3: Home catalogue — category cards, dedicated list, back, search.
 test('catalogue v1.3.3: category cards open a dedicated tool list; search works', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -849,10 +1019,12 @@ test('home mockup: title, Quick Access with Edit, Categories, Recent Tools', asy
   await expect(page.getByText('Categories', { exact: true })).toBeVisible();
   await expect(page.locator('.cat-card').first()).toContainText(/tools?$/);
   // Edit mode shows a remove × on each Quick Access tile.
-  // (Fresh profile: no real favourites yet, so defaults carry no ×.)
+  // (Fresh profile: the seeded defaults are Quick Access items, so
+  // every tile carries a × — removing one no longer unstars anything.)
   await page.locator('[data-qa-edit]').click();
   await expect(page.locator('[data-qa-edit]')).toHaveText('Done');
-  await expect(page.locator('[data-qa-remove]')).toHaveCount(0);
+  await expect(page.locator('.fav-row [data-qa-remove]')).toHaveCount(4);
+  await expect(page.locator('.qa-row [data-qa-remove]')).toHaveCount(4);
   await page.locator('[data-qa-edit]').click();
   await expect(page.locator('[data-qa-edit]')).toHaveText('Edit');
 });
@@ -913,7 +1085,7 @@ test('settings mockup: header card and icon rows', async ({ page }) => {
   await page.goto('/index.html');
   await page.locator('#headerSettingsBtn').click();
   await expect(page.locator('.set-about-card')).toContainText("Chirag’s Toolbox");
-  await expect(page.locator('#setVersionLine')).toContainText('Version 1.3.3');
+  await expect(page.locator('#setVersionLine')).toContainText('Version 1.3.4');
   for (const row of ['Appearance', 'Home & Navigation', 'Offline & Storage', 'Performance', 'Tool Preferences', 'Privacy & Data', 'Help & Diagnostics', 'About']) {
     await expect(page.locator('#settingsView .set-summary', { hasText: row })).toBeVisible();
   }
@@ -923,18 +1095,628 @@ test('settings mockup: header card and icon rows', async ({ page }) => {
   await expect(page.locator('#favCountLine')).toBeVisible();
 });
 
-// v1.3.3 architecture: versioned prefs schema is stamped, and Quick Access
-// edit mode removes a real favourite with a toast confirmation.
-test('prefs schema v1 stamped; Quick Access remove toasts', async ({ page }) => {
+// v1.3.4 appearance: System/Light/Dark theme, Comfortable/Compact layout,
+// Follow system/Reduced motion — all persisted in localStorage.
+async function openAppearance(page) {
+  await page.locator('#headerSettingsBtn').click();
+  await page.locator('#settingsView details > summary', { hasText: 'Appearance' }).click();
+}
+
+test('appearance v1.3.4: system theme follows OS live; explicit light/dark override it', async ({ page }) => {
+  await page.goto('/index.html');
+  // No stored preference yet: System is the default and the OS is light.
+  await openAppearance(page);
+  await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  // OS switches to dark mid-session: System mode follows it live.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  // Explicit Dark overrides the OS even when the OS is light.
+  await page.locator('[data-theme-set="dark"]').click();
+  await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('dark');
+  // Explicit Light overrides the OS even when the OS is dark.
+  await page.locator('[data-theme-set="light"]').click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  // Back to System: follows the OS again (currently dark).
+  await page.locator('[data-theme-set="system"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // Persists across reload: System + dark OS still resolves dark.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('system');
+});
+
+test('appearance v1.3.4: theme stored by an earlier version keeps its meaning', async ({ page }) => {
+  // A device that stored "dark" before v1.3.4 must stay dark with a light OS.
+  await page.goto('/index.html');
+  await page.evaluate(() => localStorage.setItem('ptb-theme', 'dark'));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute('aria-pressed', 'true');
+  // Same for a stored "light" with a dark OS.
+  await page.evaluate(() => localStorage.setItem('ptb-theme', 'light'));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('[data-theme-set="light"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('appearance v1.3.4: compact density shrinks spacing, keeps fonts and 44px targets, persists', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/index.html');
-  await expect(page.evaluate(() => localStorage.getItem('ptb-prefs-version'))).resolves.toBe('1');
+  await page.locator('.bottomnav [data-nav="tools"]').click();
+  const row = page.locator('.tool-row').first();
+  await expect(row).toBeVisible();
+  const measureRow = () => row.evaluate(el => {
+    const cs = getComputedStyle(el);
+    const b = el.querySelector('.rowmeta b');
+    return { padTop: parseFloat(cs.paddingTop), height: el.getBoundingClientRect().height, font: parseFloat(getComputedStyle(b).fontSize) };
+  });
+  const before = await measureRow();
+  await openAppearance(page);
+  await page.locator('[data-density-set="compact"]').click();
+  await expect(page.locator('[data-density-set="compact"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-density'))).resolves.toBe('compact');
+  await page.locator('.bottomnav [data-nav="tools"]').click();
+  const after = await measureRow();
+  expect(after.padTop).toBeLessThan(before.padTop);
+  expect(after.height).toBeLessThan(before.height);
+  expect(after.height).toBeGreaterThanOrEqual(44);
+  expect(after.font).toBe(before.font);
+  // 44px targets still hold in Compact: tool-row stars and bottom nav.
+  const targets = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('.tool-row .star, .bottomnav .navbtn')].filter(el => el.getClientRects().length);
+    return els.map(el => Math.round(el.getBoundingClientRect().height));
+  });
+  expect(targets.length).toBeGreaterThan(0);
+  expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
+  // Persists across reload.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+  // Back to Comfortable restores the original spacing.
+  await openAppearance(page);
+  await page.locator('[data-density-set="comfortable"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
+  await page.locator('.bottomnav [data-nav="tools"]').click();
+  const restored = await measureRow();
+  expect(restored.padTop).toBe(before.padTop);
+  expect(restored.height).toBe(before.height);
+});
+
+test('appearance v1.3.4: reduced motion disables transitions; follow system honours the OS', async ({ page }) => {
+  await page.goto('/index.html');
+  await openAppearance(page);
+  const chev = page.locator('.set-chev').first();
+  const duration = () => chev.evaluate(el => getComputedStyle(el).transitionDuration);
+  // Default is Follow system; with the OS not requesting reduced motion, transitions run.
+  await expect(page.locator('[data-motion-set="system"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await duration()).not.toBe('0s');
+  // Reduced motion turns transitions off regardless of the OS.
+  await page.locator('[data-motion-set="reduced"]').click();
+  await expect(page.locator('[data-motion-set="reduced"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  expect(await duration()).toBe('0s');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-motion'))).resolves.toBe('reduced');
+  // Persists across reload.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  expect(await duration()).toBe('0s');
+  // Follow system honours the OS: with reduced motion requested, transitions
+  // are off even without the attribute — and return when the OS does.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openAppearance(page);
+  await page.locator('[data-motion-set="system"]').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced');
+  expect(await duration()).toBe('0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await duration()).not.toBe('0s');
+});
+test('prefs schema v2 stamped; Quick Access is independent of favourites', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-prefs-version'))).resolves.toBe('2');
+  // Starring a tool pins it in Saved — but Quick Access is a separate
+  // list now, so the star alone does not add a tile.
   await page.locator('.cat-card').first().click();
   await page.locator('.tool-row .star').first().click();
   await page.locator('[data-cat-back]').click();
-  await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(1);
+  await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(0);
+  // Add it to Quick Access through the editor search instead.
   await page.locator('[data-qa-edit]').click();
-  await page.locator('[data-qa-remove]').first().click();
+  await page.locator('#qaSearch').fill('TAG_BAG');
+  await page.locator('[data-qa-add="tagbag"]').click();
+  await expect(page.locator('#toast')).toContainText('Added TAG_BAG Generator to Quick Access');
+  await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(1);
+  // Removing it from Quick Access leaves the favourite starred: Saved
+  // still lists it and ptb-favs is untouched.
+  await page.locator('.fav-row [data-qa-remove="tagbag"]').click();
   await expect(page.locator('#toast')).toContainText('Removed TAG_BAG Generator from Quick Access');
   await expect(page.locator('.fav-item', { hasText: 'Tags' })).toHaveCount(0);
+  const stored = await page.evaluate(() => ({
+    favs: JSON.parse(localStorage.getItem('ptb-favs') || '[]'),
+    quick: JSON.parse(localStorage.getItem('ptb-quick') || '{}'),
+  }));
+  expect(stored.favs).toContain('tagbag');
+  expect(stored.quick.ids || []).not.toContain('tagbag');
+  await page.locator('.bottomnav [data-nav="favs"]').click();
+  await expect(page.locator('#favsLists')).toContainText('TAG_BAG Generator');
+});
+
+// v1.3.4 home & navigation: start screen, independent Quick Access,
+// show/hide recents, last category.
+async function gotoWithStart(page, start, url = '/index.html') {
+  await page.addInitScript(v => { try { localStorage.setItem('ptb-start', v); } catch (e) {} }, start);
+  await page.goto(url);
+}
+async function openHomeNav(page) {
+  await page.locator('#headerSettingsBtn').click();
+  const summary = page.locator('#settingsView details > summary', { hasText: 'Home & Navigation' });
+  // The <details> stays open across view switches, so only click when closed.
+  if (!(await summary.evaluate(el => el.parentElement.open))) await summary.click();
+}
+
+test('nav v1.3.4: start screen Tools applies on fresh launch', async ({ page }) => {
+  await gotoWithStart(page, 'tools');
+  await expect(page.locator('#toolsView')).toBeVisible();
+  await expect(page.locator('#homeView')).toBeHidden();
+  await expect(page.locator('#toolsCount')).toContainText('All Tools (33)');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-start'))).resolves.toBe('tools');
+});
+
+test('nav v1.3.4: start screen Saved applies on fresh launch', async ({ page }) => {
+  await gotoWithStart(page, 'favs');
+  await expect(page.locator('#favsView')).toBeVisible();
+  await expect(page.locator('#homeView')).toBeHidden();
+  await expect(page.locator('#favsLists')).toContainText('No favourites yet');
+});
+
+test('nav v1.3.4: start screen Home is the default with no stored preference', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#homeView')).toBeVisible();
+  await expect(page.locator('#toolsView')).toBeHidden();
+  await expect(page.evaluate(() => localStorage.getItem('ptb-start'))).resolves.toBeNull();
+});
+
+test('nav v1.3.4: start screen can be changed in Settings and persists', async ({ page }) => {
+  await page.goto('/index.html');
+  await openHomeNav(page);
+  await expect(page.locator('[data-start-set="home"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-start-set="tools"]').click();
+  await expect(page.locator('[data-start-set="tools"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-start'))).resolves.toBe('tools');
+  await page.reload();
+  await expect(page.locator('#toolsView')).toBeVisible();
+  await expect(page.locator('#homeView')).toBeHidden();
+});
+
+test('nav v1.3.4: direct tool link beats the start screen', async ({ page }) => {
+  await gotoWithStart(page, 'tools', '/index.html?tool=scicalc');
+  await expect(page.locator('#toolView')).toBeVisible();
+  await expect(page.locator('#toolDesc')).toContainText('Trig');
+  await expect(page.locator('#toolsView')).toBeHidden();
+  // Hash form works too, still with Tools as the stored start screen.
+  await page.goto('/index.html#tool=qr');
+  await expect(page.locator('#toolView')).toBeVisible();
+  await expect(page.locator('#toolDesc')).toContainText('QR');
+  // An unknown tool id falls back to the start screen instead of a blank page.
+  await page.goto('/index.html?tool=bogus');
+  await expect(page.locator('#toolsView')).toBeVisible();
+});
+
+test('nav v1.3.4: Quick Access add, reorder, remove and reset via the editor', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  const tileLabels = () => page.locator('.fav-item').allTextContents();
+  await expect(await tileLabels()).toEqual(['Calc', 'QR', 'Image', 'PDF']);
+  // Add Resume through the editor search.
+  await page.locator('[data-qa-edit]').click();
+  await expect(page.locator('#qaEditor')).toBeVisible();
+  await page.locator('#qaSearch').fill('Resume');
+  await page.locator('[data-qa-add="resume"]').click();
+  await expect(page.locator('#toast')).toContainText('Added Resume / CV Builder to Quick Access');
+  await page.locator('[data-qa-edit]').click(); // Done
+  await expect(await tileLabels()).toEqual(['Calc', 'QR', 'Image', 'PDF', 'Resume']);
+  // Reorder: move Resume one step up.
+  await page.locator('[data-qa-edit]').click();
+  await page.locator('[data-qa-move="resume|-1"]').click();
+  await page.locator('[data-qa-edit]').click(); // Done
+  await expect(await tileLabels()).toEqual(['Calc', 'QR', 'Image', 'Resume', 'PDF']);
+  // Reset restores the defaults (confirm sheet first).
+  await page.locator('[data-qa-edit]').click();
+  await page.locator('[data-qa-reset]').click();
+  await page.locator('#sheetYes').click();
+  await expect(page.locator('#toast')).toContainText('Quick Access reset to defaults');
+  await page.locator('[data-qa-edit]').click(); // Done
+  await expect(await tileLabels()).toEqual(['Calc', 'QR', 'Image', 'PDF']);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ptb-quick')));
+  expect(stored.v).toBe(1);
+  expect(stored.ids).toEqual(['scicalc', 'qr', 'img-tools', 'merge']);
+});
+
+test('nav v1.3.4: Quick Access seeds from existing favourites; favourites untouched', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem('ptb-favs', JSON.stringify(['qr', 'merge']));
+  });
+  await page.goto('/index.html');
+  await expect(await page.locator('.fav-item').allTextContents()).toEqual(['QR', 'PDF', 'Calc', 'Image']);
+  const stored = await page.evaluate(() => ({
+    quick: JSON.parse(localStorage.getItem('ptb-quick')),
+    favs: JSON.parse(localStorage.getItem('ptb-favs')),
+  }));
+  expect(stored.quick.v).toBe(1);
+  expect(stored.quick.ids).toEqual(['qr', 'merge', 'scicalc', 'img-tools']);
+  expect(stored.favs).toEqual(['qr', 'merge']);
+});
+
+test('nav v1.3.4: Settings Customise opens the Home Quick Access editor', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await openHomeNav(page);
+  await expect(page.locator('#qaCountLine')).toContainText('4 tools pinned on Home');
+  await page.locator('#qaCustomiseBtn').click();
+  await expect(page.locator('#homeView')).toBeVisible();
+  await expect(page.locator('#qaEditor')).toBeVisible();
+  await expect(page.locator('[data-qa-edit]')).toHaveText('Done');
+});
+
+test('nav v1.3.4: show/hide recent tools; clear still works', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await openTool(page, 'Scientific Calculator'); // creates a recent entry
+  await page.locator('#backBtn').click();
+  await page.locator('#searchInput').fill(''); // the search box still holds the tool name; clear it for the plain Home view
+  await expect(page.getByText('Recent Tools', { exact: true })).toBeVisible();
+  await openHomeNav(page);
+  await page.locator('[data-recents-set="off"]').click();
+  await expect(page.locator('[data-recents-set="off"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-show-recents'))).resolves.toBe('0');
+  await page.locator('.bottomnav [data-nav="home"]').click();
+  await expect(page.getByText('Recent Tools', { exact: true })).toHaveCount(0);
+  // Showing again brings the (uncleared) recents back.
+  await openHomeNav(page);
+  await page.locator('[data-recents-set="on"]').click();
+  await page.locator('.bottomnav [data-nav="home"]').click();
+  await expect(page.getByText('Recent Tools', { exact: true })).toBeVisible();
+  // Clear empties them.
+  await page.locator('[data-clear-recent]').click();
+  await page.locator('#sheetYes').click();
+  await expect(page.getByText('Recent Tools', { exact: true })).toHaveCount(0);
+  await expect(page.evaluate(() => localStorage.getItem('ptb-recent'))).resolves.toBeNull();
+});
+
+test('nav v1.3.4: last category filter survives reload', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await page.locator('#homeFilterBtn').click();
+  await page.locator('#sheetActions [data-sheet-cat="pdf"]').click();
+  // The filter opens the PDF category view; backing out keeps the filter.
+  await expect(page.locator('[data-cat-back]')).toBeVisible();
+  await page.locator('[data-cat-back]').click();
+  await expect(page.getByText('Showing: PDF & Scanning', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Showing: PDF & Scanning', { exact: true })).toBeVisible();
+  await expect(page.evaluate(() => localStorage.getItem('ptb-home-cat'))).resolves.toBe('pdf');
+  // "Show all categories" clears it again.
+  await page.locator('[data-clear-home-cat]').click();
+  await expect(page.getByText('Showing: PDF & Scanning', { exact: true })).toHaveCount(0);
+  await expect(page.evaluate(() => localStorage.getItem('ptb-home-cat'))).resolves.toBe('all');
+});
+
+// v1.3.4 offline & storage: corrected readiness, Verify, Repair,
+// last-download timestamp, storage breakdown.
+async function openOffline(page) {
+  await page.goto('/index.html');
+  await page.locator('#headerSettingsBtn').click();
+  const summary = page.locator('#settingsView details > summary', { hasText: 'Offline' });
+  if (!(await summary.evaluate(el => el.parentElement.open))) await summary.click();
+}
+async function downloadPackExpectReady(page) {
+  await page.locator('#offlineDownloadBtn').click();
+  await expect(page.locator('#offlineStatus')).toContainText('Offline Ready', { timeout: 120000 });
+}
+
+test('offline v1.3.4: header says partially downloaded before any pack; breakdown lists per-category rows with honest labels', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  // The service worker installs the shell files (index, manifest,
+  // icons, app.css) into the versioned cache on first load — but the
+  // pack counts entries by their exact versioned URL, and the worker
+  // stores app.css canonically, so the fresh-page count is 5 of 35,
+  // not 6: the versioned app.css entry only appears after a pack
+  // download. Either way the honest state is partially downloaded,
+  // never "not downloaded" and never "Offline ready".
+  await page.goto('/index.html');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await openOffline(page);
+  await expect(page.locator('#setVersionLine')).toContainText('Offline pack partially downloaded', { timeout: 10000 });
+  await expect(page.locator('#setVersionLine')).not.toContainText('Offline ready');
+  await expect(page.locator('#offlineLastDownload')).toContainText('Never downloaded');
+  await expect(page.locator('#offlineInstalledVersion')).toContainText('1.3.4');
+  await expect(page.locator('#offlineCachedVersion')).toContainText('5 of 35 files cached');
+  await expect(page.locator('#offlineStatus')).toContainText('5 of 35');
+  await expect(page.locator('#offlineVerifyBtn')).toBeVisible();
+  await expect(page.locator('#offlineRepairBtn')).toBeVisible();
+  await page.locator('#storageBreakdownBtn').click();
+  await expect(page.locator('#storageBreakdown')).toBeVisible();
+  const bd = page.locator('#storageBreakdown');
+  for (const row of ['Offline resources', 'Scanner drafts', 'Saved profiles', 'Preferences & saved lists', 'Other app data', 'Total (all app data)']) {
+    await expect(bd).toContainText(row);
+  }
+  const text = await bd.textContent();
+  expect(text).toMatch(/Measured|Not measurable in this browser/);
+  expect(text).not.toMatch(/NaN|undefined/);
+});
+
+test('offline v1.3.4: download records last-download, header turns ready, verify passes a healthy pack', async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openOffline(page);
+  await downloadPackExpectReady(page);
+  await expect(page.locator('#setVersionLine')).toContainText('Offline ready', { timeout: 10000 });
+  await expect(page.locator('#offlineStatus')).toContainText('all 35 files for version 1.3.4 are saved and verified');
+  await expect(page.locator('#offlineCachedVersion')).toContainText('35 of 35 files cached');
+  await expect(page.locator('#offlineLastDownload')).not.toContainText('Never downloaded');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-offline-last-download'))).resolves.toMatch(/^[0-9]+$/);
+  await expect(page.evaluate(() => localStorage.getItem('ptb-offline-verified'))).resolves.toBe('1');
+  await page.locator('#offlineVerifyBtn').click();
+  await expect(page.locator('#offlineProgress')).toHaveAttribute('max', '35');
+  await expect(page.locator('#offlineProgressText')).toContainText('Verified 35 of 35 files', { timeout: 60000 });
+  await expect(page.locator('#offlineMsg')).toContainText('Verified — all 35 files');
+  await expect(page.locator('#offlineMsg')).toContainText('0 missing, 0 corrupted');
+  await expect(page.locator('#offlineStatus')).toContainText('Offline Ready');
+  await page.locator('#storageBreakdownBtn').click();
+  const bd = page.locator('#storageBreakdown');
+  await expect(bd).toContainText('Offline resources');
+  const text = await bd.textContent();
+  expect(text).toMatch(/Offline resources[^]*Measured/);
+  expect(text).toMatch(/Total \(all app data\)[^]*Estimate/);
+});
+
+test('offline v1.3.4: verify reports a deleted resource as damaged, repair restores it', async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openOffline(page);
+  await downloadPackExpectReady(page);
+  const deleted = await page.evaluate(async () => {
+    const cache = await caches.open('chirags-toolbox-v1.3.4');
+    const keys = await cache.keys();
+    const target = keys.find(r => r.url.includes('tool-qr.js'));
+    if (!target) return null;
+    await cache.delete(target);
+    return target.url;
+  });
+  expect(deleted).toBeTruthy();
+  await page.locator('#offlineVerifyBtn').click();
+  await expect(page.locator('#offlineMsg')).toContainText('missing (1)', { timeout: 60000 });
+  await expect(page.locator('#offlineMsg')).toContainText('tool-qr.js');
+  await expect(page.locator('#offlineStatus')).toContainText('Offline pack damaged', { timeout: 10000 });
+  await expect(page.locator('#setVersionLine')).toContainText('Offline pack damaged', { timeout: 10000 });
+  await page.locator('#offlineRepairBtn').click();
+  await page.locator('#sheetYes').click();
+  await expect(page.locator('#offlineMsg')).toContainText('Repaired 1 file', { timeout: 120000 });
+  await expect(page.locator('#offlineMsg')).toContainText('tool-qr.js');
+  await expect(page.locator('#offlineStatus')).toContainText('Offline Ready');
+  await expect(page.locator('#setVersionLine')).toContainText('Offline ready');
+  const restored = await page.evaluate(async () => {
+    const cache = await caches.open('chirags-toolbox-v1.3.4');
+    const keys = await cache.keys();
+    return keys.some(r => r.url.includes('tool-qr.js'));
+  });
+  expect(restored).toBe(true);
+  // Repair did not touch unrelated data: the verification record is for this version.
+  await expect(page.evaluate(() => localStorage.getItem('ptb-offline-verified-version'))).resolves.toBe('1.3.4');
+});
+
+test('offline v1.3.4: repair on a healthy pack reports nothing to repair', async ({ page }) => {
+  test.setTimeout(180000);
+  await openOffline(page);
+  await downloadPackExpectReady(page);
+  await page.locator('#offlineRepairBtn').click();
+  await page.locator('#sheetYes').click();
+  await expect(page.locator('#offlineMsg')).toContainText('Nothing to repair', { timeout: 60000 });
+  await expect(page.locator('#offlineStatus')).toContainText('Offline Ready');
+});
+
+// v1.3.4 Stage 5: centralised tool defaults, per-tool reset,
+// backup/restore, diagnostics, bug report, About/Help.
+async function openSettingsSection(page, name) {
+  await page.goto('/index.html');
+  await page.locator('#headerSettingsBtn').click();
+  const summary = page.locator('#settingsView details > summary', { hasText: name });
+  if (!(await summary.evaluate(el => el.parentElement.open))) await summary.click();
+}
+
+test('tool defaults v1.3.4: scanner, compress and image tools open with the chosen defaults', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'Tool Preferences');
+  await page.locator('[data-def-scanq-set="ultra"]').click();
+  await page.locator('[data-def-pdfmode]').selectOption('small');
+  await page.locator('[data-def-imgfmt]').selectOption('webp');
+  await page.locator('[data-def-imgq]').fill('90');
+  await page.keyboard.press('Tab');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-scanq'))).resolves.toBe('ultra');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-pdfmode'))).resolves.toBe('small');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-imgfmt'))).resolves.toBe('webp');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-imgq'))).resolves.toBe('90');
+  // The scanner opens with the default quality (its last-used quality
+  // was re-baselined by the default change).
+  await openTool(page, 'Document Scanner');
+  await expect(page.locator('#toolBody [data-scanq-set="ultra"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#toolBody [data-scanq-set="balanced"]')).toHaveAttribute('aria-pressed', 'false');
+  await openTool(page, 'Compress PDF');
+  await expect(page.locator('#toolBody [data-mode]')).toHaveValue('small');
+  await openTool(page, 'Compress, Resize & Convert');
+  await expect(page.locator('#toolBody [data-fmt]')).toHaveValue('webp');
+  await expect(page.locator('#toolBody [data-q]')).toHaveValue('90');
+});
+
+test('tool reset v1.3.4: individual reset clears only that tool', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'Tool Preferences');
+  await page.locator('[data-def-scanq-set="ultra"]').click();
+  await page.locator('[data-def-pdfmode]').selectOption('small');
+  await page.locator('[data-def-imgfmt]').selectOption('webp');
+  // An unrelated preference (dark theme) must survive the reset.
+  await openSettingsSection(page, 'Appearance');
+  await page.locator('[data-theme-set="dark"]').click();
+  await openSettingsSection(page, 'Tool Preferences');
+  await page.locator('[data-tool-reset="compress"]').click();
+  await expect(page.locator('#sheetTitle')).toHaveText('Reset Compress PDF preferences?');
+  await expect(page.locator('#sheetBody')).toContainText('default compression mode');
+  await expect(page.locator('#sheetBody')).toContainText('other tools are not affected');
+  await page.locator('#sheetYes').click();
+  await expect(page.locator('#toolResetMsg')).toContainText('Compress PDF preferences reset to defaults');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-pdfmode'))).resolves.toBeNull();
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-scanq'))).resolves.toBe('ultra');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-imgfmt'))).resolves.toBe('webp');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('dark');
+  // Resetting an already-default tool reports nothing changed.
+  await page.locator('[data-tool-reset="compress"]').click();
+  await page.locator('#sheetYes').click();
+  await expect(page.locator('#toolResetMsg')).toContainText('already at its defaults');
+});
+
+test('backup/restore v1.3.4: export downloads valid versioned JSON with no excluded data', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await page.evaluate(() => {
+    localStorage.setItem('ptb-theme', 'dark');
+    localStorage.setItem('ptb-def-scanq', 'ultra');
+    localStorage.setItem('ptb-favs', JSON.stringify(['qr', 'scanner']));
+    localStorage.setItem('ptb-metro-favs', JSON.stringify([{ from: 'Rajiv Chowk', to: 'Huda City Centre' }]));
+    localStorage.setItem('ptb-resume-profiles', JSON.stringify({ mine: { name: 'Chirag Jaiswal' } }));
+  });
+  await openSettingsSection(page, 'Privacy & Data');
+  const download = page.waitForEvent('download');
+  await page.locator('#backupExportBtn').click();
+  const file = await download;
+  expect(await file.failure()).toBeNull();
+  expect(file.suggestedFilename()).toMatch(/^chirags-toolbox-settings_\d{2}-[A-Za-z]{3}-\d{4}\.json$/);
+  const fs = require('node:fs');
+  const json = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+  expect(json.app).toBe('chirags-toolbox');
+  expect(json.kind).toBe('settings-backup');
+  expect(json.version).toBe(2);
+  expect(json.settings.theme).toBe('dark');
+  expect(json.settings.defScanq).toBe('ultra');
+  expect(json.settings.favs).toEqual(['qr', 'scanner']);
+  const raw = JSON.stringify(json);
+  expect(raw).not.toContain('Rajiv Chowk');
+  expect(raw).not.toContain('Chirag Jaiswal');
+  expect(raw).not.toContain('ptb-metro');
+  expect(raw).not.toContain('resume-profiles');
+  await expect(page.locator('#dataMsg')).toContainText('Settings backed up');
+});
+
+test('backup/restore v1.3.4: import preview + confirm applies settings', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'Privacy & Data');
+  const backup = { app: 'chirags-toolbox', kind: 'settings-backup', version: 2, exportedAt: '2026-12-06T00:00:00.000Z', settings: { theme: 'dark', start: 'tools', defScanq: 'ultra', defImgQ: 90, quick: ['qr', 'merge'], favs: ['scanner'] } };
+  await page.locator('#backupImportFile').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await expect(page.locator('#sheetTitle')).toHaveText('Restore settings?');
+  await expect(page.locator('#sheetBody')).toContainText('Theme');
+  await expect(page.locator('#sheetBody')).toContainText('System → Dark');
+  await expect(page.locator('#sheetBody')).toContainText('Start screen');
+  await expect(page.locator('#sheetApplyBackup')).toBeVisible();
+  await page.locator('#sheetApplyBackup').click();
+  await expect(page.locator('#dataMsg')).toContainText('Settings restored');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('dark');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-start'))).resolves.toBe('tools');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-scanq'))).resolves.toBe('ultra');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-def-imgq'))).resolves.toBe('90');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-quick'))).resolves.toBe(JSON.stringify({ v: 1, ids: ['qr', 'merge'] }));
+});
+
+test('backup/restore v1.3.4: malformed, oversized and __proto__ imports handled safely', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'Privacy & Data');
+  await page.locator('#backupImportFile').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{not json') });
+  await expect(page.locator('#dataMsg')).toContainText('not valid JSON');
+  // The theme is untouched: boot stores the "system" default, never "dark".
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('system');
+  const big = JSON.stringify({ app: 'chirags-toolbox', kind: 'settings-backup', version: 2, settings: { theme: 'dark', pad: 'x'.repeat(70000) } });
+  await page.locator('#backupImportFile').setInputFiles({ name: 'big.json', mimeType: 'application/json', buffer: Buffer.from(big) });
+  await expect(page.locator('#dataMsg')).toContainText('too large');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('system');
+  const proto = '{"app":"chirags-toolbox","kind":"settings-backup","version":2,"settings":{"theme":"dark","__proto__":{"polluted":true}}}';
+  await page.locator('#backupImportFile').setInputFiles({ name: 'proto.json', mimeType: 'application/json', buffer: Buffer.from(proto) });
+  await expect(page.locator('#sheetTitle')).toHaveText('Restore settings?');
+  await expect(page.locator('#sheetBody')).toContainText('Blocked unsafe key');
+  await page.locator('#sheetApplyBackup').click();
+  await expect(page.locator('#dataMsg')).toContainText('Settings restored');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-theme'))).resolves.toBe('dark');
+  await expect(page.evaluate(() => ({}).polluted)).resolves.toBeUndefined();
+});
+
+test('diagnostics v1.3.4: run shows the required rows and honest labels', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'Help & Diagnostics');
+  await page.locator('#diagnosticsBtn').click();
+  const box = page.locator('#diagnosticsBox');
+  await expect(box).toBeVisible();
+  for (const row of ['App version', 'Service worker', 'Cache version', 'Offline resources', 'Connection', 'Offline integrity', 'Storage', 'WebAssembly', 'Web Workers', 'Camera API', 'Wake Lock', 'IndexedDB', 'localStorage', 'Camera permission', 'Errors']) {
+    await expect(box).toContainText(row);
+  }
+  await expect(box).toContainText('1.3.4');
+  await expect(box).toContainText('chirags-toolbox-v1.3.4');
+  await expect(box).toContainText('Not verified yet');
+  // Camera API support and camera permission are different things.
+  await expect(box).toContainText('permission is separate');
+  // The honest-label wording is explained, and nothing is fabricated.
+  await expect(box).toContainText('Not reported by this browser');
+  const text = await box.textContent();
+  expect(text).not.toMatch(/undefined|NaN/);
+});
+
+test('bug report v1.3.4: preview excludes personal data and copies', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/index.html');
+  await page.evaluate(() => {
+    localStorage.setItem('ptb-favs', JSON.stringify(['qr', 'scanner']));
+    localStorage.setItem('ptb-metro-favs', JSON.stringify([{ from: 'Rajiv Chowk', to: 'Huda City Centre' }]));
+    localStorage.setItem('ptb-resume-profiles', JSON.stringify({ mine: { name: 'Chirag Jaiswal' } }));
+  });
+  await openSettingsSection(page, 'Help & Diagnostics');
+  await page.locator('#bugReportBtn').click();
+  await expect(page.locator('#sheetTitle')).toHaveText('Bug report — preview');
+  const preview = await page.locator('#sheetBody pre').textContent();
+  expect(preview).toContain('App version: 1.3.4');
+  expect(preview).toContain('Cache: chirags-toolbox-v1.3.4');
+  expect(preview).not.toContain('Rajiv Chowk');
+  expect(preview).not.toContain('Chirag Jaiswal');
+  expect(preview).not.toContain('Huda City Centre');
+  await page.locator('#sheetCopyBug').click();
+  await expect(page.locator('#diagMsg')).toContainText('Bug report copied');
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toContain('App version: 1.3.4');
+  expect(clip).not.toContain('Rajiv Chowk');
+  expect(clip).not.toContain('Chirag Jaiswal');
+});
+
+test('about/help v1.3.4: Whats New, repo links, troubleshooting, battery notice', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSettingsSection(page, 'About');
+  await expect(page.locator('#settingsView details > summary', { hasText: 'new in 1.3.4' })).toBeVisible();
+  await page.locator('#settingsView details > summary', { hasText: 'new in 1.3.4' }).click();
+  await expect(page.locator('#settingsView')).toContainText('Tool Preferences: default scan quality');
+  await expect(page.locator('a[href="https://github.com/BABACHURAN/chirags-toolbox"]')).toBeVisible();
+  await expect(page.locator('a[href="https://github.com/BABACHURAN/chirags-toolbox/releases"]')).toBeVisible();
+  await expect(page.locator('#settingsView')).toContainText('Made with ❤️ Chirag (baba_churan)');
+  await openSettingsSection(page, 'Help & Diagnostics');
+  await expect(page.locator('#settingsView details > summary', { hasText: 'Troubleshooting' })).toBeVisible();
+  await page.locator('#settingsView details > summary', { hasText: 'Troubleshooting' }).click();
+  await expect(page.locator('#settingsView')).toContainText('The scanner camera won’t open');
+  await openSettingsSection(page, 'Performance');
+  await expect(page.locator('#settingsView')).toContainText('uses more battery while a job runs');
 });
