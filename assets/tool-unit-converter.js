@@ -81,7 +81,7 @@ RENDER["unit-converter"]=function(root){
   root.innerHTML=
   '<div class="seg" role="group" aria-label="Converter or constants"><button type="button" data-uc-tab="conv" aria-pressed="true">Unit Converter</button><button type="button" data-uc-tab="const" aria-pressed="false">Scientific Constants</button></div>'
   +'<div data-uc-convpanel><div class="panel"><h2>Convert</h2>'
-  +'<label class="f">Search units (jump to a unit)</label><input type="text" data-uc-usearch placeholder="e.g. gauss, litre, knot" aria-label="Search units">'
+  +'<label class="f">Search units</label><input type="text" data-uc-usearch placeholder="e.g. gauss, litre, knot" aria-label="Search units">'
   +'<div data-uc-uhits></div>'
   +'<label class="f">Category</label><select data-uc-cat aria-label="Unit category">'+UC_CATS.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join("")+'</select>'
   +'<div class="row"><div><label class="f">Value</label><input type="number" step="any" data-uc-val value="1"></div>'
@@ -91,7 +91,7 @@ RENDER["unit-converter"]=function(root){
   +'<div data-uc-result style="margin-top:12px"></div>'
   +'<div class="status" data-status></div></div></div>'
   +'<div data-uc-constpanel class="hidden"><div class="panel"><h2>Scientific constants</h2>'
-  +'<p class="kbd-note">Values from the SI / CODATA 2018 published dataset. Constants marked “Exact” are fixed by the 2019 SI definitions; the others carry the CODATA standard uncertainty noted under each value. Everything is stored in the app — fully offline.</p>'
+  +'<p class="kbd-note">SI / CODATA 2018 values. “Exact” constants are fixed by the 2019 SI definitions; the others show their CODATA uncertainty. Fully offline.</p>'
   +'<label class="f">Search constants</label><input type="text" data-uc-csearch placeholder="e.g. planck, electron, gravity" aria-label="Search constants">'
   +'<label class="checkline"><input type="checkbox" data-uc-favonly> Show favourites only</label>'
   +'<div data-uc-constlist></div>'
