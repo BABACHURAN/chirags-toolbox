@@ -18,13 +18,16 @@ const index = read('index.html');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.3.0', /APP_VERSION\s*=\s*"1\.3\.0"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.0'));
+check('APP_VERSION 1.3.1', /APP_VERSION\s*=\s*"1\.3\.1"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.1'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
 check('Lab Calculator not restored', !/id:\s*"lab-calc"/.test(index));
-check('Question Paper Maker not restored', !index.includes('question-paper'));
+// The tool itself must not come back: no catalogue entry and no lazy
+// module in the offline list. (The string may still appear in
+// OBSOLETE_RESOURCES, which only cleans the deleted file off old devices.)
+check('Question Paper Maker not restored', !/\{\s*id:\s*"question-paper"/.test(index) && !/OFFLINE_TOOLS=\[[^\]]*"assets\/tool-question-paper\.js"/.test(index));
 
 // Manifest validity
 const manifest = JSON.parse(read('manifest.webmanifest'));
@@ -38,14 +41,101 @@ const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"(
 check('7 offline libs (ExcelJS removed, lib-9/qpdf.js deduped)', libs.length === 7, String(libs.length));
 check('ExcelJS lib-1 not in offline libs', !libs.includes('assets/lib-1.js'));
 check('pdf.js mjs in offline libs', libs.includes('assets/lib-6.mjs') && libs.includes('assets/lib-7.mjs'));
-check('18 offline tool modules', tools.length === 18, String(tools.length));
+check('20 offline tool modules', tools.length === 20, String(tools.length));
 for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/app.css','assets/qpdf.wasm','assets/qpdf.js'])
   check('shell file exists ' + f, exists(f));
 
 // Tool registry count
 const toolIds = [...index.matchAll(/\{\s*id:\s*"([a-z0-9-]+)"/g)].map(m => m[1]);
-check('32 tools registered', new Set(toolIds).size >= 32, String(new Set(toolIds).size));
+check('33 tools registered', new Set(toolIds).size >= 33, String(new Set(toolIds).size));
+check('delhi-metro registered', toolIds.includes('delhi-metro'));
+check('travel category present', index.includes('id:"travel"'));
+
+// v1.3.1 Delhi Metro dataset validation (independent of the tool module)
+const metroCtx = { window: {} };
+vm.createContext(metroCtx);
+vm.runInContext(read('assets/metro-data.js'), metroCtx);
+const MD = metroCtx.window.METRO_DATA;
+check('metro dataset version 1.3.1', MD.meta.version === '1.3.1');
+check('metro dataset verified 2026-12-06', MD.meta.verified === '2026-12-06');
+check('metro 244 stations', MD.stations.length === 244, String(MD.stations.length));
+check('metro 9 lines', MD.lines.length === 9, String(MD.lines.length));
+{
+  const perLine = {};
+  for (const [seq, arr] of Object.entries(MD.lineOrder)) {
+    const line = seq.split('-')[0];
+    perLine[line] = new Set([...(perLine[line] || []), ...arr]);
+  }
+  const expected = { red: 29, yellow: 37, blue: 57, green: 23, violet: 34, pink: 45, magenta: 33, grey: 4, airport: 7 };
+  for (const [line, n] of Object.entries(expected))
+    check('metro line ' + line + ' stations', perLine[line] && perLine[line].size === n, String(perLine[line] && perLine[line].size));
+}
+check('metro no Aqua Line', !MD.lines.some(l => /aqua/i.test(l.id + l.name)) && !MD.stations.some(s => /aqua/i.test(s.n)));
+check('metro no Rapid Metro', !MD.lines.some(l => /rapid/i.test(l.id + l.name)) && !MD.stations.some(s => /rapid/i.test(s.n)));
+check('metro no walk links', (MD.walkLinks || []).length === 0);
+check('metro unique station ids', new Set(MD.stations.map(s => s.id)).size === MD.stations.length);
+check('metro Hindi names on all stations', MD.stations.every(s => s.h && s.h.length > 0));
+check('metro map coords on all stations', MD.stations.every(s => Number.isFinite(s.x) && Number.isFinite(s.y)));
+{
+  const ids = new Set(MD.stations.map(s => s.id));
+  let missing = 0, missingSeg = 0;
+  for (const arr of Object.values(MD.lineOrder)) {
+    for (const id of arr) if (!ids.has(id)) missing++;
+    for (let i = 0; i < arr.length - 1; i++)
+      if (!MD.segments[arr[i] + '>' + arr[i + 1]] && !MD.segments[arr[i + 1] + '>' + arr[i]]) missingSeg++;
+  }
+  check('metro lineOrder ids all exist', missing === 0, String(missing));
+  check('metro every consecutive pair has a segment', missingSeg === 0, String(missingSeg));
+}
+check('metro weekday slabs 11/21/32/43/54/64', JSON.stringify(MD.fares.slabs.map(s => s.f)) === '[11,21,32,43,54,64]');
+check('metro sunday slabs 11/11/21/32/43/54', JSON.stringify(MD.fares.sunday.map(s => s.f)) === '[11,11,21,32,43,54]');
+check('metro card 10% peak / 20% off-peak', MD.fares.card.peak === 0.10 && MD.fares.card.offpeak === 0.20);
+check('metro airport matrix 42 directed pairs', Object.keys(MD.fares.airport).length === 42, String(Object.keys(MD.fares.airport).length));
+check('metro airport NDLS-IGI 64', MD.fares.airport['new-delhi|igi-airport'] === 64);
+check('metro airport max fare 75', Math.max(...Object.values(MD.fares.airport)) === 75);
+// Independent shortest-distance routing over the dataset (not the tool module)
+function metroDj(from, to) {
+  const seg = (a, b) => MD.segments[a + '>' + b] || MD.segments[b + '>' + a] || null;
+  const adj = {};
+  for (const arr of Object.values(MD.lineOrder)) for (let i = 0; i < arr.length - 1; i++) {
+    const s = seg(arr[i], arr[i + 1]), km = s ? s.km : null;
+    (adj[arr[i]] = adj[arr[i]] || []).push([arr[i + 1], km]);
+    (adj[arr[i + 1]] = adj[arr[i + 1]] || []).push([arr[i], km]);
+  }
+  const dist = { [from]: 0 }, prev = {}, done = new Set();
+  for (;;) {
+    let u = null, best = Infinity;
+    for (const k in dist) if (!done.has(k) && dist[k] < best) { best = dist[k]; u = k; }
+    if (u === null || u === to) break;
+    done.add(u);
+    for (const [v, km] of (adj[u] || [])) {
+      if (km == null) continue;
+      const nd = dist[u] + km;
+      if (dist[v] === undefined || nd < dist[v]) { dist[v] = nd; prev[v] = u; }
+    }
+  }
+  const path = []; let c = to;
+  while (c) { path.unshift(c); c = prev[c]; }
+  return { km: dist[to], stops: path.length - 1, path };
+}
+const metroSlab = km => { for (const s of MD.fares.slabs) if (km <= s.max) return s.f; return 64; };
+const metroSun = km => { for (const s of MD.fares.sunday) if (km <= s.max) return s.f; return 54; };
+const byName = {}; MD.stations.forEach(s => { byName[s.n] = s.id; });
+{
+  const c = metroDj(byName['Major Mohit Sharma Rajender Nagar'], byName['Welcome']);
+  check('metro commute 8.05 km', Math.abs(c.km - 8.05) < 0.05, String(c.km));
+  check('metro commute 7 stops', c.stops === 7, String(c.stops));
+  check('metro commute fare 32 / Sunday 21', metroSlab(c.km) === 32 && metroSun(c.km) === 21, metroSlab(c.km) + '/' + metroSun(c.km));
+  const m = metroDj(byName['Millennium City Centre Gurugram'], byName['Vishwavidyalaya']);
+  check('metro MCC-Vishwa fare 64 (published)', metroSlab(m.km) === 64, m.km.toFixed(2) + ' km');
+  const n = metroDj(byName['Noida City Centre'], byName['Rajiv Chowk']);
+  check('metro Noida City Centre-Rajiv Chowk fare 43 (published)', metroSlab(n.km) === 43, n.km.toFixed(2) + ' km');
+  const g = metroDj(byName['Krishna Park Extension'], byName['Deepali Chowk']);
+  check('metro Magenta gap not crossed directly', g.km > 20 && g.stops > 10, g.km.toFixed(2) + ' km / ' + g.stops + ' stops');
+  const p = metroDj(byName['Majlis Park'], byName['Shiv Vihar']);
+  check('metro Majlis Park-Shiv Vihar via new ring 15.86 km', Math.abs(p.km - 15.86) < 0.05 && p.stops === 11, p.km.toFixed(2) + ' km / ' + p.stops);
+}
 
 // Lazy modules parse
 for (const f of tools) {
@@ -65,6 +155,14 @@ for (const [name, needle] of [
   ['CSV formula guard', 'csvCellSafe'],
   ['CSP meta', 'Content-Security-Policy'],
   ['share button', 'Share Toolbox'],
+  ['metro dataset global', 'METRO_DATA'],
+  ['metro tool module', 'delhi-metro'],
+  ['metro saved journeys keys', 'ptb-metro-favs'],
+  ['resume fictional sample', 'RS_SAMPLE'],
+  ['resume sample banner', 'Sample resume — replace with your details'],
+  ['resume template gallery real previews', 'Previews below are real renders'],
+  ['background remover tabbed editor', 'data-brush'],
+  ['background remover tiled brush history', 'tiled'],
 ]) check('feature: ' + name, featureHaystack.includes(needle));
 
 // Graph regression maths (independent recomputation)
@@ -110,7 +208,7 @@ if (PDFLib) {
 // v1.2.6 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
-check('32 offline hashes embedded', hashPairs.length === 32, String(hashPairs.length));
+check('34 offline hashes embedded', hashPairs.length === 34, String(hashPairs.length));
 for (const [, file, expected] of hashPairs) {
   const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
   check('sha256 ' + file, actual === expected);
