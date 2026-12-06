@@ -87,9 +87,64 @@ p4.drawText('Benchmark fixture page 4 — text content for compression.', { x: 5
 const pdfBytes = Buffer.from(await doc.save());
 writeFileSync(new URL('compress-input.pdf', OUT), pdfBytes);
 
+// --- Multi-page compression fixtures (v1.3.5 Phase 8) ---
+// Deterministic: the same 3 PNGs embedded ONCE and referenced on many
+// pages, plus unique-text pages, one rotated page per 50, and varied page
+// sizes (A4, Letter, small). Page count is the stressor, not bytes — the
+// 505-page file stays a few MB because images are shared objects. That
+// exercises the batching / qpdf-concat / cancel paths; it does NOT
+// replicate the audit's 186 MB input (that case needs a real large file
+// on the POCO M5 — see §8.7, still pending).
+const multiSizes = [
+  [595.28, 841.89], // A4
+  [612, 792],       // Letter
+  [400, 300],       // small
+];
+async function makeMultiPdf(pages, name) {
+  const d = await PDFLib.PDFDocument.create();
+  d.setTitle('Benchmark fixture ' + pages + ' pages');
+  d.setAuthor("Chirag's Toolbox benchmark");
+  d.setCreator('benchmark-fixtures');
+  d.setProducer('benchmark-fixtures');
+  d.setCreationDate(new Date('2026-01-01T00:00:00Z'));
+  d.setModificationDate(new Date('2026-01-01T00:00:00Z'));
+  const imgs = [];
+  for (const [, buf] of pngs) imgs.push(await d.embedPng(buf));
+  for (let i = 1; i <= pages; i++) {
+    const kind = i % 10;
+    if (kind < 7) {
+      // Image page: shared image, varied size.
+      const img = imgs[i % imgs.length];
+      const [pw, ph] = multiSizes[i % multiSizes.length];
+      const pg = d.addPage([pw, ph]);
+      const scale = Math.min(pw / img.width, ph / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      pg.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+      pg.drawText('Page ' + i + ' of ' + pages + ' — image', { x: 20, y: 20, size: 10 });
+    } else {
+      // Text page: unique content so pages are distinguishable in order.
+      const [pw, ph] = multiSizes[i % multiSizes.length];
+      const pg = d.addPage([pw, ph]);
+      pg.drawText('Benchmark fixture page ' + i + ' of ' + pages + ' — unique text content for compression and order checks.', { x: 50, y: ph - 60, size: 12 });
+      pg.drawText('The quick brown fox jumps over the lazy dog. Page ' + i + '.', { x: 50, y: ph - 90, size: 11 });
+    }
+    if (i % 50 === 0) d.getPage(i - 1).setRotation(PDFLib.degrees(90)); // rotated page
+  }
+  const bytes = Buffer.from(await d.save());
+  writeFileSync(new URL(name, OUT), bytes);
+  return bytes;
+}
+const multi = {};
+for (const [pages, name] of [[10, 'compress-10.pdf'], [50, 'compress-50.pdf'], [100, 'compress-100.pdf'], [250, 'compress-250.pdf'], [505, 'compress-505.pdf']]) {
+  multi[name] = await makeMultiPdf(pages, name);
+}
+
 const manifest = { files: {} };
 for (const name of ['scan-1.png', 'scan-2.png', 'scan-3.png', 'compress-input.pdf']) {
   const buf = pngs.find(([n]) => n === name)?.[1] ?? pdfBytes;
+  manifest.files[name] = { bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex') };
+}
+for (const [name, buf] of Object.entries(multi)) {
   manifest.files[name] = { bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex') };
 }
 writeFileSync(new URL('manifest.json', OUT), JSON.stringify(manifest, null, 2) + '\n');
