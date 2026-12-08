@@ -1864,6 +1864,9 @@ test('stress v1.3.5: navigating away mid-job stops it and the tool reopens clean
 });
 
 test('stress v1.3.5: three repeated compressions stay usable', async ({ page }) => {
+  test.setTimeout(180000); // like the other stress tests: three downloads
+  // plus a 3 s preflight wait each makes the 60 s default too tight on a
+  // slow runner. Same assertions, only the timeout budget changes.
   const pdf = await syntheticPdf(2);
   await openCompress(page, pdf, 'repeat.pdf');
   await page.locator('#toolBody [data-mode]').selectOption('light');
@@ -1891,7 +1894,20 @@ test('stress v1.3.5: a second heavy job while one runs is refused, not queued', 
     return m ? Number(m[1]) >= 5 : false;
   }, null, { timeout: 120000 });
   await page.locator('#toolBody [data-go]').click();
-  await page.waitForFunction(() => /already running/i.test(document.querySelector('#toolBody [data-status]')?.textContent || ''), null, { timeout: 5000 });
+  // The second click re-runs the handler, including its preflight sheet:
+  // when the workload band is heavy the sheet appears and must be
+  // dismissed before beginHeavy() is reached. (Locally the band is normal
+  // so no sheet appears — and the first job hands buf to pdf.js, so the
+  // re-parse yields 0 pages and the band stays normal. The test must not
+  // depend on either accident.) Watch for the sheet and dismiss it, or
+  // for the refusal, whichever comes first.
+  await page.waitForFunction(() => {
+    const st = document.querySelector('#toolBody [data-status]')?.textContent || '';
+    if (/already running/i.test(st)) return true;
+    const go = document.querySelector('#pfGo');
+    if (go && go.offsetParent !== null) go.click();
+    return false;
+  }, null, { timeout: 30000 });
   await expect(page.locator('#toolBody [data-status]')).toContainText(/already running/i);
   const file = await download;
   expect(await file.failure()).toBeNull();
