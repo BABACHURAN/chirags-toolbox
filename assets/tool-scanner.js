@@ -343,7 +343,7 @@ function scanEditor(root,withCamera){
     +'<details class="precise"><summary>Precise crop values</summary><div class="row"><div><label class="f">Crop top %</label><input type="number" data-ct min="0" max="45" value="0"></div><div><label class="f">Crop bottom %</label><input type="number" data-cb min="0" max="45" value="0"></div><div><label class="f">Crop left %</label><input type="number" data-cl min="0" max="45" value="0"></div><div><label class="f">Crop right %</label><input type="number" data-cr min="0" max="45" value="0"></div></div>'
     +'<p class="kbd-note">Filters and sliders apply per page unless “Apply filter to all pages” is used. Crop and rotation stay per page unless you use “Apply crop to all pages”.</p></details></div>'
     +'<div class="edpanel hidden" data-panel="pages" id="edpanel-pages" role="tabpanel" aria-labelledby="edtab-pages" tabindex="0"><div data-pagelist></div><p class="kbd-note">Tap a row to edit that page. Arrows reorder it, the curved arrow rotates it, × deletes it.</p></div>'
-    +'<div class="edpanel hidden" data-panel="output" id="edpanel-output" role="tabpanel" aria-labelledby="edtab-output" tabindex="0"><label class="f">PDF quality</label><select data-quality><option value="high" selected>High · 300 DPI</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
+    +'<div class="edpanel hidden" data-panel="output" id="edpanel-output" role="tabpanel" aria-labelledby="edtab-output" tabindex="0"><label class="f">PDF quality</label><select data-quality><option value="lossless" selected>Lossless · PNG, no JPEG re-encoding</option><option value="high">High · 300 DPI, JPEG 95%</option><option value="balanced">Balanced · 200 DPI</option><option value="small">Small file · 150 DPI</option></select>'
     +'<p class="kbd-note">High is sharpest (JPEG 95%) and keeps every pixel from your photo or capture — pages are never downscaled. Balanced uses JPEG 88%; Small file uses JPEG 75% and caps pages at 2000 px. Document B&W pages are stored losslessly (PNG) in High and Balanced.</p>'
     +outNameRow(withCamera?"Scanned_Document":"Photos","pdf")
     +'</div></div>'
@@ -751,7 +751,7 @@ function scanEditor(root,withCamera){
               /* Fit the sensor's largest still inside the selected quality's
                  box (720p / 1080p / 4K), keeping the sensor's aspect ratio.
                  A sensor that cannot reach the box simply gives its best. */
-              let sc=1;if(mw>tq.w)sc=Math.min(sc,tq.w/mw);if(mh&&mh>tq.h)sc=Math.min(sc,tq.h/mh);
+              let sc=Math.min(1,Math.max(tq.w,tq.h)/Math.max(mw,mh||mw));if(mh)sc=Math.min(sc,Math.sqrt(tq.w*tq.h/(mw*mh)));
               ps.imageWidth=Math.max(1,Math.round(mw*sc));if(mh)ps.imageHeight=Math.max(1,Math.round(mh*sc))}
             shot=await ic.takePhoto(Object.keys(ps).length?ps:undefined);
           }catch(e2){shot=await ic.takePhoto()}
@@ -1328,7 +1328,7 @@ function scanEditor(root,withCamera){
     const hv=beginHeavy("scanner-export");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish before exporting.");return}
     const qSel=(root.querySelector("[data-quality]")||{}).value||"high";
-    const QMAP={high:{jpeg:0.95,dpi:300,maxDim:0},balanced:{jpeg:0.88,dpi:200,maxDim:0},small:{jpeg:0.75,dpi:150,maxDim:2000}};
+    const QMAP={lossless:{dpi:300,maxDim:0},high:{jpeg:0.95,dpi:300,maxDim:0},balanced:{jpeg:0.88,dpi:200,maxDim:0},small:{jpeg:0.75,dpi:150,maxDim:2000}};
     const Q=QMAP[qSel]||QMAP.high;
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
     const scanProg=createProgress(s);
@@ -1340,17 +1340,20 @@ function scanEditor(root,withCamera){
       for(let i=0;i<pages.length;i++){
         const p=pages[i];
         let fullImg=null;
-        if(lowMemEffective()&&p.blob){try{fullImg=await decodeFullImage(p.blob)}catch(e){fullImg=null}}
+        if(lowMemEffective()&&p.blob){try{fullImg=await decodeFullImage(p.blob)}catch(e){throw new Error("Page "+(i+1)+": original photo could not be decoded. Export stopped to avoid silent resolution loss. Re-import the original photo.")}if(!fullImg)throw new Error("Page "+(i+1)+": full-resolution photo unavailable.");}
+         if(!fullImg&&p.srcW&&p.srcH&&((p.img.naturalWidth||p.img.width)<p.srcW||(p.img.naturalHeight||p.img.height)<p.srcH))throw new Error("Page "+(i+1)+": only a reduced preview is available. Re-import the original photo.");
         const useP=fullImg?Object.assign({},p,{img:fullImg}):p;
         let cv=renderFinal(useP,Q.maxDim); /* full-resolution source — never the preview canvas */
         const isBW=p.filter==="bw";
         let img;
-        if(isBW&&qSel!=="small"){
+        if(qSel==="lossless"||(isBW&&qSel!=="small")){
           const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-          img=await doc.embedPng(await blob.arrayBuffer()); /* lossless: crisp black/white text, no JPEG ringing */
+          if(!blob||blob.type!=="image/png")throw new Error("Page "+(i+1)+": lossless PNG encoding unavailable.");
+           img=await doc.embedPng(await blob.arrayBuffer()); /* lossless relative to processed pixels */
         }else{
           const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",Q.jpeg));
-          img=await doc.embedJpg(await blob.arrayBuffer());
+          if(!blob||blob.type!=="image/jpeg")throw new Error("Page "+(i+1)+": JPEG encoding unavailable.");
+           img=await doc.embedJpg(await blob.arrayBuffer());
         }
         /* Page size from pixel size at the chosen DPI, so the embedded pixels are
            stored 1:1 and print at true document scale (A4 ≈ 2480×3508 px at 300 DPI). */
@@ -1368,7 +1371,7 @@ function scanEditor(root,withCamera){
       scanProg.done();
       let draftNote="";
       if(getDraftPref()&&getDraftAutoClear()){try{await draftDelete(draftToolId);draftNote=" Your saved draft was deleted (auto-delete after export is on)."}catch(e){} refreshDraftIndicator()}
-      statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+"."+draftNote);
+      statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Actual embedded image sizes ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="lossless"?"lossless PNG of processed pixels; crop and filters may alter the source":qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":qSel==="high"?"High JPEG 95% (B&W uses PNG)":"Balanced JPEG 88% (B&W uses PNG)")+"."+draftNote);
     }catch(e){scanProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","PDF export cancelled — no file was downloaded. Your pages are still here; tap Create PDF to try again.");else statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
     endHeavy(hv);
     goBtn.disabled=false;

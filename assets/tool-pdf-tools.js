@@ -70,7 +70,7 @@ RENDER["split"]=function(root){
     const mode=root.querySelector("[data-mode]").value;const rangeStr=root.querySelector("[data-range]").value;
     splitProg.start({stage:"Splitting…"});
     try{
-      const src=await PDFDocument.load(buf,{ignoreEncryption:true});
+      const src=await PDFDocument.load(buf);
       async function makePdf(pageNums){const d=await PDFDocument.create();const ps=await d.copyPages(src,pageNums.map(n=>n-1));ps.forEach(p=>d.addPage(p));return new Blob([await d.save()],{type:"application/pdf"})}
       if(mode==="extract"){
         const pages=parseRanges(rangeStr,total);if(!pages.length){splitProg.fail();statusBox(s,"err","Enter at least one valid page, e.g. 1-3, 5.");return}
@@ -145,8 +145,8 @@ RENDER["compress"]=function(root){
   root.innerHTML='<div class="panel">'+pickPanelHTML(".pdf,application/pdf","Choose a PDF")
     +'<div data-opts class="hidden"><label class="f">Compression</label><select data-mode>'
     +'<option value="light">Light — lossless tidy-up (keeps text sharp)</option>'
-    +'<option value="balanced" selected>Balanced — 150 DPI images</option>'
-    +'<option value="small">Small — 110 DPI images</option>'
+    +'<option value="balanced" selected>Balanced — rasterize at 150 DPI (lossy)</option>'
+    +'<option value="small">Small — rasterize at 110 DPI (lossy)</option>'
     +'<option value="target">Target size…</option></select>'
     +'<div data-targetwrap class="hidden"><label class="f">Target size</label><div class="row"><select data-preset><option value="204800">200 KB</option><option value="512000">500 KB</option><option value="1048576">1 MB</option><option value="2097152">2 MB</option><option value="custom">Custom…</option></select><span data-customwrap class="hidden" style="display:flex;gap:6px;align-items:center"><input type="number" data-customkb min="30" placeholder="KB" style="flex:1"><span>KB</span></span></div>'
     +'<p class="kbd-note">Re-renders pages as images until the file fits, trying higher quality first. Very small targets look softer.</p></div>'
@@ -164,6 +164,8 @@ RENDER["compress"]=function(root){
   presetSel.addEventListener("change",()=>root.querySelector("[data-customwrap]").classList.toggle("hidden",presetSel.value!=="custom"));
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
+    const mode=modeSel.value;
+    if(mode!=="light"&&!window.confirm("This mode converts every page into a JPEG image. Selectable text, links, forms and fine details may be lost. Use Light for a non-rasterizing attempt. Continue?"))return;
     const hv=beginHeavy("pdf-compress");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const tok=opToken();
@@ -178,7 +180,7 @@ RENDER["compress"]=function(root){
     try{
       let bytes=null,note="";
       if(modeSel.value==="light"){prog.indeterminate("Applying lossless tidy-up…");
-        const d=await PDFDocument.load(buf,{ignoreEncryption:true});bytes=await d.save({useObjectStreams:true});note="lossless tidy-up";
+        const d=await PDFDocument.load(buf);bytes=await d.save({useObjectStreams:true});note="lossless tidy-up";
       }else if(modeSel.value==="balanced"||modeSel.value==="small"){
         const dpi=modeSel.value==="balanced"?150:110,q=modeSel.value==="balanced"?0.75:0.6;
         bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";
@@ -189,6 +191,7 @@ RENDER["compress"]=function(root){
           const ladder=[[200,0.82],[170,0.76],[150,0.7],[130,0.64],[110,0.58],[96,0.52],[80,0.47],[72,0.42],[60,0.36]];
           for(const [dpi,q] of ladder){prog.stage("Trying "+dpi+" DPI, quality "+Math.round(q*100)+"%…");bytes=await rasterizePdf(buf,dpi,q,onProg,tok);note=dpi+" DPI, quality "+Math.round(q*100)+"%";if(bytes.length<=target)break}
         }
+        if(bytes.length>=buf.length){bytes=buf;note="original retained — candidate was not smaller";}
         prog.done();
         const pct=Math.round((1-bytes.length/buf.length)*100);
         download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
@@ -196,6 +199,7 @@ RENDER["compress"]=function(root){
         endHeavy(hv);
         return;
       }
+      if(bytes.length>=buf.length){bytes=buf;note="original retained — candidate was not smaller";}
       prog.done();const pct=Math.round((1-bytes.length/buf.length)*100);
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Done: "+fmtBytes(buf.length)+" → <b>"+fmtBytes(bytes.length)+"</b> ("+pct+"% change, "+note+").");
