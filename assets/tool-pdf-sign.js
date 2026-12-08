@@ -156,7 +156,7 @@ RENDER["pdf-sign"]=function(root){
       statusBox(s,"ok","Signed PDF downloaded with "+placements.length+" visual signature(s). Reminder: visual signature only, not a cryptographic digital signature."+(g("savesig").checked?" Signature saved on this device as requested.":""));
       renderSaved();
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Cancelled — no file was downloaded.");else statusBox(s,"err","Signing failed: "+esc(e.message||e))}
-    endHeavy(hv);
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("pdf-sign");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };

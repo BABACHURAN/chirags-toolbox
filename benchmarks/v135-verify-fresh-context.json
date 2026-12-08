@@ -1,0 +1,58 @@
+{
+  "tool": "tools/verify-fresh-context.mjs",
+  "date": "2026-12-06T18:02:25.470Z",
+  "oldDir": "/home/hatch/workspace/metro-v131-main",
+  "appDir": "/home/hatch/workspace/metro-v131",
+  "results": [
+    {
+      "step": "sw-upgrade-1.3.4-to-1.3.5",
+      "beforeCache": "chirags-toolbox-v1.3.4",
+      "beforeSwState": "activated",
+      "afterCaches": [
+        "chirags-toolbox-v1.3.4",
+        "chirags-toolbox-v1.3.5"
+      ],
+      "afterSwState": "activated",
+      "reloadsNeeded": 1,
+      "aboutVersion": "1.3.5",
+      "upgradeOk": true,
+      "packStatusAfterUpgrade": "A previous version's offline pack is saved, but it can't run version 1.3.5 — packs are per-version, with no rollback. Download the version 1.3.5 pack to use thi"
+    },
+    {
+      "step": "offline-cold-startup",
+      "onlineCache": "chirags-toolbox-v1.3.5",
+      "packDownloaded": true,
+      "packStatus": "Offline Ready — all 36 files for version 1.3.5 are saved and verified (SHA-256 checked). All local features work offline (AI background removal needs internet).",
+      "offlineMs": 118,
+      "offlineCache": "chirags-toolbox-v1.3.5",
+      "offlineControlling": true,
+      "homeReadyOffline": true,
+      "metroToolOpensOffline": true
+    },
+    {
+      "step": "settings-lazy-load",
+      "settingsJsInInitialLoad": false,
+      "settingsJsLoadedOnFirstOpen": true,
+      "bootPrefsBeforePaint": {
+        "theme": "dark",
+        "density": "compact"
+      },
+      "bootPrefsCorrect": true,
+      "settingsRenders": true
+    },
+    {
+      "step": "offline-repair-detail",
+      "deletedEntry": "tool-scanner.js?v=1.3.5",
+      "entryGoneBeforeRepair": true,
+      "entryRestoredAfterRepair": "versioned",
+      "repairWaitMs": 2021
+    },
+    {
+      "step": "offline-verify-repair",
+      "packDownloaded": true,
+      "statusBeforeVerify": "Offline Ready — all 36 files for version 1.3.5 are saved and verified (SHA-256 checked). All local features work offline (AI background removal needs internet).",
+      "verifyResult": "Offline Ready — all 36 files for version 1.3.5 are saved and verified (SHA-256 checked). All local features work offline (AI background removal needs internet). Pack size on this device: 5.99 MB.",
+      "repairResult": "Offline Ready — all 36 files for version 1.3.5 are saved and verified (SHA-256 checked). All local features work offline (AI background removal needs internet). Pack size on this device: 5.99 MB."
+    }
+  ]
+}

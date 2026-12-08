@@ -1,7 +1,7 @@
-// Chirag's Toolbox service worker v1.3.4 — GitHub Pages subdirectory safe.
+// Chirag's Toolbox service worker v1.3.5 — GitHub Pages subdirectory safe.
 // Cache-consistency rules:
-// - This worker owns exactly one cache: chirags-toolbox-v1.3.4.
-// - Versioned assets (?v=1.3.4) are immutable: exact-match lookup in the
+// - This worker owns exactly one cache: chirags-toolbox-v1.3.5.
+// - Versioned assets (?v=1.3.5) are immutable: exact-match lookup in the
 //   CURRENT cache only (never across caches, never ignoreSearch), no
 //   background revalidation, and network responses are SHA-256 verified
 //   against ASSET_HASHES before they are cached or served.
@@ -19,8 +19,8 @@
 //   current cache before its own worker installs.
 // - Previous packs are preserved for rollback/offline until the app
 //   promotes a fully verified new pack and deletes them itself.
-const VERSION = '1.3.4';
-const CACHE = 'chirags-toolbox-v1.3.4';
+const VERSION = '1.3.5';
+const CACHE = 'chirags-toolbox-v1.3.5';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/app.css'];
 const ASSET_HASHES = {
   "manifest.webmanifest":"2f8386b6a47c54e6386f953107b95ead62582aa1da9771e9a982561904df2233",
@@ -39,24 +39,25 @@ const ASSET_HASHES = {
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "assets/tool-resume.js":"986b4294a23ac8c06f177edadea48646aa42dc5047760669cf44db51b311aa1c",
   "assets/tool-background-remover.js":"f46dcac61aed7e1152c515421113c2091a52ac5e475693849741a93a66474bc9",
-  "assets/tool-delhi-metro.js":"300e989e211ccfeacdf6c0294468f34340a4523b28c598778b3e626ca651f06f",
+  "assets/tool-delhi-metro.js":"a5997914dcaa3d41d6713f69a38fc02bf2722d7c1aa889a6e8389e4c3c108a74",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e4d9fa6f55f3abb489579005fa95963106d755516ae7882d441d6ac1f2b21800",
   "assets/tool-qr.js":"8ca0bcd0adcb8fb136a663fedf6add320a0838260a3e937251a5472c3c5231c3",
   "assets/tool-receipt.js":"11099e17036a03e9f3b8d2b369c5e7c2989f100206ff5e888c165055220fc216",
-  "assets/tool-pdf-watermark.js":"74661a294810806341236f47116491f3eab38cef65459fbdecf7be20ad1e1d9a",
-  "assets/tool-pdf-sign.js":"3df4ef8567e9678fcbefd327ec9a9ae746df85fe5fad5d602aaf2b4e9ebed34e",
+  "assets/tool-pdf-watermark.js":"ec7cdb867e8da632cf02a9dd3d8e40737b49d519861b9a7851583c6b3bd82934",
+  "assets/tool-pdf-sign.js":"6cbe510cfd7a538cc0d4d28793c0b627e4b70d8b49cf970d7e0b79d0eb040f75",
   "assets/tool-pdf-organizer.js":"bc58766cb11712d180a8eb135ae2cfb76139bf45c2d4b726c49eebc2b8804635",
-  "assets/tool-pdf-nup.js":"0de681b419d1cb3a0503efa458eceaa6ab2ecce6d40e198c7ff296e5e52cb070",
+  "assets/tool-pdf-nup.js":"1d9cc4333e66c80cdd80ed0f77d09f32a45e8105766122fe683e3d88cfef47c6",
   "assets/tool-frontpage.js":"94c2acf0a12f2eff2003c3e2b7a3fb205ba6df8a622dcd46050ea82ae2ad7a4a",
   "assets/tool-unit-converter.js":"c475b4c0ef9a7682251a89ae126450a86806bd1f72ba690f971ab9b310ada7c4",
   "assets/tool-graph-plotter.js":"35fa9530e10ec8cf58e3043013dcf12e7605d355bc02513916dd284f418f9616",
   "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
   "assets/tool-passport.js":"5eac59f0ab632e8508491cbf6a84972ca367778f0cff8e0603d6517814a1ae82",
   "assets/tool-spreadsheet.js":"eebabfd66a420fdd8129e3dfcb2e9f75213b48d076fce8bdc6e126e7d46ed11e",
-  "assets/tool-pdf-tools.js":"3c21ef453404fc6a49db2a40477c2c2a0fdaa147294320823af275f3e39a45f0",
-  "assets/tool-scanner.js":"8d359f662313649c0652e5ab018d892dbaeaf5b5846151479c1a66ceb46bcc33",
-  "assets/tool-image-tools.js":"1f5aee9a09aee8fb1b187077d49abb5e1a4cdd9f530451bea3eda48ba36ae298"
+  "assets/tool-pdf-tools.js":"b7945d345d49a462317dd70c1ceeba62c29ef9a14580d83a6484964908c65a01",
+  "assets/tool-scanner.js":"82779819664198175bc79aa0596652c898a871b44ca65252cef8944a2966b965",
+  "assets/tool-image-tools.js":"25fd527c4988add8f10aede375c5ac2be0800b396c19f99382b3cdaaa54b42ac",
+  "assets/settings.js":"3cc322719d7d097b29f33c92dd92ca69e964d62586c0bd7b5ddf4a7c82e105c5"
 };
 
 function scopePath() { return new URL(self.registration.scope).pathname; }
@@ -83,12 +84,24 @@ async function verifiedResponse(rel, response) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Fetch the shell fresh and verify it belongs to this version before
-    // storing anything; a failed install leaves the old worker in charge.
+    // v1.3.5 (audit #1 Issue 4): the shell used to be fetched with
+    // cache:'no-store', so EVERY cold load downloaded index.html and
+    // app.css twice — once for the navigation/stylesheet, once here
+    // (baseline payload 633,184 B for a 332,835 B file set). The fetch
+    // now uses cache:'default': the navigation fetched index.html and
+    // the page fetched assets/app.css?v=<version> seconds earlier, and
+    // both are fresh in the HTTP cache (GitHub Pages sends max-age=600),
+    // so the install reuses those bytes instead of downloading them
+    // again. app.css is requested at its VERSIONED url — the canonical
+    // url is a different cache entry and would miss. The version /
+    // integrity verification below still runs on whatever is returned,
+    // so a stale or wrong copy fails the install safely and the old
+    // worker stays in charge.
     const fetched = [];
     for (const rel of SHELL) {
-      const url = new URL(rel, self.registration.scope).href;
-      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+      const reqRel = rel === 'assets/app.css' ? rel + '?v=' + VERSION : rel;
+      const url = new URL(reqRel, self.registration.scope).href;
+      const response = await fetch(url, { cache: 'default', credentials: 'same-origin' });
       if (!response.ok) throw new Error('shell fetch failed: ' + rel);
       if (rel === 'index.html') {
         const text = await response.clone().text();
@@ -169,7 +182,7 @@ self.addEventListener('fetch', event => {
   // Shell files: serve from this version's cache by exact, canonical or
   // versioned URL, then network (verified + cached) on a miss. The page
   // requests assets/app.css and the icons unversioned, the pack stores
-  // them versioned (?v=1.3.4) and the worker install stores them
+  // them versioned (?v=1.3.5) and the worker install stores them
   // canonically — without all three lookups a fresh offline page with
   // the browser HTTP cache disabled loads unstyled.
   if (SHELL.includes(rel)) {

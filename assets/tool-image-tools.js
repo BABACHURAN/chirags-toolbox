@@ -269,14 +269,26 @@ RENDER["img-tools"]=function(root){
     const files=Array.from(fileList||[]);
     if(!files.length)return;
     if(importingImgs){statusBox(s,"info","An import is already running — wait for it to finish, then add more images.");return}
+    const oldRetry=root.querySelector("[data-retry-import]");if(oldRetry)oldRetry.remove();
+    const totalBytes=files.reduce((a,f)=>a+(f.size||0),0);
+    const pre=await preflightSheet(workloadLimits("scanner-import",{count:files.length,totalBytes:totalBytes}),"Importing "+files.length+" image(s)");
+    if(pre==="cancel"){statusBox(s,"info","Import cancelled before it started — nothing was added.");return}
     importingImgs=true;
-    const startIdx=entries.length,total=files.length,failed=[];let done=0,added=0,cancelled=false,notReadable=0;
+    const startIdx=entries.length,total=files.length,failed=[],failedFiles=[];let done=0,added=0,cancelled=false,notReadable=0;
     const prog=createProgress(s);
     prog.start({total:total,unit:"images",stage:"Importing "+total+" selected image"+(total===1?"":"s")+"…",cancellable:true});
+    /* v1.3.5 (audit #1 Issue 2): one-ahead snapshot window — see scanner. */
+    let pendingSnap=null,pendingIdx=-1;
+    const startSnap=i=>{if(i<files.length){pendingIdx=i;pendingSnap=snapshotFile(files[i]).then(v=>({ok:true,file:v})).catch(e=>({ok:false,error:e}))}};
+    startSnap(0);
     try{
-      for(const f of files){
+      for(let idx=0;idx<files.length;idx++){
+        const f=files[idx];
         if(prog.cancelled()){cancelled=true;break}
-        if(f.type&&f.type.indexOf("image/")!==0){failed.push(f.name+" (not an image)");done++;prog.update(done,"Importing images…");continue}
+        let snap=null;
+        if(pendingIdx===idx&&pendingSnap)snap=await pendingSnap;
+        startSnap(idx+1); /* snapshot the next file while this one decodes */
+        if(f.type&&f.type.indexOf("image/")!==0){failed.push({name:f.name,reason:"not an image file"});failedFiles.push(f);done++;prog.update(done,"Importing images…");continue}
         /* AUD-001: snapshot the bytes into memory BEFORE creating the
            object URL — Android can revoke the original File before
            this decode (or a later re-decode) runs (an app switch, or
@@ -284,12 +296,19 @@ RENDER["img-tools"]=function(root){
            settles). Sequential, one file at a time, exactly like the
            scanner's import loop. */
         let src=f,snapNR=false;
-        try{src=await snapshotFile(f)}catch(e2){snapNR=!!(e2&&e2.name==="NotReadableError")}
+        if(snap&&snap.ok)src=snap.file;
+        else if(snap&&!snap.ok){snapNR=!!(snap.error&&snap.error.name==="NotReadableError")}
+        else{try{src=await snapshotFile(f)}catch(e2){snapNR=!!(e2&&e2.name==="NotReadableError")}}
+        try{
+          const head=new Uint8Array(await src.slice(0,16).arrayBuffer());
+          const kind=sniffKind(head);
+          if(kind==="heic"||kind==="heif"){failed.push({name:f.name,reason:"HEIC/HEIF photo — this browser can't open it. Convert it to JPG first."});failedFiles.push(f);done++;prog.update(done,"Importing images…");continue}
+        }catch(e){/* unreadable header: the decode below reports it */}
         const e={file:src,name:f.name,url:URL.createObjectURL(src),img:null,w:0,h:0,rot:0,pvurl:null,crop:{x:0,y:0,w:1,h:1}};
         const img=new Image();
         try{
           await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=e.url});
-        }catch(err){URL.revokeObjectURL(e.url);failed.push(f.name);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
+        }catch(err){URL.revokeObjectURL(e.url);failed.push({name:f.name,reason:snapNR?"your phone withdrew access before it could be read — pick it again, or choose it through the Files app instead of the gallery":classifyImportError(err)});failedFiles.push(f);if(snapNR)notReadable++;done++;prog.update(done,"Importing images…");continue}
         e.img=img;e.w=img.naturalWidth;e.h=img.naturalHeight;entries.push(e);added++;
         if(total===1&&lowMemEffective()&&(img.naturalWidth>3000||img.naturalHeight>3000||f.size>8*1024*1024))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") in Low Memory Mode — still full quality; work on one photo at a time.");
         else if(total===1&&lowEndDevice()&&(img.naturalWidth>4500||img.naturalHeight>4500))statusBox(s,"info","Large photo ("+img.naturalWidth+" × "+img.naturalHeight+") on a low-memory phone — if it slows down, work on one photo at a time.");
@@ -303,10 +322,15 @@ RENDER["img-tools"]=function(root){
       else{
         prog.done();
         let msg="Added <b>"+added+" of "+total+"</b> selected image(s) — "+entries.length+" in the batch now.";
-        if(failed.length)msg+=" <b>"+failed.length+" skipped</b> (could not be read as an image): "+failed.slice(0,5).map(esc).join(", ")+(failed.length>5?" and "+(failed.length-5)+" more":"")+". The rest imported fine.";
+        if(failed.length)msg+=" <b>"+failed.length+" skipped</b>: <details style=\"margin-top:6px\"><summary>See which files and why ("+failed.length+")</summary><ul style=\"margin:6px 0 0;padding-left:18px\">"+failed.map(x=>"<li>"+esc(x.name)+" — "+esc(x.reason)+"</li>").join("")+"</ul></details> The rest imported fine.";
         if(notReadable)msg+=" Your phone withdrew access to "+(notReadable===1?"one of the picked files":"some picked files")+" before it could be read — pick it again, or choose it through the Files app instead of the gallery.";
         if(total>1&&added===1)msg+=" If only one photo arrived, long-press in the gallery to select several, or use <b>Choose from Files app</b>.";
         statusBox(s,failed.length?"info":"ok",msg);
+        if(failedFiles.length){
+          const rb=document.createElement("button");rb.className="btn small";rb.setAttribute("data-retry-import","");rb.textContent="Retry failed ("+failedFiles.length+")";
+          rb.addEventListener("click",()=>{rb.remove();addFiles(failedFiles)});
+          s.insertAdjacentElement("afterend",rb);
+        }
       }
       if(entries.length)select(Math.min(startIdx,entries.length-1));
       renderList();
@@ -363,6 +387,9 @@ RENDER["img-tools"]=function(root){
   root.querySelector("[data-go]").addEventListener("click",async()=>{
     if(!entries.length){statusBox(s,"err","Add at least one image.");return}
     if(exactChk.checked&&!(outPx.w>0&&outPx.h>0)){statusBox(s,"err","Enter a valid output width and height first (or untick exact size).");return}
+    /* v1.3.5 (audit #1 Issues 5+6): preflight from the known dimensions. */
+    const pre=await preflightSheet(workloadLimits("image-batch",{images:entries.filter(e=>e.img).map(e=>({w:e.w,h:e.h})),count:entries.length}),"Processing "+entries.length+" image(s)");
+    if(pre==="cancel"){statusBox(s,"info","Processing cancelled before it started — nothing was downloaded.");return}
     const hv=beginHeavy("img-process");
     if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     const goBtn=root.querySelector("[data-go]");goBtn.disabled=true; /* one memory-heavy job at a time, with a clear busy state */
@@ -386,8 +413,7 @@ RENDER["img-tools"]=function(root){
       imgProg.done();
       statusBox(s,unmetCount?"info":"ok","Done — "+entries.length+" image(s) processed."+(unmetCount?" <b>"+unmetCount+" image(s) could not fit under the target size</b> — see the warnings on those results.":""));
     }catch(e){imgProg.fail();statusBox(s,"err","Processing failed: "+esc(e.message||e))}
-    endHeavy(hv);
-    goBtn.disabled=false;
+    finally{endHeavy(hv);goBtn.disabled=false}
   });
   /* Leaving the tool releases every source/preview/result object URL. */
   onToolCleanup(()=>{entries.forEach(e=>{if(e.pvurl)URL.revokeObjectURL(e.pvurl);if(e.url)URL.revokeObjectURL(e.url)});resultUrls.forEach(u=>URL.revokeObjectURL(u))});

@@ -2,6 +2,12 @@
 // They exercise the real app in Chromium. Run: npm run test:browser
 import { test, expect } from '@playwright/test';
 import { createRequire } from 'node:module';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { join, extname, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const PDFLib = require('../../assets/lib-3.js');
 
@@ -852,6 +858,15 @@ test('metro v1.3.4: Ghevra → Civil Lines and Kaushambi → Civil Lines have no
     const { boxes, overlaps } = await overlapCheck();
     expect(boxes.length).toBeGreaterThan(0);
     expect(overlaps).toBe(0);
+    if (fromId === 'kaushambi') {
+      // v1.3.5 Phase 6: the three audit stations place (second pass) —
+      // visible labels, not hidden data-unplaced placeholders.
+      for (const name of ['Krishna Nagar', 'East Azad Nagar', 'Seelampur']) {
+        const t = root.locator(`[data-mapwrap] svg text:not([data-unplaced])`, { hasText: name });
+        await expect(t).toBeVisible();
+      }
+      await expect(root.locator('[data-mapwrap] svg text[data-unplaced]')).toHaveCount(0);
+    }
   }
 });
 
@@ -1085,7 +1100,7 @@ test('settings mockup: header card and icon rows', async ({ page }) => {
   await page.goto('/index.html');
   await page.locator('#headerSettingsBtn').click();
   await expect(page.locator('.set-about-card')).toContainText("Chirag’s Toolbox");
-  await expect(page.locator('#setVersionLine')).toContainText('Version 1.3.4');
+  await expect(page.locator('#setVersionLine')).toContainText('Version 1.3.5');
   for (const row of ['Appearance', 'Home & Navigation', 'Offline & Storage', 'Performance', 'Tool Preferences', 'Privacy & Data', 'Help & Diagnostics', 'About']) {
     await expect(page.locator('#settingsView .set-summary', { hasText: row })).toBeVisible();
   }
@@ -1099,7 +1114,11 @@ test('settings mockup: header card and icon rows', async ({ page }) => {
 // Follow system/Reduced motion — all persisted in localStorage.
 async function openAppearance(page) {
   await page.locator('#headerSettingsBtn').click();
-  await page.locator('#settingsView details > summary', { hasText: 'Appearance' }).click();
+  // Settings is lazy-loaded: wait for the markup, then open Appearance
+  // only if it is not already open (clicking the summary toggles).
+  const summary = page.locator('#settingsView details > summary', { hasText: 'Appearance' });
+  await summary.waitFor({ state: 'attached', timeout: 10000 });
+  if (!(await summary.evaluate(el => el.parentElement.open))) await summary.click();
 }
 
 test('appearance v1.3.4: system theme follows OS live; explicit light/dark override it', async ({ page }) => {
@@ -1140,12 +1159,15 @@ test('appearance v1.3.4: theme stored by an earlier version keeps its meaning', 
   await page.emulateMedia({ colorScheme: 'light' });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // Theme buttons live in the lazy-loaded Settings view: open it first.
+  await openAppearance(page);
   await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute('aria-pressed', 'true');
   // Same for a stored "light" with a dark OS.
   await page.evaluate(() => localStorage.setItem('ptb-theme', 'light'));
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  await openAppearance(page);
   await expect(page.locator('[data-theme-set="light"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -1209,6 +1231,8 @@ test('appearance v1.3.4: reduced motion disables transitions; follow system hono
   // Persists across reload.
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  // Settings controls are lazy-loaded: re-open Appearance after reload.
+  await openAppearance(page);
   expect(await duration()).toBe('0s');
   // Follow system honours the OS: with reduced motion requested, transitions
   // are off even without the attribute — and return when the OS does.
@@ -1428,12 +1452,15 @@ async function downloadPackExpectReady(page) {
 test('offline v1.3.4: header says partially downloaded before any pack; breakdown lists per-category rows with honest labels', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   // The service worker installs the shell files (index, manifest,
-  // icons, app.css) into the versioned cache on first load — but the
-  // pack counts entries by their exact versioned URL, and the worker
-  // stores app.css canonically, so the fresh-page count is 5 of 35,
-  // not 6: the versioned app.css entry only appears after a pack
-  // download. Either way the honest state is partially downloaded,
-  // never "not downloaded" and never "Offline ready".
+  // icons, app.css) into the versioned cache on first load — and the
+  // pack counts entries by their exact versioned URL. Since v1.3.5 the
+  // worker stores app.css at its VERSIONED url (so the install reuses
+  // the page's stylesheet fetch instead of downloading it twice), so
+  // the fresh-page count is 6 of 36: index, manifest, 3 icons and the
+  // versioned app.css — plus settings.js, which loads when Settings is
+  // opened (7 of 36 once this test opens the Offline section). Either
+  // way the honest state is partially downloaded, never "not
+  // downloaded" and never "Offline ready".
   await page.goto('/index.html');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
@@ -1441,9 +1468,9 @@ test('offline v1.3.4: header says partially downloaded before any pack; breakdow
   await expect(page.locator('#setVersionLine')).toContainText('Offline pack partially downloaded', { timeout: 10000 });
   await expect(page.locator('#setVersionLine')).not.toContainText('Offline ready');
   await expect(page.locator('#offlineLastDownload')).toContainText('Never downloaded');
-  await expect(page.locator('#offlineInstalledVersion')).toContainText('1.3.4');
-  await expect(page.locator('#offlineCachedVersion')).toContainText('5 of 35 files cached');
-  await expect(page.locator('#offlineStatus')).toContainText('5 of 35');
+  await expect(page.locator('#offlineInstalledVersion')).toContainText('1.3.5');
+  await expect(page.locator('#offlineCachedVersion')).toContainText('7 of 36 files cached');
+  await expect(page.locator('#offlineStatus')).toContainText('7 of 36');
   await expect(page.locator('#offlineVerifyBtn')).toBeVisible();
   await expect(page.locator('#offlineRepairBtn')).toBeVisible();
   await page.locator('#storageBreakdownBtn').click();
@@ -1463,15 +1490,15 @@ test('offline v1.3.4: download records last-download, header turns ready, verify
   await openOffline(page);
   await downloadPackExpectReady(page);
   await expect(page.locator('#setVersionLine')).toContainText('Offline ready', { timeout: 10000 });
-  await expect(page.locator('#offlineStatus')).toContainText('all 35 files for version 1.3.4 are saved and verified');
-  await expect(page.locator('#offlineCachedVersion')).toContainText('35 of 35 files cached');
+  await expect(page.locator('#offlineStatus')).toContainText('all 36 files for version 1.3.5 are saved and verified');
+  await expect(page.locator('#offlineCachedVersion')).toContainText('36 of 36 files cached');
   await expect(page.locator('#offlineLastDownload')).not.toContainText('Never downloaded');
   await expect(page.evaluate(() => localStorage.getItem('ptb-offline-last-download'))).resolves.toMatch(/^[0-9]+$/);
   await expect(page.evaluate(() => localStorage.getItem('ptb-offline-verified'))).resolves.toBe('1');
   await page.locator('#offlineVerifyBtn').click();
-  await expect(page.locator('#offlineProgress')).toHaveAttribute('max', '35');
-  await expect(page.locator('#offlineProgressText')).toContainText('Verified 35 of 35 files', { timeout: 60000 });
-  await expect(page.locator('#offlineMsg')).toContainText('Verified — all 35 files');
+  await expect(page.locator('#offlineProgress')).toHaveAttribute('max', '36');
+  await expect(page.locator('#offlineProgressText')).toContainText('Verified 36 of 36 files', { timeout: 60000 });
+  await expect(page.locator('#offlineMsg')).toContainText('Verified — all 36 files');
   await expect(page.locator('#offlineMsg')).toContainText('0 missing, 0 corrupted');
   await expect(page.locator('#offlineStatus')).toContainText('Offline Ready');
   await page.locator('#storageBreakdownBtn').click();
@@ -1488,7 +1515,7 @@ test('offline v1.3.4: verify reports a deleted resource as damaged, repair resto
   await openOffline(page);
   await downloadPackExpectReady(page);
   const deleted = await page.evaluate(async () => {
-    const cache = await caches.open('chirags-toolbox-v1.3.4');
+    const cache = await caches.open('chirags-toolbox-v1.3.5');
     const keys = await cache.keys();
     const target = keys.find(r => r.url.includes('tool-qr.js'));
     if (!target) return null;
@@ -1508,13 +1535,13 @@ test('offline v1.3.4: verify reports a deleted resource as damaged, repair resto
   await expect(page.locator('#offlineStatus')).toContainText('Offline Ready');
   await expect(page.locator('#setVersionLine')).toContainText('Offline ready');
   const restored = await page.evaluate(async () => {
-    const cache = await caches.open('chirags-toolbox-v1.3.4');
+    const cache = await caches.open('chirags-toolbox-v1.3.5');
     const keys = await cache.keys();
     return keys.some(r => r.url.includes('tool-qr.js'));
   });
   expect(restored).toBe(true);
   // Repair did not touch unrelated data: the verification record is for this version.
-  await expect(page.evaluate(() => localStorage.getItem('ptb-offline-verified-version'))).resolves.toBe('1.3.4');
+  await expect(page.evaluate(() => localStorage.getItem('ptb-offline-verified-version'))).resolves.toBe('1.3.5');
 });
 
 test('offline v1.3.4: repair on a healthy pack reports nothing to repair', async ({ page }) => {
@@ -1667,8 +1694,8 @@ test('diagnostics v1.3.4: run shows the required rows and honest labels', async 
   for (const row of ['App version', 'Service worker', 'Cache version', 'Offline resources', 'Connection', 'Offline integrity', 'Storage', 'WebAssembly', 'Web Workers', 'Camera API', 'Wake Lock', 'IndexedDB', 'localStorage', 'Camera permission', 'Errors']) {
     await expect(box).toContainText(row);
   }
-  await expect(box).toContainText('1.3.4');
-  await expect(box).toContainText('chirags-toolbox-v1.3.4');
+  await expect(box).toContainText('1.3.5');
+  await expect(box).toContainText('chirags-toolbox-v1.3.5');
   await expect(box).toContainText('Not verified yet');
   // Camera API support and camera permission are different things.
   await expect(box).toContainText('permission is separate');
@@ -1691,15 +1718,15 @@ test('bug report v1.3.4: preview excludes personal data and copies', async ({ pa
   await page.locator('#bugReportBtn').click();
   await expect(page.locator('#sheetTitle')).toHaveText('Bug report — preview');
   const preview = await page.locator('#sheetBody pre').textContent();
-  expect(preview).toContain('App version: 1.3.4');
-  expect(preview).toContain('Cache: chirags-toolbox-v1.3.4');
+  expect(preview).toContain('App version: 1.3.5');
+  expect(preview).toContain('Cache: chirags-toolbox-v1.3.5');
   expect(preview).not.toContain('Rajiv Chowk');
   expect(preview).not.toContain('Chirag Jaiswal');
   expect(preview).not.toContain('Huda City Centre');
   await page.locator('#sheetCopyBug').click();
   await expect(page.locator('#diagMsg')).toContainText('Bug report copied');
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clip).toContain('App version: 1.3.4');
+  expect(clip).toContain('App version: 1.3.5');
   expect(clip).not.toContain('Rajiv Chowk');
   expect(clip).not.toContain('Chirag Jaiswal');
 });
@@ -1719,4 +1746,254 @@ test('about/help v1.3.4: Whats New, repo links, troubleshooting, battery notice'
   await expect(page.locator('#settingsView')).toContainText('The scanner camera won’t open');
   await openSettingsSection(page, 'Performance');
   await expect(page.locator('#settingsView')).toContainText('uses more battery while a job runs');
+});
+
+/* ------------------------------------------------------------------ */
+/* v1.3.5 Phase 8 — stress + recovery (§8.6) and upgrade (§8.6) tests  */
+/* ------------------------------------------------------------------ */
+
+async function dismissPreflight(page) {
+  const go = page.locator('#pfGo');
+  try {
+    await go.waitFor({ state: 'visible', timeout: 3000 });
+    await go.click();
+    return true;
+  } catch { return false; }
+}
+
+async function openCompress(page, pdfBuffer, name) {
+  await openTool(page, 'Compress PDF');
+  await page.locator('main input[type=file][accept*="pdf"]').first().setInputFiles({
+    name, mimeType: 'application/pdf', buffer: pdfBuffer,
+  });
+  await page.locator('#toolBody [data-opts]').waitFor({ state: 'visible', timeout: 30000 });
+}
+
+test('stress v1.3.5: 52-photo gallery import classifies failures, lists all, Retry Failed re-attempts only the failed set', async ({ page }) => {
+  test.setTimeout(180000);
+  await openTool(page, 'Document Scanner');
+  const good = await syntheticPng(page, 200, 150);
+  const files = [];
+  for (let i = 1; i <= 40; i++) files.push({ name: `photo-${String(i).padStart(2, '0')}.png`, mimeType: 'image/png', buffer: good });
+  for (let i = 1; i <= 5; i++) {
+    const rnd = new Uint8Array(512); for (let j = 0; j < rnd.length; j++) rnd[j] = (i * 37 + j * 11) % 256;
+    files.push({ name: `bad-${i}.png`, mimeType: 'image/png', buffer: Buffer.from(rnd) });
+  }
+  for (let i = 1; i <= 3; i++) {
+    const heic = Buffer.alloc(64); heic.writeUInt32BE(24, 0); heic.write('ftypheic', 4, 'ascii');
+    files.push({ name: `heic-${i}.heic`, mimeType: 'image/heic', buffer: heic });
+  }
+  for (let i = 1; i <= 2; i++) files.push({ name: `note-${i}.txt`, mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  for (let i = 1; i <= 2; i++) files.push({ name: `trunc-${i}.png`, mimeType: 'image/png', buffer: good.subarray(0, 33) }); // signature + IHDR only, no image data — undecodable
+  expect(files).toHaveLength(52);
+  await page.locator('#toolBody [data-file]').setInputFiles(files);
+  // 52 files is at least Heavy, so the import preflight sheet opens first
+  // and the import does not start until Continue is tapped.
+  await dismissPreflight(page);
+  await page.waitForFunction(() => document.querySelector('#toolBody [data-status]')?.textContent.includes('Added 40 of 52'), null, { timeout: 120000 });
+  const status = page.locator('#toolBody [data-status]');
+  await expect(status).toContainText('12 skipped');
+  await expect(status.locator('details li')).toHaveCount(12);
+  await expect(status).toContainText('HEIC/HEIF');
+  await expect(status).toContainText('bad-1.png');
+  await expect(status).toContainText('note-1.txt');
+  const retry = page.locator('[data-retry-import]');
+  await expect(retry).toHaveText('Retry failed (12)');
+  await retry.click();
+  // The same 12 files fail again; the 40 good pages are untouched.
+  await page.waitForFunction(() => document.querySelector('#toolBody [data-status]')?.textContent.includes('12 skipped'), null, { timeout: 60000 });
+  await expect(status).toContainText('40 page(s) total now');
+  await expect(page.locator('[data-retry-import]')).toHaveText('Retry failed (12)');
+});
+
+test('stress v1.3.5: cancel mid-compression stops the job, downloads nothing, app stays usable', async ({ page }) => {
+  test.setTimeout(180000);
+  const pdf = await syntheticPdf(250);
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await openCompress(page, pdf, 'cancel-250.pdf');
+  await page.locator('#toolBody [data-mode]').selectOption('balanced');
+  await page.locator('#toolBody [data-go]').click();
+  await dismissPreflight(page);
+  await page.waitForFunction(() => {
+    const t = document.querySelector('[data-pcount]')?.textContent || '';
+    const m = t.match(/(\d+)\s+of\s+(\d+)/);
+    return m ? Number(m[1]) >= 10 : false;
+  }, null, { timeout: 120000 });
+  await page.locator('#toolBody [data-pcancel]').click();
+  await page.waitForFunction(() => /cancelled/i.test(document.querySelector('#toolBody [data-status]')?.textContent || ''), null, { timeout: 60000 });
+  await expect(page.locator('#toolBody [data-status]')).toContainText(/cancelled/i);
+  await page.waitForTimeout(3000);
+  expect(downloads).toBe(0);
+  await page.goto('/index.html');
+  await page.locator('#searchInput').waitFor({ state: 'visible', timeout: 30000 });
+  await openTool(page, 'Document Scanner');
+  await expect(page.locator('#toolBody [data-go]')).toBeVisible();
+});
+
+test('stress v1.3.5: navigating away mid-job stops it and the tool reopens cleanly', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  const pdf = await syntheticPdf(250);
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await openCompress(page, pdf, 'away-250.pdf');
+  await page.locator('#toolBody [data-mode]').selectOption('balanced');
+  await page.locator('#toolBody [data-go]').click();
+  await dismissPreflight(page);
+  await page.waitForFunction(() => {
+    const t = document.querySelector('[data-pcount]')?.textContent || '';
+    const m = t.match(/(\d+)\s+of\s+(\d+)/);
+    return m ? Number(m[1]) >= 5 : false;
+  }, null, { timeout: 120000 });
+  await page.goto('/index.html');
+  await page.locator('#searchInput').waitFor({ state: 'visible', timeout: 30000 });
+  await page.waitForTimeout(3000);
+  expect(downloads).toBe(0);
+  expect(errors).toEqual([]);
+  await openTool(page, 'Compress PDF');
+  // The Compress button lives inside [data-opts], hidden until a file is
+  // chosen — pick a file first, then check the button is visible.
+  const small = await syntheticPdf(2);
+  await page.locator('main input[type=file][accept*="pdf"]').first().setInputFiles({
+    name: 'reopen.pdf', mimeType: 'application/pdf', buffer: small,
+  });
+  await page.locator('#toolBody [data-opts]').waitFor({ state: 'visible', timeout: 30000 });
+  await page.locator('#toolBody [data-go]').waitFor({ state: 'visible', timeout: 30000 });
+});
+
+test('stress v1.3.5: three repeated compressions stay usable', async ({ page }) => {
+  test.setTimeout(180000); // like the other stress tests: three downloads
+  // plus a 3 s preflight wait each makes the 60 s default too tight on a
+  // slow runner. Same assertions, only the timeout budget changes.
+  const pdf = await syntheticPdf(2);
+  await openCompress(page, pdf, 'repeat.pdf');
+  await page.locator('#toolBody [data-mode]').selectOption('light');
+  for (let i = 0; i < 3; i++) {
+    const download = page.waitForEvent('download', { timeout: 60000 });
+    await page.locator('#toolBody [data-go]').click();
+    await dismissPreflight(page);
+    const file = await download;
+    expect(await file.failure()).toBeNull();
+    await expect(page.locator('#toolBody [data-status]')).toContainText(/Done:/);
+  }
+});
+
+test('stress v1.3.5: a second heavy job while one runs is refused, not queued', async ({ page }) => {
+  test.setTimeout(180000);
+  const pdf = await syntheticPdf(250);
+  await openCompress(page, pdf, 'busy-250.pdf');
+  await page.locator('#toolBody [data-mode]').selectOption('balanced');
+  const download = page.waitForEvent('download', { timeout: 300000 });
+  await page.locator('#toolBody [data-go]').click();
+  await dismissPreflight(page);
+  await page.waitForFunction(() => {
+    const t = document.querySelector('[data-pcount]')?.textContent || '';
+    const m = t.match(/(\d+)\s+of\s+(\d+)/);
+    return m ? Number(m[1]) >= 5 : false;
+  }, null, { timeout: 120000 });
+  await page.locator('#toolBody [data-go]').click();
+  // The second click re-runs the handler, including its preflight sheet:
+  // when the workload band is heavy the sheet appears and must be
+  // dismissed before beginHeavy() is reached. (Locally the band is normal
+  // so no sheet appears — and the first job hands buf to pdf.js, so the
+  // re-parse yields 0 pages and the band stays normal. The test must not
+  // depend on either accident.) Watch for the sheet and dismiss it, or
+  // for the refusal, whichever comes first.
+  await page.waitForFunction(() => {
+    const st = document.querySelector('#toolBody [data-status]')?.textContent || '';
+    if (/already running/i.test(st)) return true;
+    const go = document.querySelector('#pfGo');
+    if (go && go.offsetParent !== null) go.click();
+    return false;
+  }, null, { timeout: 30000 });
+  await expect(page.locator('#toolBody [data-status]')).toContainText(/already running/i);
+  const file = await download;
+  expect(await file.failure()).toBeNull();
+  await expect(page.locator('#toolBody [data-status]')).toContainText(/Done:/);
+});
+
+/* Upgrade v1.3.4 -> v1.3.5 (§8.6): the REAL v1.3.4 app (git worktree at
+   5624c66, the pre-merge main) writes favourites/recents/theme through its
+   own UI; the server is then swapped to this v1.3.5 tree on the SAME
+   origin (same port, same browser context, so localStorage survives) and
+   the new build must read them back. Service workers are blocked in this
+   context so the old SW cannot serve stale v1.3.4 files after the swap —
+   the SW handover itself is exercised by the update-banner flow, not here. */
+const UPGRADE_PORT = 8899;
+const UPGRADE_ORIGIN = `http://127.0.0.1:${UPGRADE_PORT}/index.html`;
+// Open a tool WITHOUT leaving the current origin. The shared openTool()
+// goto's '/index.html', which Playwright resolves against the config
+// baseURL (127.0.0.1:8765) — a different origin from the upgrade server,
+// so recents would be written there instead of on the upgrade origin.
+async function openToolOnThisOrigin(page, name) {
+  await page.locator('#searchInput').fill(name);
+  await page.getByText(name, { exact: false }).filter({ visible: true }).first().click();
+}
+const SPEC_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(SPEC_DIR, '..', '..');
+const V134_DIR = '/tmp/v134-upgrade';
+const MIME_UP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
+function serveDir(dir, port) {
+  const server = http.createServer(async (req, res) => {
+    try {
+      const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
+      const buf = await readFile(join(dir, rel));
+      // no-store, not GitHub Pages' max-age=600: after the server swap the
+      // browser must fetch the new tree, not the cached old index.html.
+      // (In production the SW update flow handles this; this test isolates
+      // localStorage migration, with service workers blocked.)
+      res.writeHead(200, { 'content-type': MIME_UP[extname(rel)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      res.end(buf);
+    } catch { res.writeHead(404); res.end('not found'); }
+  });
+  return new Promise(r => server.listen(port, '127.0.0.1', () => r(server)));
+}
+
+test('upgrade v1.3.5: v1.3.4 favourites, recents and theme survive opening the new build', async ({ browser }) => {
+  test.setTimeout(180000);
+  if (!existsSync(join(V134_DIR, 'index.html'))) {
+    try {
+      // A stale registration (e.g. /tmp pruned between runs) makes `add`
+      // fail as "already registered" — prune first, then add.
+      execSync(`git -C ${REPO_ROOT} worktree prune`, { timeout: 60000, stdio: 'pipe' });
+      execSync(`git -C ${REPO_ROOT} worktree add ${V134_DIR} 5624c66`, { timeout: 120000, stdio: 'pipe' });
+    } catch (e) {
+      test.skip(true, 'could not create the v1.3.4 worktree for the upgrade test: ' + String(e).slice(0, 200));
+      return;
+    }
+  }
+  const v134Version = (await readFile(join(V134_DIR, 'index.html'), 'utf8')).match(/const APP_VERSION\s*=\s*"([^"]+)"/)?.[1];
+  expect(v134Version, 'worktree must be v1.3.4').toBe('1.3.4');
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  let server = await serveDir(V134_DIR, UPGRADE_PORT);
+  await page.goto(UPGRADE_ORIGIN, { waitUntil: 'load', timeout: 60000 });
+  await page.locator('#searchInput').waitFor({ state: 'visible', timeout: 30000 });
+  expect(await page.evaluate(() => APP_VERSION)).toBe('1.3.4');
+  // Favourite Compress PDF through the real star button, open it (recents),
+  // and switch to dark theme through the real header toggle. Home shows
+  // category cards, not tool rows — search first so the row (with its star)
+  // is rendered.
+  await page.locator('#searchInput').fill('Compress PDF');
+  await page.locator('[data-star="compress"]').first().click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ptb-favs') || '[]'))).toContain('compress');
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute('data-theme') || document.body.className)).toMatch(/dark/);
+  await openToolOnThisOrigin(page, 'Compress PDF');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ptb-recent') || '[]'))).toContain('compress');
+  // Swap the server to this v1.3.5 tree on the same origin, same context.
+  await new Promise(r => server.close(r));
+  server = await serveDir(REPO_ROOT, UPGRADE_PORT);
+  await page.goto(UPGRADE_ORIGIN, { waitUntil: 'load', timeout: 60000 });
+  await page.locator('#searchInput').waitFor({ state: 'visible', timeout: 30000 });
+  expect(await page.evaluate(() => APP_VERSION)).toBe('1.3.5');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ptb-favs') || '[]'))).toContain('compress');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ptb-recent') || '[]'))).toContain('compress');
+  expect(await page.evaluate(() => localStorage.getItem('ptb-prefs-version'))).toBe('2');
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme') || document.body.className)).toMatch(/dark/);
+  await expect(page.locator('.tool-row[data-open="compress"] [data-star="compress"].starred').first()).toBeVisible();
+  await new Promise(r => server.close(r));
+  await ctx.close();
 });

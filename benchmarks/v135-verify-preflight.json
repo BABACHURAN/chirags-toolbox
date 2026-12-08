@@ -1,0 +1,159 @@
+{
+  "tool": "tools/verify-preflight.mjs",
+  "date": "2026-12-06T17:49:12.678Z",
+  "appDir": "/home/hatch/workspace/metro-v131",
+  "results": [
+    {
+      "tool": "PDF Compressor",
+      "case": "normal-10p-balanced",
+      "sheetShown": false,
+      "preflightPath": "none",
+      "downloadOk": true,
+      "status": "Done: 1.96 MB → 398.6 KB (80% change, 150 DPI, quality 75%).",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Compressor",
+      "case": "heavy-250p-cancel",
+      "sheetShown": false,
+      "sheetTitle": null,
+      "safeOffered": null,
+      "cancelWorks": true,
+      "status": "Compression cancelled — no file was downloaded.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Compressor",
+      "case": "heavy-100MB-safe-mode",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "downloadOk": true,
+      "safeModeMentioned": true,
+      "status": "Done: 100.81 MB → 133.87 MB (-33% change, 150 DPI, quality 75%). Safe Mode was on — same quality, steadier pace.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF to Image",
+      "case": "100p-300dpi",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "status": "Converted 100 page(s) at 300 DPI.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Merge",
+      "case": "50+100MB-cancel",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "safeOffered": true,
+      "cancelWorks": true,
+      "status": "Merge cancelled before it started — no file was downloaded.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Split",
+      "case": "186MB-extract-cancel",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "safeOffered": true,
+      "cancelWorks": true,
+      "status": "Split cancelled before it started — no file was downloaded.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Watermark",
+      "case": "50MB-text",
+      "sheetShown": false,
+      "sheetTitle": null,
+      "downloadOk": true,
+      "status": "Watermark added to 150 page(s) — original text is still selectable.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "Page Numbers",
+      "case": "50MB",
+      "sheetShown": false,
+      "sheetTitle": null,
+      "downloadOk": true,
+      "status": "Numbered 150 pages.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "Document Scanner",
+      "case": "import-52-cancel",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "safeOffered": true,
+      "cancelWorks": true,
+      "status": "Import cancelled before it started — nothing was added.",
+      "pageCountAfterCancel": "No pages",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "Image Tools",
+      "case": "import-52-cancel",
+      "sheetShown": true,
+      "sheetTitle": "Large file — this may take a while",
+      "safeOffered": true,
+      "cancelWorks": true,
+      "status": "Import cancelled before it started — nothing was added.",
+      "appUsableAfter": true
+    },
+    {
+      "tool": "PDF Compressor",
+      "case": "double-submit-guard",
+      "secondClickStatus": "Another heavy task is already running — wait for it to finish first.",
+      "guardWorked": true,
+      "downloadOk": true,
+      "appUsableAfter": true
+    },
+    {
+      "section": "static-no-preflight-tools",
+      "note": "Code fact (grep): these tools have no preflightSheet call. Organizer/N-up/Sign have beginHeavy + cancellable progress; Protect/Unlock have beginHeavy + indeterminate progress (qpdf ops, no per-page loop, so no preflight band applies); Passport has its own busy/cancel handling for background removal, no beginHeavy.",
+      "tools": [
+        {
+          "tool": "PDF Organizer",
+          "file": "assets/tool-pdf-organizer.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": true,
+          "cancelMechanism": true
+        },
+        {
+          "tool": "PDF N-up",
+          "file": "assets/tool-pdf-nup.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": true,
+          "cancelMechanism": true
+        },
+        {
+          "tool": "PDF Signature",
+          "file": "assets/tool-pdf-sign.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": true,
+          "cancelMechanism": true
+        },
+        {
+          "tool": "Protect PDF",
+          "file": "assets/tool-pdf-tools.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": true,
+          "cancelMechanism": true
+        },
+        {
+          "tool": "Unlock PDF",
+          "file": "assets/tool-pdf-tools.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": true,
+          "cancelMechanism": true
+        },
+        {
+          "tool": "Passport Photo Studio",
+          "file": "assets/tool-passport.js",
+          "preflightSheetCall": false,
+          "beginHeavyCall": false,
+          "cancelMechanism": false
+        }
+      ]
+    }
+  ]
+}
