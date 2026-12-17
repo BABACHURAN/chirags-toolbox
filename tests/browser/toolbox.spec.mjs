@@ -710,6 +710,27 @@ test('scanner v1.3.3: draft controls are conditional and copy is concise', async
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+// v1.3.5 UI round 2: Create PDF is honestly disabled until a page exists
+// (it used to look fully enabled at 0 pages), and enables once one does.
+test('scanner v1.3.5 UI: Create PDF disabled at 0 pages, enabled with a page', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openTool(page, 'Document Scanner');
+  const root = page.locator('#toolBody');
+  const go = root.locator('[data-go]');
+  await expect(go).toBeVisible();
+  await expect(go).toBeDisabled();
+  await expect(root.locator('[data-pagecount]')).toHaveText('No pages yet');
+  // Add one page: the button enables and the count updates.
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+    'base64');
+  await root.locator('input[type=file][accept*="image"]').first().setInputFiles({
+    name: 'page.png', mimeType: 'image/png', buffer: png,
+  });
+  await expect(root.locator('[data-pagecount]')).toHaveText('1 page', { timeout: 20000 });
+  await expect(go).toBeEnabled();
+});
+
 // v1.3.3: Metro map auto-fits the route, has two modes, and long station names
 // never produce overlapping labels.
 test('metro v1.3.3: map auto-fit, mode switching, long names without label overlap', async ({ page }) => {
