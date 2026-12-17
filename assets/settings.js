@@ -8,7 +8,7 @@
    SETTINGS_HTML). Boot-critical preference resolvers/getters stay in
    index.html — this file only renders and wires the view. */
 var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your toolbox.</p></div>
-    <div class="panel set-about-card"><span class="tile" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.5v9l-8 4.5-8-4.5v-9l8-4.5z"/><path d="M12 11.5L4 7M12 11.5L20 7M12 11.5v9"/></svg></span><div class="grow"><b>Chirag&rsquo;s Toolbox</b><p id="setVersionLine">Version 1.3.3</p></div><span class="set-check" id="setCheck" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span></div>
+    <button type="button" class="panel set-about-card" id="setAboutCard"><span class="tile" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.5v9l-8 4.5-8-4.5v-9l8-4.5z"/><path d="M12 11.5L4 7M12 11.5L20 7M12 11.5v9"/></svg></span><span class="grow"><b>Chirag&rsquo;s Toolbox</b><p id="setVersionLine">Version 1.3.3</p></span><span class="set-check" id="setCheck" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="sr-only">Open About — version, what&rsquo;s new, licenses</span></button>
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-.8 2-1.8 0-1.2-1-1.7-1-2.9 0-1.3 1-2.3 2.5-2.3H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Appearance</b><span>Theme, layout and animations</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
@@ -53,7 +53,7 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></span><span class="set-t"><b>Offline & Storage</b><span>Offline pack, storage and repair</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">A home-screen shortcut only saves the page you opened. The offline pack saves the app shell and <b>all</b> tool libraries in one go — download once while online, then all local features work offline (AI background removal needs internet). Packs are per-version: a new version needs its own pack.</p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body)">A home-screen shortcut only saves the page you opened. The offline pack saves the app shell and <b>all</b> tool libraries in one go — download once while online, then all local features work offline (AI background removal needs internet). Packs are per-version: a new version needs its own pack.</p>
       <div class="setrow"><div class="grow"><b>Service worker</b><p id="swStatus">Checking service worker status&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Offline pack</b><p id="offlineStatus">Checking what&rsquo;s saved on this device&hellip;</p></div></div>
       <div class="setrow"><div class="grow"><b>Installed version</b><p id="offlineInstalledVersion">Version 1.3.3</p></div></div>
@@ -133,8 +133,8 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/></svg></span><span class="set-t"><b>Privacy & Data</b><span>Clear data, backup and restore</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first downloads and app updates. Camera access is used only while you scan or capture a photo.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px">Saved on this device only: theme, layout, motion, start screen, Quick Access, recent-tools visibility, last category, Low Memory Mode, scan quality and tool defaults, and keep-screen-awake choices, favourite and recent tool names, profiles or a signature you chose to save, and &mdash; only if you turn it on &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if space runs very low. Each kind of data can be cleared separately below; every clear asks first.</p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body)">Files, passwords and numbers you enter are never uploaded; there are no accounts, analytics or tracking. Internet is only needed for the first downloads and app updates. Camera access is used only while you scan or capture a photo.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:var(--fs-body)">Saved on this device only: theme, layout, motion, start screen, Quick Access, recent-tools visibility, last category, Low Memory Mode, scan quality and tool defaults, and keep-screen-awake choices, favourite and recent tool names, profiles or a signature you chose to save, and &mdash; only if you turn it on &mdash; scanner drafts. Offline resources live in the browser cache, which the browser can evict if space runs very low. Each kind of data can be cleared separately below; every clear asks first.</p>
       <div class="setrow"><div class="grow"><b>Optional online processing</b><p>Every tool is fully on-device — including Passport Photo Studio and AI Background Remover, unless you tap their &ldquo;Remove background&rdquo; button. That first runs a Cloudflare bot check, then uploads only that one photo to the toolbox&rsquo;s Cloudflare Worker for AI background removal. The upload never happens automatically, and the app never stores the photo.</p><details class="help"><summary>How background removal works</summary><p>The bot check is Cloudflare Turnstile: its script loads only at that moment, it may show a short challenge, and it confirms the request comes from a person rather than a bot. Only after it passes is the photo uploaded; the transparent PNG result comes straight back to this device. Cloudflare processes the photo and returns a cutout; its retention is governed by its policies. The verification token is single-use, travels only with that one upload, and is never stored — not in localStorage, not in IndexedDB, and never in the offline pack. Turnstile is not part of the offline pack, so background removal needs internet while everything else keeps working offline. Keeping the original photo stays fully on-device, and editing and export remain local.</p></details></div></div>
       <div class="setrow"><div class="grow"><b>Local storage</b><p>Preferences, lists, optional profiles and scanner drafts are saved on this device. Clearing data always asks for confirmation first.</p></div></div>
       <div class="setrow"><div class="grow"><b>Saved profiles</b><p>Front-page and resume profiles, plus a saved signature, if you chose to keep them on this device.</p></div><button class="btn danger" id="clearProfilesBtn">Clear</button></div>
@@ -150,7 +150,7 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
     <details class="panel" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>Help & Diagnostics</b><span>Diagnostics, bug report and help</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px"><b>Excel to PDF</b> keeps values and basic layout — charts, images and macros don&rsquo;t carry over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can soften text. <b>Password protection</b> uses 256-bit AES locally; a password is never guessed or brute-forced. Each tool page notes its own limits.</p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body)"><b>Excel to PDF</b> keeps values and basic layout — charts, images and macros don&rsquo;t carry over. <b>PDF compression</b> to an exact target size re-renders pages as images, which can soften text. <b>Password protection</b> uses 256-bit AES locally; a password is never guessed or brute-forced. Each tool page notes its own limits.</p>
       <div class="setrow"><div class="grow"><b>Diagnostics</b><p>Run an on-demand check of this device — version, offline pack, storage and what this browser supports. Nothing is sent anywhere, and nothing is checked in the background.</p></div><button class="btn" id="diagnosticsBtn">Run diagnostics</button></div>
       <div id="diagnosticsBox" class="hidden" style="padding:0 0 4px"></div>
       <div class="setrow"><div class="grow"><b>Bug report</b><p>Copies a short technical report to the clipboard — app version, browser and offline status only. No names, files, journeys or passwords, and it is never sent automatically.</p></div><button class="btn" id="bugReportBtn">Copy bug report</button></div>
@@ -167,15 +167,15 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
       <div class="setrow"><div class="grow"><b>Report an issue</b><p>Include your device, browser and steps to reproduce. Do not attach private files.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox/issues" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </details>
-    <details class="panel" style="padding:0">
+    <details class="panel" id="setAboutDetails" style="padding:0">
       <summary class="set-summary"><span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="set-t"><b>About</b><span>Version, what&rsquo;s new, licenses</span></span><span class="set-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
       <div style="padding:0 16px 16px;border-top:1px solid var(--line-soft)">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px;text-align:center">Made with ❤️ Chirag (baba_churan)</p>
-      <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:13.5px"></p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body);text-align:center">Made with ❤️ Chirag (baba_churan)</p>
+      <p id="appVersionLine" style="margin:6px 0 0;color:var(--ink2);font-size:var(--fs-body-sm)"></p>
       <div class="setrow"><div class="grow"><b>Installed version</b><p id="installedVersionLine">Installed version: 1.3.3</p></div></div>
       <details style="margin-top:4px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">What&rsquo;s new in 1.3.5</summary>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">Large files are stable now — and the app tells you before a big job starts:</p>
-      <ul style="margin:0 0 6px 18px;color:var(--ink2);font-size:14.5px;line-height:1.55">
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:var(--fs-body)">Large files are stable now — and the app tells you before a big job starts:</p>
+      <ul style="margin:0 0 6px 18px;color:var(--ink2);font-size:var(--fs-body);line-height:1.55">
         <li>PDF compression estimates your target size from a few sample pages instead of re-rendering the whole file again and again; big files are compressed in batches and joined without holding every page in memory.</li>
         <li>Before a heavy job starts, the app shows what it will cost and offers Safe Mode (same quality, steadier pace) or Cancel.</li>
         <li>Gallery import reads each photo soon after you pick it, names the files it can&rsquo;t open (HEIC, corrupt, not an image) and lets you retry just the failed ones.</li>
@@ -183,11 +183,11 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
         <li>Metro map: every station on the Kaushambi &rarr; Civil Lines route now shows its label.</li>
         <li>Privacy wording now names the one upload: the photo you choose for background removal, sent only when you tap Remove background after a bot check.</li>
       </ul>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">No new tools, no new dependencies, all 33 tools unchanged.</p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body)">No new tools, no new dependencies, all 33 tools unchanged.</p>
       </details>
       <details style="margin-top:4px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">What&rsquo;s new in 1.3.4</summary>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">Settings finally do what their labels promised:</p>
-      <ul style="margin:0 0 6px 18px;color:var(--ink2);font-size:14.5px;line-height:1.55">
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:var(--fs-body)">Settings finally do what their labels promised:</p>
+      <ul style="margin:0 0 6px 18px;color:var(--ink2);font-size:var(--fs-body);line-height:1.55">
         <li>Appearance: System theme that follows your device, Comfortable/Compact layout, Reduced motion.</li>
         <li>Home &amp; Navigation: start screen, customisable Quick Access, show/hide recents, remembered last category.</li>
         <li>Offline &amp; Storage: Verify and Repair for the offline pack, last-download time, storage breakdown.</li>
@@ -195,14 +195,14 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
         <li>Privacy &amp; Data: back up settings to a file and restore them with a preview first.</li>
         <li>Help &amp; Diagnostics: on-demand diagnostics and a technical-only Copy bug report.</li>
       </ul>
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">No new tools, no new dependencies, all 33 tools unchanged.</p>
+      <p style="margin:0;color:var(--ink2);font-size:var(--fs-body)">No new tools, no new dependencies, all 33 tools unchanged.</p>
       </details>
       <div class="setrow"><div class="grow"><b>GitHub repository</b><p>Source code, issues and releases.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       <div class="setrow"><div class="grow"><b>Release notes</b><p>What changed in each published version.</p></div><a class="btn" href="https://github.com/BABACHURAN/chirags-toolbox/releases" target="_blank" rel="noopener noreferrer">Releases</a></div>
       <div class="setrow"><div class="grow"><b>Share Toolbox</b><p>Send the link to the free, offline toolbox to someone who could use it.</p></div><button class="btn" id="shareBtnSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share</button></div>
       <div class="status" id="shareMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Libraries &amp; licenses</summary>
-      <p style="margin:0 0 6px;color:var(--ink2);font-size:14.5px">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile is fetched on demand, only when Remove background is tapped in either image tool (see Privacy &amp; Data above).</p>
+      <p style="margin:0 0 6px;color:var(--ink2);font-size:var(--fs-body)">All processing libraries are bundled with the app and run locally. Cloudflare Turnstile is fetched on demand, only when Remove background is tapped in either image tool (see Privacy &amp; Data above).</p>
       <div class="setrow"><div class="grow"><b>SheetJS (xlsx.js)</b><p>0.20.3 · Apache-2.0 · Reads and writes .xlsx / .xls / .csv spreadsheets.</p></div></div>
       <div class="setrow"><div class="grow"><b>Built-in XLSX writer</b><p>No external library · The TAG_BAG export is written by the app's own minimal OpenXML writer.</p></div></div>
       <div class="setrow"><div class="grow"><b>pdf-lib</b><p>1.17.1 · MIT · Creates, merges, splits and edits PDFs while keeping text selectable.</p></div></div>
@@ -212,13 +212,24 @@ var SETTINGS_HTML = `    <div class="viewhead"><h2>Settings</h2><p>Manage your t
       <div class="setrow"><div class="grow"><b>qrcode-generator</b><p>2.0.4 · Kazuhiko Arase · MIT · QR code generation.</p></div></div>
       <div class="setrow"><div class="grow"><b>QPDF (WebAssembly)</b><p>QPDF 12.2.0 via @neslinesli93/qpdf-wasm 0.3.1 · Apache-2.0 · PDF encryption (Protect) and decryption (Unlock) with 256-bit AES.</p></div></div>
       <div class="setrow"><div class="grow"><b>Cloudflare Turnstile</b><p>Not bundled · Bot verification for optional background removal. Cloudflare&rsquo;s script loads on demand when Remove background is tapped — never at app load, never for other tools, never in the offline pack. Only the public site key is in the app; verification is checked by the toolbox&rsquo;s Cloudflare Worker.</p></div></div>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Why multiple PDF libraries?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot. jsPDF is kept for simple generated documents.</p>
-      <p style="margin:10px 0 0;color:var(--ink2);font-size:14.5px"><b>Security notes.</b> Uploaded files are checked by signature bytes before parsing and only ever read as data — scripts and macros are never executed, and pdf.js renders with script evaluation off. CSV exports neutralise formula injection. Passwords you type are used in memory only and never stored or sent. The offline pack verifies each file&rsquo;s SHA-256 fingerprint before saving it.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:var(--fs-body)"><b>Why multiple PDF libraries?</b> pdf-lib builds and edits PDFs; pdf.js only renders them; QPDF only encrypts/decrypts. Each does a job the others cannot. jsPDF is kept for simple generated documents.</p>
+      <p style="margin:10px 0 0;color:var(--ink2);font-size:var(--fs-body)"><b>Security notes.</b> Uploaded files are checked by signature bytes before parsing and only ever read as data — scripts and macros are never executed, and pdf.js renders with script evaluation off. CSV exports neutralise formula injection. Passwords you type are used in memory only and never stored or sent. The offline pack verifies each file&rsquo;s SHA-256 fingerprint before saving it.</p>
       </details>
       </div>
     </details>`;
 
 function initSettings(){
+  /* Version card (v1.3.5 UI round 2): it always looked like a tappable
+     settings row but wasn't; now it carries the chevron and opens the
+     About section it points at. */
+  const _aboutCard=$("#setAboutCard");
+  if(_aboutCard)_aboutCard.addEventListener("click",()=>{
+    const d=$("#setAboutDetails");if(!d)return;
+    d.open=true;
+    const reduced=document.documentElement.getAttribute("data-motion")==="reduced"||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    d.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    const sum=d.querySelector("summary");if(sum)sum.focus({preventScroll:true});
+  });
   $$("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeSet)));
   $$("[data-density-set]").forEach(b=>b.addEventListener("click",()=>{applyDensity(b.dataset.densitySet);renderSettings()}));
   $$("[data-motion-set]").forEach(b=>b.addEventListener("click",()=>{applyMotion(b.dataset.motionSet);renderSettings()}));
@@ -302,7 +313,7 @@ function initSettings(){
     const rowsHtml=changes.length
       ?changes.map(c=>'<div class="setrow"><div class="grow"><b>'+esc(c.label)+'</b><p>'+esc(c.from)+' → '+esc(c.to)+'</p></div></div>').join("")
       :'<p>No settings would change — everything in this backup already matches this device.</p>';
-    const notesHtml=res.ignored.length?'<p style="margin:10px 0 0;color:var(--ink2);font-size:13.5px">Ignored: '+esc(res.ignored.join("; "))+'.</p>':"";
+    const notesHtml=res.ignored.length?'<p style="margin:10px 0 0;color:var(--ink2);font-size:var(--fs-body-sm)">Ignored: '+esc(res.ignored.join("; "))+'.</p>':"";
     openSheet("Restore settings?",rowsHtml+notesHtml,
       '<div class="row"><button class="btn" data-sheet-close>Cancel</button><button class="btn primary" id="sheetApplyBackup"'+(changes.length?"":" disabled")+'>Apply settings</button></div>');
     const ab=$("#sheetApplyBackup");

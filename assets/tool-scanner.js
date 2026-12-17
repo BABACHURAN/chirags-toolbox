@@ -348,12 +348,12 @@ function scanEditor(root,withCamera){
     +outNameRow(withCamera?"Scanned_Document":"Photos","pdf")
     +'</div></div>'
     +'<div class="status" data-status></div>'
-    +'<div class="stickybar"><div class="stickybar-in"><span class="sbcount" data-pagecount>No pages</span><button class="btn primary big" data-go>Create PDF</button></div></div></div>';
+    +'<div class="stickybar"><div class="stickybar-in"><span class="sbcount" data-pagecount>No pages yet</span><button class="btn primary big" data-go disabled>Create PDF</button></div></div></div>';
   const s=root.querySelector("[data-status]");
   const cs=root.querySelector("[data-camstatus]");
   const camStatus=(type,html)=>statusBox(cs||s,type,html);
   const bar=root.querySelector(".stickybar");
-  const pages=[];let sel=0,stream=null,editMode=null;
+  const pages=[];let sel=0,stream=null,editMode=null,exporting=false;
   /* Scan quality state: the saved choice wins; otherwise Balanced (1080p)
      on every device. The note names the selected mode only; the
      memory/use guidance lives in the About scan quality details. */
@@ -912,7 +912,12 @@ function scanEditor(root,withCamera){
     thumbBatchTimer=requestAnimationFrame(run);
   }
   function updateSteps(){
-    const pc=root.querySelector("[data-pagecount]");if(pc)pc.textContent=pages.length?pages.length+(pages.length===1?" page":" pages"):"No pages";
+    const pc=root.querySelector("[data-pagecount]");if(pc)pc.textContent=pages.length?pages.length+(pages.length===1?" page":" pages"):"No pages yet";
+    /* Create PDF affordance (v1.3.5 UI round 2): disabled until a page
+       exists, so the primary button never promises readiness it doesn't
+       have. updateSteps runs on every page change; the exporting flag
+       keeps it disabled mid-export even if pages change underneath. */
+    const go=root.querySelector("[data-go]");if(go)go.disabled=exporting||!pages.length;
     const st=root.querySelector("[data-steps]");if(!st)return;
     const has=pages.length>0;
     st.querySelector('[data-step="1"]').classList.toggle("on",!has);
@@ -1371,7 +1376,7 @@ function scanEditor(root,withCamera){
     const qSel=(root.querySelector("[data-quality]")||{}).value||"high";
     const QMAP={high:{jpeg:0.95,dpi:300,maxDim:0},balanced:{jpeg:0.88,dpi:200,maxDim:0},small:{jpeg:0.75,dpi:150,maxDim:2000}};
     const Q=QMAP[qSel]||QMAP.high;
-    const goBtn=root.querySelector("[data-go]");goBtn.disabled=true;
+    const goBtn=root.querySelector("[data-go]");exporting=true;goBtn.disabled=true;
     const scanProg=createProgress(s);
     scanProg.start({total:pages.length,unit:"pages",stage:"Building PDF at full resolution ("+qSel+") — large photos can take a few seconds per page…",cancellable:true});
     try{
@@ -1411,7 +1416,7 @@ function scanEditor(root,withCamera){
       if(getDraftPref()&&getDraftAutoClear()){try{await draftDelete(draftToolId);draftNote=" Your saved draft was deleted (auto-delete after export is on)."}catch(e){} refreshDraftIndicator()}
       statusBox(s,"ok","PDF ready — "+pages.length+" page(s), "+fmtBytes(bytes.length)+". Page images embedded at full resolution ("+dims.join(", ")+" px) · "+Q.dpi+" DPI · "+(qSel==="small"?"JPEG "+Math.round(Q.jpeg*100)+"%":"High/Balanced quality")+"."+draftNote);
     }catch(e){scanProg.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","PDF export cancelled — no file was downloaded. Your pages are still here; tap Create PDF to try again.");else statusBox(s,"err","Could not build the PDF: "+esc(e.message||e))}
-    finally{endHeavy(hv);goBtn.disabled=false}
+    finally{endHeavy(hv);exporting=false;updateSteps()}
   });
   root.querySelectorAll("[data-tab]").forEach(t=>t.addEventListener("click",()=>setTab(t.dataset.tab)));
   /* Tab-list keyboard pattern: Left/Right move between editor tabs,
