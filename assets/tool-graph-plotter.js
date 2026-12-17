@@ -279,7 +279,7 @@ RENDER["graph-plotter"]=function(root){
       lines.push("",sr.name+": "+sr.pts.length+" points");
       if(fitOn){
         if(sr.reg){const r=sr.reg;
-          resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points<br>Slope <b>'+esc(gpFmt(r.slope))+'</b> · Intercept <b>'+esc(gpFmt(r.intercept))+'</b><br><span style="font-size:16.5px">Equation: <b>y = '+esc(gpFmt(r.slope))+"x "+(r.intercept<0?"− "+esc(gpFmt(Math.abs(r.intercept))):"+ "+esc(gpFmt(r.intercept)))+'</b></span></p>';
+          resHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b> · '+sr.pts.length+' points<br>Slope <b>'+esc(gpFmt(r.slope))+'</b> · Intercept <b>'+esc(gpFmt(r.intercept))+'</b><br><span style="font-size:var(--fs-title-sm)">Equation: <b>y = '+esc(gpFmt(r.slope))+"x "+(r.intercept<0?"− "+esc(gpFmt(Math.abs(r.intercept))):"+ "+esc(gpFmt(r.intercept)))+'</b></span></p>';
           advHtml+='<p style="margin:4px 0"><b>'+esc(sr.name)+'</b>: R² <b>'+esc(gpFmt(r.r2))+'</b>'+(isFinite(r.r)?' · correlation r <b>'+esc(gpFmt(r.r))+"</b>":"")+(r.origin?" · (fit through origin)":"")+"</p>";
           lines.push("Slope = "+gpFmt(r.slope)+", Intercept = "+gpFmt(r.intercept)+", Equation: y = "+gpFmt(r.slope)+"x + "+gpFmt(r.intercept)+", R² = "+gpFmt(r.r2)+", r = "+gpFmt(r.r)+(r.origin?" (through origin)":""));
         }else{

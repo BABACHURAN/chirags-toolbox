@@ -263,7 +263,7 @@ RENDER["passport-photo"]=function(root){
   +'<p class="kbd-note" data-fileinfo>No photo chosen yet. You can also drag &amp; drop a photo onto the editor below.</p>'
   +'<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px">'
   +'<b>Optional: remove the background (online)</b>'
-  +'<p style="margin:6px 0;color:var(--ink2);font-size:14.5px">Only tapping Remove background below sends this photo online — after a quick bot check — for AI processing. The app never stores your photo, and keeping the original stays fully on-device.</p>'
+  +'<p style="margin:6px 0;color:var(--ink2);font-size:var(--fs-body)">Only tapping Remove background below sends this photo online — after a quick bot check — for AI processing. The app never stores your photo, and keeping the original stays fully on-device.</p>'
   +'<details class="help"><summary>How the online step works</summary><p>Remove background first runs a Cloudflare bot check (Turnstile — it may show a short challenge in the box below), and only after that check passes is this photo uploaded to your Cloudflare Worker. The verification token is single-use and is never stored.</p></details>'
   +'<div class="row"><button type="button" class="btn primary" data-remove-bg disabled>Remove background</button>'
   +'<button type="button" class="btn danger hidden" data-cancel-bg>Cancel</button></div>'
