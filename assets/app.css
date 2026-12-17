@@ -169,8 +169,14 @@ footer{margin-top:40px;border-top:1px solid var(--line-soft);padding-top:16px;co
 @media (min-width:640px){.sheetwrap{align-items:center;padding:20px}.sheet{border-radius:12px}}
 
 /* ============ tool pages ============ */
-.toolhead{display:flex;align-items:center;gap:8px;margin:10px 0 0;justify-content:flex-end}
-.tool-desc{color:var(--ink2);margin:0 0 16px;max-width:70ch;font-size:15px}
+/* Tool header: description and favourite star share one row — the star
+   used to float alone on its own line above the description (v1.3.5 UI
+   round 2). The star gets a hairline chip so it reads as a control. */
+.toolhead{display:flex;align-items:center;gap:12px;margin:12px 0 16px}
+.tool-desc{flex:1;min-width:0;color:var(--ink2);margin:0;max-width:70ch;font-size:var(--fs-body)}
+.toolhead .star{border-color:var(--line-soft);background:var(--surface)}
+.toolhead .star:hover{background:var(--surface2)}
+.toolhead .star.starred{border-color:var(--amber)}
 .panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card);margin-bottom:14px}
 .panel h2{font-size:17px;margin-bottom:10px}
 .panel h3{font-size:15px;margin:14px 0 6px}
@@ -262,7 +268,7 @@ details.help summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px
 .stickybar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line-soft);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 @media (min-width:900px){.stickybar{left:264px}}
 .stickybar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.stickybar .sbcount{font-weight:600;font-size:14px;color:var(--ink2);white-space:nowrap;flex:none}
+.stickybar .sbcount{font-weight:600;font-size:var(--fs-body-sm);color:var(--ink2);white-space:nowrap;flex:none}
 .stickybar .btn{flex:1}
 .scanpanel{margin-bottom:104px}
 .draftbox{border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:12px;padding:12px;margin-bottom:12px}
@@ -492,7 +498,19 @@ html[data-density="compact"] footer{margin-top:24px}
 .fav-row{gap:8px}
 .fav-item{position:relative;border:1px solid var(--line-soft);background:var(--surface);border-radius:12px;padding:12px 4px 10px;min-height:78px;box-shadow:var(--shadow-card)}
 .fav-item .fav-ic{width:28px;height:28px}
-.fav-item span{font-size:13px;font-weight:600;color:var(--ink)}
+.fav-item span{font-size:var(--fs-small);font-weight:600;color:var(--ink)}
+/* Quick Access icon optical sizing (v1.3.5 UI round 2): measured ink
+   coverage varies ~3x across the icon set (sheet/qr/img dense,
+   merge/split/num sparse), so tiles read at uneven weights. Scale
+   toward the median ink, clamped to 0.88-1.12 so glyphs keep their
+   size identity. Measurement: tests/browser/measure-icon-ink.mjs. */
+.fav-ic[data-icon="sheet"] svg,.fav-ic[data-icon="organize"] svg,.fav-ic[data-icon="qr"] svg,.fav-ic[data-icon="idphoto"] svg,.fav-ic[data-icon="photo"] svg,.fav-ic[data-icon="img"] svg,.fav-ic[data-icon="nup"] svg{transform:scale(.88)}
+.fav-ic[data-icon="doc"] svg,.fav-ic[data-icon="calc"] svg,.fav-ic[data-icon="book"] svg,.fav-ic[data-icon="redact"] svg{transform:scale(.9)}
+.fav-ic[data-icon="metro"] svg,.fav-ic[data-icon="receipt"] svg{transform:scale(.91)}
+.fav-ic[data-icon="pen"] svg,.fav-ic[data-icon="ruler"] svg,.fav-ic[data-icon="tag"] svg{transform:scale(1.06)}
+.fav-ic[data-icon="compare"] svg,.fav-ic[data-icon="shrink"] svg,.fav-ic[data-icon="missing"] svg{transform:scale(1.08)}
+.fav-ic[data-icon="chart"] svg{transform:scale(1.11)}
+.fav-ic[data-icon="scan"] svg,.fav-ic[data-icon="drop"] svg,.fav-ic[data-icon="compress"] svg,.fav-ic[data-icon="merge"] svg,.fav-ic[data-icon="split"] svg,.fav-ic[data-icon="num"] svg{transform:scale(1.12)}
 .fav-row.editing .fav-item{border-style:dashed}
 .fav-item .qa-x{position:absolute;top:2px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--surface2);color:var(--ink);font-size:16px;display:grid;place-items:center;font-weight:700;line-height:1}
 /* v1.3.4 (Home & Navigation): Quick Access editor — shown only while
@@ -518,11 +536,12 @@ html[data-density="compact"] footer{margin-top:24px}
 .cat-chev{position:absolute;top:10px;right:10px;color:var(--ink2)}
 .cat-card .catcount{background:none;padding:0;margin-top:auto}
 /* Settings rows: icon tile + title/subtitle + chevron */
-.set-about-card{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.set-about-card{display:flex;align-items:center;gap:12px;margin:14px 0 4px;width:100%;appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.set-about-card .grow{flex:1;min-width:0;display:block}
 .set-about-card .tile{width:46px;height:46px;border-radius:12px}
 .set-about-card .tile svg{width:26px;height:26px}
-.set-about-card b{font-size:16.5px}
-.set-about-card p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.set-about-card b{display:block;font-size:var(--fs-title-sm)}
+.set-about-card p{margin:2px 0 0;color:var(--ink2);font-size:var(--fs-body-sm)}
 .set-check{flex:none;display:grid;place-items:center}
 #settingsView details.panel{margin-top:10px}
 #settingsView .set-summary{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:44px;cursor:pointer;list-style:none}

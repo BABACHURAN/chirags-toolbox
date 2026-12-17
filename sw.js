@@ -27,7 +27,7 @@ const ASSET_HASHES = {
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"712f1146e29ca9ca9d211270b860e32bfb25b983b8a47de602f0e77b98d92d2e",
+  "assets/app.css":"2c85a40ff3eb9ebeed15ebdfd791f92641c7cbce5f5eb4d3e35974d07a950f2c",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
@@ -37,8 +37,8 @@ const ASSET_HASHES = {
   "assets/lib-6.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/lib-7.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/lib-8.js":"79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
-  "assets/tool-resume.js":"986b4294a23ac8c06f177edadea48646aa42dc5047760669cf44db51b311aa1c",
-  "assets/tool-background-remover.js":"f46dcac61aed7e1152c515421113c2091a52ac5e475693849741a93a66474bc9",
+  "assets/tool-resume.js":"47253147db9ed05f4fd32bef0e4a7ba68dc5c77febfa8215ee98e262e7170f27",
+  "assets/tool-background-remover.js":"2513d45ff654457039a149428575e64823e1366370f04c28056e48d8a21c9c45",
   "assets/tool-delhi-metro.js":"a5997914dcaa3d41d6713f69a38fc02bf2722d7c1aa889a6e8389e4c3c108a74",
   "assets/metro-data.js":"deba2ca404b94b0b6800ae8a7b985b9a4a83356801c9cfaeb5b8d7522154f7bc",
   "assets/tool-scicalc.js":"e4d9fa6f55f3abb489579005fa95963106d755516ae7882d441d6ac1f2b21800",
@@ -49,15 +49,15 @@ const ASSET_HASHES = {
   "assets/tool-pdf-organizer.js":"bc58766cb11712d180a8eb135ae2cfb76139bf45c2d4b726c49eebc2b8804635",
   "assets/tool-pdf-nup.js":"1d9cc4333e66c80cdd80ed0f77d09f32a45e8105766122fe683e3d88cfef47c6",
   "assets/tool-frontpage.js":"94c2acf0a12f2eff2003c3e2b7a3fb205ba6df8a622dcd46050ea82ae2ad7a4a",
-  "assets/tool-unit-converter.js":"c475b4c0ef9a7682251a89ae126450a86806bd1f72ba690f971ab9b310ada7c4",
-  "assets/tool-graph-plotter.js":"35fa9530e10ec8cf58e3043013dcf12e7605d355bc02513916dd284f418f9616",
+  "assets/tool-unit-converter.js":"55fc07df049794f7974b79586fdc123540392087388921c3119cc7b27252d269",
+  "assets/tool-graph-plotter.js":"86afa78cc64ba0f20b709927e3f0f754a83fcaa6d5d5b8a1a5a0f10b8bb24a1c",
   "assets/cloud-api.js":"3249265ec7d628b13a4aabc2eae06305ad1e8793c1aeae701d5f089c2298fe7a",
-  "assets/tool-passport.js":"5eac59f0ab632e8508491cbf6a84972ca367778f0cff8e0603d6517814a1ae82",
+  "assets/tool-passport.js":"9e74eee16819412aee202a23badc1578985a8635599c4601b4105152cb8fd26d",
   "assets/tool-spreadsheet.js":"eebabfd66a420fdd8129e3dfcb2e9f75213b48d076fce8bdc6e126e7d46ed11e",
   "assets/tool-pdf-tools.js":"b7945d345d49a462317dd70c1ceeba62c29ef9a14580d83a6484964908c65a01",
-  "assets/tool-scanner.js":"82779819664198175bc79aa0596652c898a871b44ca65252cef8944a2966b965",
+  "assets/tool-scanner.js":"f02991e0632868620d4127164c3f4184248e651be568e95172397ee63ed40c1a",
   "assets/tool-image-tools.js":"25fd527c4988add8f10aede375c5ac2be0800b396c19f99382b3cdaaa54b42ac",
-  "assets/settings.js":"3cc322719d7d097b29f33c92dd92ca69e964d62586c0bd7b5ddf4a7c82e105c5"
+  "assets/settings.js":"5cf0abea7405ac069ff5451c572a81aaf3cae88e87511100d3747d1bdee79a5e"
 };
 
 function scopePath() { return new URL(self.registration.scope).pathname; }
