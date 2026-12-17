@@ -10,9 +10,9 @@ PDFs · Scanning · Images · Spreadsheets · Study · Delhi Metro
 
 [**Open Toolbox ↗**](https://babachuran.github.io/chirags-toolbox/) · [Releases](https://github.com/BABACHURAN/chirags-toolbox/releases) · [Report an issue](https://github.com/BABACHURAN/chirags-toolbox/issues)
 
-![Source version](https://img.shields.io/badge/source-v1.3.4-2563eb?style=flat-square)
+![Source version](https://img.shields.io/badge/source-v1.3.5-2563eb?style=flat-square)
 ![Tools](https://img.shields.io/badge/tools-33-334155?style=flat-square)
-![Offline pack](https://img.shields.io/badge/offline%20pack-5.95%20MiB-0d9488?style=flat-square)
+![Offline pack](https://img.shields.io/badge/offline%20pack-5.99%20MiB-0d9488?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-installable-334155?style=flat-square)
 ![Tests](https://github.com/BABACHURAN/chirags-toolbox/actions/workflows/toolbox-tests.yml/badge.svg)
 
@@ -24,11 +24,22 @@ A free, offline-first browser toolbox for students and everyday productivity. No
 
 ## At a glance
 
-| 33 tools | 35 offline resources | 512 local automated tests passed | 0 new production dependencies |
+| 33 tools | 36 offline resources | 533 local automated tests passed | 0 new production dependencies |
 | :---: | :---: | :---: | :---: |
-| Local-first productivity | 5.95 MiB download | v1.3.4 local test run | Vanilla HTML, CSS & JS |
+| Local-first productivity | 5.99 MiB download | v1.3.5 local test run | Vanilla HTML, CSS & JS |
 
 Optional AI background removal uses an online service with explicit consent. Other local workflows are designed to work offline after the resource pack is downloaded.
+
+## What's new · v1.3.5
+
+- **Large files are stable:** compression estimates the target size from a few sample pages instead of re-rendering the whole file again and again; big jobs are split into batches and joined without holding every page in memory. A 505-page Target run finishes in ~11 s; a 250-page Balanced run in ~8 s.
+- **Warned before heavy work:** the app shows what a big job will cost and offers Safe Mode (same quality, steadier pace) or Cancel — and Cancel answers in ~74 ms.
+- **Gallery import that doesn't give up:** photos are read soon after you pick them, files the browser can't open are named (HEIC, corrupt, not an image) and listed in full, and Retry Failed re-attempts just the failed ones.
+- **Faster start:** Settings loads only when you open it — cold startup 220 → 123 ms, first download 633 → 299 KB (under the 550 KB budget).
+- **Metro map:** every station on the Kaushambi → Civil Lines route now shows its label.
+- **Honest privacy copy:** the footer now names the one upload — the photo you choose for background removal, sent only when you tap Remove background after a bot check.
+
+[Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.5_REPORT.md)
 
 ## What's new · v1.3.4
 
@@ -37,17 +48,6 @@ Optional AI background removal uses an online service with explicit consent. Oth
 - **Backup & diagnostics:** settings backup/restore, on-demand diagnostics, Copy bug report, and improved collision-aware Metro map labels.
 
 [Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.4_REPORT.md)
-
-## What's new · v1.3.3
-
-- **Home & catalogue:** category cards, compact tool lists, search, filters and Quick Access editing.
-- **Delhi Metro:** journey/network views, automatic fitting, collision-aware station labels, route diagram and fare statistics.
-- **Scanner:** action-first layout, concise quality choices and conditional draft controls.
-- **Interface:** clearer copy across all 33 tools, expandable help and eight organized Settings categories.
-- **Reliability:** v1.3.2 offline stylesheet fix, versioned assets and SHA-256 verification.
-- **Architecture:** central registry, shared components, versioned preferences and optional resource-pack foundations.
-
-[Changelog](CHANGELOG.md) · [Implementation report](docs/reports/V1.3.3_REPORT.md) · [CI evidence](https://github.com/BABACHURAN/chirags-toolbox/actions/runs/47612694255)
 
 Selected Android workloads have been tested; full real-device acceptance remains pending.
 

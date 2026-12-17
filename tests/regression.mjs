@@ -15,11 +15,12 @@ function check(name, ok, extra = '') {
 }
 
 const index = read('index.html');
+const settingsJs = read('assets/settings.js');
 const sw = read('sw.js');
 
 // Version + cache consistency
-check('APP_VERSION 1.3.4', /APP_VERSION\s*=\s*"1\.3\.4"/.test(index));
-check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.4'));
+check('APP_VERSION 1.3.5', /APP_VERSION\s*=\s*"1\.3\.5"/.test(index));
+check('versioned cache in sw.js', sw.includes('chirags-toolbox-v1.3.5'));
 check('SW registration present', /serviceWorker\.register\(["']sw\.js["']\)/.test(index));
 check('manifest link present', index.includes('rel="manifest"'));
 check('credit present', index.includes('Made with ❤️ Chirag (baba_churan)'));
@@ -41,7 +42,7 @@ const tools = [...index.matchAll(/OFFLINE_TOOLS=\[([^\]]+)\]/g)][0][1].match(/"(
 check('7 offline libs (ExcelJS removed, lib-9/qpdf.js deduped)', libs.length === 7, String(libs.length));
 check('ExcelJS lib-1 not in offline libs', !libs.includes('assets/lib-1.js'));
 check('pdf.js mjs in offline libs', libs.includes('assets/lib-6.mjs') && libs.includes('assets/lib-7.mjs'));
-check('20 offline tool modules', tools.length === 20, String(tools.length));
+check('21 offline tool modules (incl. lazy settings.js)', tools.length === 21, String(tools.length));
 for (const f of [...libs, ...tools]) check('offline file exists ' + f, exists(f) && fs.statSync(path.join(root, f)).size > 0);
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/app.css','assets/qpdf.wasm','assets/qpdf.js'])
   check('shell file exists ' + f, exists(f));
@@ -119,7 +120,7 @@ check('metro stale selection invalidated on edit', metroSrc.includes('resolveSel
 check('metro findRoute re-validates stored ids', metroSrc.includes('fromId=resolveSelection(') && metroSrc.includes("isn't selected"));
 check('metro resolveSelection exposed to test hook', metroSrc.includes('resolveSelection:resolveSelection'));
 check('metro map zoom state initialised on first render', metroSrc.includes('if(!viewBox){const f=fitBoundsForMode()'));
-check('app.css link versioned', /href="assets\/app\.css\?v=1\.3\.4"/.test(index));
+check('app.css link versioned', /href="assets\/app\.css\?v=1\.3\.5"/.test(index));
 check('sw serves shell from cache (canonical/versioned fallback)', sw.includes("SHELL.includes(rel)") && sw.includes("'?v=' + VERSION"));
 check('sw manifest network-first with cache fallback', sw.includes("rel === 'manifest.webmanifest'") && sw.includes('Offline — manifest not cached yet'));
 check('sw worker script never cached', sw.includes("if (rel === 'sw.js')"));
@@ -172,11 +173,24 @@ check('metro stats row', metroSrc.includes('metro-stats') && metroSrc.includes('
 check('metro route diagram', metroSrc.includes('metro-diagram') && metroSrc.includes('function diagramHTML'));
 check('metro route details heading', metroSrc.includes('Route details'));
 check('metro fit route button', metroSrc.includes('Fit Route'));
-check('settings header card', index.includes('set-about-card') && index.includes('setVersionLine') && index.includes('setCheck'));
-check('settings icon rows', index.includes('set-summary') && index.includes('set-ic') && index.includes('set-chev'));
-check('settings home & navigation group', index.includes('Home &amp; Navigation'));
-check('settings tool preferences group', index.includes('Tool Preferences'));
-check('settings help & diagnostics group', index.includes('Help & Diagnostics'));
+check('settings header card', settingsJs.includes('set-about-card') && settingsJs.includes('setVersionLine') && settingsJs.includes('setCheck'));
+check('settings icon rows', settingsJs.includes('set-summary') && settingsJs.includes('set-ic') && settingsJs.includes('set-chev'));
+check('settings home & navigation group', settingsJs.includes('Home &amp; Navigation'));
+check('settings tool preferences group', settingsJs.includes('Tool Preferences'));
+check('settings help & diagnostics group', settingsJs.includes('Help &amp; Diagnostics'));
+/* v1.3.5 Phase 5: Settings markup lives in assets/settings.js, lazy-loaded. */
+check('settings: lazy module present', settingsJs.includes('var SETTINGS_HTML') && settingsJs.includes('function renderSettings') && settingsJs.includes('function initSettings'));
+check('settings: lazy load wired in core', index.includes('function ensureSettings') && index.includes('assets/settings.js?v=') && index.includes('ensureSettings().then(()=>renderSettings())') && index.includes('showSettingsLoadError') && index.includes('"assets/settings.js"') && index.includes('id="settingsView" class="hidden"><div class="panel"><p>Loading settings'));
+/* v1.3.5 Phase 8: qpdfConcat needs an explicit page range after EVERY
+   input file — qpdf 12.2.0 rejects a bare filename list after --pages
+   ("invalid range syntax", exit 2), which broke every >100-page
+   compression (the batching path) until the fix. Verified live in the
+   browser: bare list fails, 1-z per file joins correctly. */
+check('compress: qpdfConcat passes 1-z after every batch file', index.includes('flatMap(f=>[f.name,"1-z"])') && index.includes('async function qpdfConcat') && !/concat\(files\.map\(f=>f\.name\)\)\.concat\(\["--","\/out\.pdf"\]\)/.test(index));
+check('privacy: footer names the background-removal upload exception', index.includes('except the photo you choose for background removal') && index.includes('only when you tap Remove background') && !index.includes('files and passwords are never uploaded or stored. Only favourite'));
+check('privacy: sidebar copy stays accurate', index.includes('Private by default. Online processing only when you choose it.'));
+check('privacy: server architecture doc exists, research only', exists('docs/SERVER-ARCHITECTURE.md') && read('docs/SERVER-ARCHITECTURE.md').includes('RESEARCH ONLY') && read('docs/SERVER-ARCHITECTURE.md').includes('UNVERIFIED') && read('docs/SERVER-ARCHITECTURE.md').includes('Do not build yet'));
+check('settings: no settings markup left in core shell', !index.includes('set-about-card') && !index.includes('data-theme-set="system"') && !index.includes('id="backupExportBtn"') && !index.includes('id="diagnosticsBtn"') && !index.includes('id="offlineDownloadBtn"'));
 /* v1.3.3 architecture: versioned prefs, toast, resource packs */
 check('prefs schema versioned', index.includes('PREFS_SCHEMA_VERSION=2') && index.includes('function migratePrefs') && index.includes('ptb-prefs-version'));
 /* v1.3.4 Stage 5: migration is REAL now — v0→v2 and v1→v2 steps, Quick
@@ -255,9 +269,9 @@ check('quick remove: removes, missing is a no-op', JSON.stringify(quickRemove(['
 check('quick move: up/down swap, ends and missing are no-ops', JSON.stringify(quickMove(['a', 'b', 'c'], 'a', 1)) === JSON.stringify(['b', 'a', 'c']) && JSON.stringify(quickMove(['a', 'b', 'c'], 'c', -1)) === JSON.stringify(['a', 'c', 'b']) && JSON.stringify(quickMove(['a', 'b'], 'a', -1)) === JSON.stringify(['a', 'b']) && JSON.stringify(quickMove(['a', 'b'], 'b', 1)) === JSON.stringify(['a', 'b']) && JSON.stringify(quickMove(['a', 'b'], 'z', 1)) === JSON.stringify(['a', 'b']));
 check('quick reset: back to defaults', JSON.stringify(quickReset(NAV_VALID)) === JSON.stringify(['scicalc', 'qr', 'img-tools', 'merge']));
 /* v1.3.4 home & navigation: controls, boot and wiring in the shipped files. */
-check('nav: start screen selector Home/Tools/Saved', index.includes('data-start-set="home"') && index.includes('data-start-set="tools"') && index.includes('data-start-set="favs"') && index.includes('aria-label="Start screen"'));
-check('nav: recents show/hide selector', index.includes('data-recents-set="on"') && index.includes('data-recents-set="off"') && index.includes('aria-label="Show recent tools"'));
-check('nav: quick access customise + count lines', index.includes('id="qaCustomiseBtn"') && index.includes('id="qaCountLine"') && index.includes('id="lastCatLine"'));
+check('nav: start screen selector Home/Tools/Saved', settingsJs.includes('data-start-set="home"') && settingsJs.includes('data-start-set="tools"') && settingsJs.includes('data-start-set="favs"') && settingsJs.includes('aria-label="Start screen"'));
+check('nav: recents show/hide selector', settingsJs.includes('data-recents-set="on"') && settingsJs.includes('data-recents-set="off"') && settingsJs.includes('aria-label="Show recent tools"'));
+check('nav: quick access customise + count lines', settingsJs.includes('id="qaCustomiseBtn"') && settingsJs.includes('id="qaCountLine"') && settingsJs.includes('id="lastCatLine"'));
 check('nav: quick access stored as versioned object', index.includes('ptb-quick') && index.includes('{v:1,ids:') && index.includes('QUICK_ACCESS_DEFAULTS=["scicalc","qr","img-tools","merge"]'));
 check('nav: home renders QA from ptb-quick, not favourites', index.includes('getQuickAccess().map(id=>TOOLMAP[id])') && !/const top=getFavs\(\)\.concat\(getRecent\(\)/.test(index));
 check('nav: edit-mode remove covers every QA tile', index.includes('const removable=qaEditing;'));
@@ -270,10 +284,10 @@ check('nav: prefs schema lists nav keys', index.includes('ptb-quick holds a vers
 check('nav: QA editor CSS', read('assets/app.css').includes('.qa-editor') && read('assets/app.css').includes('.qa-row') && read('assets/app.css').includes('.qa-btn'));
 /* v1.3.4 appearance: controls, boot and wiring in the shipped files. */
 const appCss = read('assets/app.css');
-check('appearance: system theme option', index.includes('data-theme-set="system"') && index.includes('data-theme-set="light"') && index.includes('data-theme-set="dark"'));
-check('appearance: density options', index.includes('data-density-set="comfortable"') && index.includes('data-density-set="compact"'));
-check('appearance: motion options', index.includes('data-motion-set="system"') && index.includes('data-motion-set="reduced"'));
-check('appearance: segmented controls are labelled groups', index.includes('aria-label="Theme"') && index.includes('aria-label="Layout density"') && index.includes('aria-label="Motion"'));
+check('appearance: system theme option', settingsJs.includes('data-theme-set="system"') && settingsJs.includes('data-theme-set="light"') && settingsJs.includes('data-theme-set="dark"'));
+check('appearance: density options', settingsJs.includes('data-density-set="comfortable"') && settingsJs.includes('data-density-set="compact"'));
+check('appearance: motion options', settingsJs.includes('data-motion-set="system"') && settingsJs.includes('data-motion-set="reduced"'));
+check('appearance: segmented controls are labelled groups', settingsJs.includes('aria-label="Theme"') && settingsJs.includes('aria-label="Layout density"') && settingsJs.includes('aria-label="Motion"'));
 check('appearance: OS theme change listener', index.includes('prefers-color-scheme: dark') && index.includes('addEventListener("change",onOsThemeChange)') && index.includes('addListener(onOsThemeChange)'));
 check('appearance: boot applies theme+density+motion before paint', /<script>\/\* Apply saved appearance before first paint[\s\S]*?localStorage\.getItem\("ptb-theme"\)[\s\S]*?localStorage\.getItem\("ptb-density"\)[\s\S]*?localStorage\.getItem\("ptb-motion"\)[\s\S]*?setAttribute\("data-theme","dark"\)[\s\S]*?setAttribute\("data-density"[\s\S]*?setAttribute\("data-motion","reduced"\)[\s\S]*?<\/script>/.test(index));
 check('appearance: boot resolves missing theme as system', index.includes('_t!=="light"&&_os'));
@@ -285,7 +299,7 @@ check('appearance: reset clears new keys', index.includes('"ptb-density","ptb-mo
 check('toast component', index.includes('function showToast') && read('assets/app.css').includes('.toast'));
 check('resource packs registry', index.includes('const RESOURCE_PACKS=') && index.includes('function resourcePackFiles') && index.includes('resourcePackFiles("core")'));
 check('manifest generator enforces pack files', read('tools/generate-manifest.mjs').includes('RESOURCE_PACKS') && read('tools/generate-manifest.mjs').includes('no SHA-256'));
-check('help expandables present', (index.match(/<details class="help"/g) || []).length >= 1 && scannerSrc.includes('<details class="help"'));
+check('help expandables present', (settingsJs.match(/<details class="help"/g) || []).length >= 1 && scannerSrc.includes('<details class="help"'));
 check('no long scanner intro paragraph', !scannerSrc.includes('Gallery tip: long-press one photo'));
 // Independent shortest-distance routing over the dataset (not the tool module)
 function metroDj(from, to) {
@@ -401,7 +415,7 @@ if (PDFLib) {
 // v1.2.6 dependency + cache consistency checks
 import crypto from 'node:crypto';
 const hashPairs = [...index.matchAll(/"((?:assets\/[^"]+)|manifest\.webmanifest|icon\.svg|icon-192\.png|icon-512\.png)":"([0-9a-f]{64})"/g)];
-check('34 offline hashes embedded', hashPairs.length === 34, String(hashPairs.length));
+check('35 offline hashes embedded', hashPairs.length === 35, String(hashPairs.length));
 for (const [, file, expected] of hashPairs) {
   const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
   check('sha256 ' + file, actual === expected);
@@ -478,30 +492,30 @@ check('storage breakdown: estimate smaller than measured clamps other to zero', 
 })());
 check('offline name list: short list joined, long list truncated honestly', listNames([], 3) === 'none' && listNames(['a', 'b'], 3) === 'a, b' && listNames(['a', 'b', 'c', 'd'], 3) === 'a, b, c and 1 more');
 /* v1.3.4 offline & storage: controls, wiring and honest state in the shipped files. */
-check('offline: verify + repair buttons exist', index.includes('id="offlineVerifyBtn"') && index.includes('Verify offline resources') && index.includes('id="offlineRepairBtn"') && index.includes('Repair offline pack'));
-check('offline: last-download, installed + cached version rows exist', index.includes('id="offlineLastDownload"') && index.includes('id="offlineInstalledVersion"') && index.includes('id="offlineCachedVersion"'));
-check('offline: storage breakdown button + container exist', index.includes('id="storageBreakdownBtn"') && index.includes('id="storageBreakdown"') && index.includes('Show breakdown'));
+check('offline: verify + repair buttons exist', settingsJs.includes('id="offlineVerifyBtn"') && settingsJs.includes('Verify offline resources') && settingsJs.includes('id="offlineRepairBtn"') && settingsJs.includes('Repair offline pack'));
+check('offline: last-download, installed + cached version rows exist', settingsJs.includes('id="offlineLastDownload"') && settingsJs.includes('id="offlineInstalledVersion"') && settingsJs.includes('id="offlineCachedVersion"'));
+check('offline: storage breakdown button + container exist', settingsJs.includes('id="storageBreakdownBtn"') && settingsJs.includes('id="storageBreakdown"') && settingsJs.includes('Show breakdown'));
 check('offline: header readiness comes from the pack state, not SW control', index.includes('function setHeaderReadiness') && index.includes('offlineHeaderLine(APP_VERSION,state)') && !index.includes('ready?" · Offline ready"'));
 check('offline: verify/repair share the staged-download validator', index.includes('function fetchAndValidatePackFile') && index.includes('function checkOfflinePack') && index.includes('function verifyOfflinePack') && index.includes('function repairOfflinePack'));
 check('offline: download records success timestamp + verified flag', index.includes('recordOfflineSuccess()') && index.includes('ptb-offline-last-download') && index.includes('ptb-offline-verified'));
 check('offline: clear drops the verification record', index.includes('clearOfflineVerification()') && index.includes('OFFLINE_LAST_VERIFY_KEY'));
-check('offline: repair only re-downloads missing/corrupt, preserves the rest', index.includes('const targets=check.missing.concat(check.corrupt)') && index.includes('Repair offline pack?') && index.includes('Only the missing or corrupted files are re-downloaded'));
+check('offline: repair only re-downloads missing/corrupt, preserves the rest', index.includes('const targets=check.missing.concat(check.corrupt)') && settingsJs.includes('Repair offline pack?') && settingsJs.includes('Only the missing or corrupted files are re-downloaded'));
 check('offline: breakdown measures cache, drafts, localStorage and labels estimates', index.includes('function measureStorageBreakdown') && index.includes('offlinePackBytes()') && index.includes('draftInfoAll()') && index.includes('localStorageBytesFor') && index.includes('Not measurable in this browser'));
 check('offline: prefs schema lists the offline keys', index.includes('ptb-offline-verified holds') && index.includes('ptb-offline-last-download holds') && index.includes('ptb-offline-last-verify holds'));
 check('offline: single shared busy flag + cancel for download/verify/repair', index.includes('function setOfflineButtonsDisabled') && index.includes('function offlineProgressDone') && index.includes('Cancel verification') && index.includes('Cancel repair'));
 
 /* v1.3.4 Stage 5: Tool Preferences, per-tool reset, backup/restore,
    diagnostics, bug report, About/Help/Wake Lock, README. */
-check('tool defaults controls exist', index.includes('data-def-scanq-set') && index.includes('data-def-pdfmode') && index.includes('data-def-imgfmt') && index.includes('data-def-imgq'));
+check('tool defaults controls exist', settingsJs.includes('data-def-scanq-set') && settingsJs.includes('data-def-pdfmode') && settingsJs.includes('data-def-imgfmt') && settingsJs.includes('data-def-imgq'));
 check('tool defaults wired into compress + image tools', read('assets/tool-pdf-tools.js').includes('getPdfCompressDefault()') && read('assets/tool-image-tools.js').includes('getImageExportFormatDefault()') && read('assets/tool-image-tools.js').includes('getImageExportQualityDefault()'));
-check('individual tool reset exists', index.includes('data-tool-reset="scanner"') && index.includes('data-tool-reset="compress"') && index.includes('data-tool-reset="img-tools"') && index.includes('function resetToolPrefs') && index.includes('TOOL_PREF_KEYS'));
-check('backup/restore controls + validation exist', index.includes('id="backupExportBtn"') && index.includes('id="backupImportBtn"') && index.includes('function buildSettingsBackup') && index.includes('function validateSettingsBackup') && index.includes('SETTINGS_BACKUP_MAX_BYTES=65536'));
+check('individual tool reset exists', settingsJs.includes('data-tool-reset="scanner"') && settingsJs.includes('data-tool-reset="compress"') && settingsJs.includes('data-tool-reset="img-tools"') && index.includes('function resetToolPrefs') && index.includes('TOOL_PREF_KEYS'));
+check('backup/restore controls + validation exist', settingsJs.includes('id="backupExportBtn"') && settingsJs.includes('id="backupImportBtn"') && index.includes('function buildSettingsBackup') && index.includes('function validateSettingsBackup') && index.includes('SETTINGS_BACKUP_MAX_BYTES=65536'));
 check('backup blocks prototype pollution by allowlist', index.includes('"__proto__"') && index.includes('Blocked unsafe key'));
-check('diagnostics controls + honest labels exist', index.includes('id="diagnosticsBtn"') && index.includes('function runDiagnostics') && index.includes('function checkCapabilities') && index.includes('function cameraPermissionState') && index.includes('Not reported by this browser'));
-check('bug report preview + copy exist', index.includes('id="bugReportBtn"') && index.includes('function buildBugReport') && index.includes('Bug report — preview'));
-check('about whats new + repo + release notes links', index.includes('What&rsquo;s new in 1.3.4') && index.includes('href="https://github.com/BABACHURAN/chirags-toolbox"') && index.includes('href="https://github.com/BABACHURAN/chirags-toolbox/releases"'));
-check('help troubleshooting + install help exist', index.includes('Troubleshooting') && index.includes('Install the app / add to Home screen') && index.includes('The scanner camera won&rsquo;t open'));
-check('wake lock battery notice present', index.includes('uses more battery while a job runs'));
+check('diagnostics controls + honest labels exist', settingsJs.includes('id="diagnosticsBtn"') && index.includes('function runDiagnostics') && index.includes('function checkCapabilities') && index.includes('function cameraPermissionState') && index.includes('Not reported by this browser'));
+check('bug report preview + copy exist', settingsJs.includes('id="bugReportBtn"') && index.includes('function buildBugReport') && index.includes('Bug report — preview'));
+check('about whats new + repo + release notes links', settingsJs.includes('What&rsquo;s new in 1.3.4') && settingsJs.includes('href="https://github.com/BABACHURAN/chirags-toolbox"') && settingsJs.includes('href="https://github.com/BABACHURAN/chirags-toolbox/releases"'));
+check('help troubleshooting + install help exist', settingsJs.includes('Troubleshooting') && settingsJs.includes('Install the app / add to Home screen') && settingsJs.includes('The scanner camera won&rsquo;t open'));
+check('wake lock battery notice present', settingsJs.includes('uses more battery while a job runs'));
 /* v1.3.4 merge with main (readme-cleanup): main's README rewrite removed
    the cache-name mention entirely, so the README check is now a
    no-stale-version guard; the live cache version is asserted in sw.js
@@ -694,6 +708,56 @@ function stage5Ctx(seed) {
   check('label tiers: network mode 0 shows endpoints + non-route interchanges only', labelShown(0, false, 0, 'network') === true && labelShown(1, true, 0, 'network') === true && labelShown(1, false, 0, 'network') === false && labelShown(2, true, 0, 'network') === false);
   check('label tiers: network mode 1 shows pri<=1 incl non-route interchanges', labelShown(1, true, 1, 'network') === true && labelShown(2, true, 1, 'network') === false && labelShown(2, false, 1, 'network') === false);
   check('label tiers: network mode 2 shows everything', labelShown(2, true, 2, 'network') === true && labelShown(2, false, 2, 'network') === true);
+  /* v1.3.5 Phase 6: pure placeLabels() + relaxed second pass. The audit
+     route Kaushambi → Civil Lines leaves exactly Krishna Nagar, East Azad
+     Nagar and Seelampur unplaced after pass 1; pass 2 (wider slide, extra
+     lanes, viewBox-edge margin) places all three with no overlaps. */
+  const labelCtx2 = {};
+  vm.createContext(labelCtx2);
+  const gap6 = Number(metroSrc.match(/LABEL_GAP=(\d+)/)[1]);
+  const lanesSrc = metroSrc.match(/const LABEL_LANES=(\[[^\]]+\]);/)[1];
+  const slotsStart = metroSrc.indexOf('const LABEL_SLOTS=[');
+  let slotsSrc = null;
+  {
+    let d = 0, j = metroSrc.indexOf('[', slotsStart);
+    for (; j < metroSrc.length; j++) {
+      if (metroSrc[j] === '[' || metroSrc[j] === '{') d++;
+      else if (metroSrc[j] === ']' || metroSrc[j] === '}') { d--; if (d === 0) break; }
+    }
+    slotsSrc = metroSrc.slice(metroSrc.indexOf('[', slotsStart), j + 1);
+  }
+  vm.runInContext(
+    'const LABEL_CHAR_W=7;\nconst LABEL_GAP=' + gap6 + ';\nconst LABEL_WRAP_W=' + wrapW + ';\nconst LABEL_LINE_DY=15;\nconst LABEL_SLOTS=' + slotsSrc + ';\nconst LABEL_LANES=' + lanesSrc + ';\n' +
+    ['createLabelMeasurer', 'abbrevName', 'wrapLabelLines', 'labelCandidates', 'placeLabels'].map(n => extractFnBalanced(metroSrc, n)).join('\n'), labelCtx2);
+  const { placeLabels } = labelCtx2;
+  const routeIds = metroDj(byName['Kaushambi'], byName['Civil Lines']).path;
+  const stById = {}; MD.stations.forEach(s => { stById[s.id] = s; });
+  const routeItems = routeIds.map((id, i) => ({ id, x: stById[id].x, y: stById[id].y, name: stById[id].n, pri: (i === 0 || i === routeIds.length - 1) ? 0 : (stById[id].l.length > 1 ? 1 : 2), nonRoute: false }));
+  const rxs = routeIds.map(id => stById[id].x), rys = routeIds.map(id => stById[id].y);
+  const rMinX = Math.min(...rxs), rMaxX = Math.max(...rxs), rMinY = Math.min(...rys), rMaxY = Math.max(...rys);
+  const rw = Math.max(rMaxX - rMinX, 80), rh = Math.max(rMaxY - rMinY, 80);
+  const rMaxLabelW = Math.max(...routeIds.map(id => fakeMeasure(stById[id].n)));
+  const rPadX = Math.max(rw * 0.14 + 40, rMaxLabelW / 2 + 16), rPadY = rh * 0.14 + 56;
+  const rvb = [rMinX - rPadX, rMinY - rPadY, (rMaxX + rPadX) - (rMinX - rPadX), (rMaxY + rPadY) - (rMinY - rPadY)];
+  const rPlaceBox = { x0: rvb[0] + 4, y0: rvb[1] + 4, x1: rvb[0] + rvb[2] - 4, y1: rvb[1] + rvb[3] - 4 };
+  const p1 = placeLabels(routeItems, { placeBox: rPlaceBox, viewBox: rvb, measure: fakeMeasure });
+  check('placeLabels pass 1 leaves the 3 audit stations unplaced', JSON.stringify(p1.unplaced.map(id => stById[id].n).sort()) === JSON.stringify(['East Azad Nagar', 'Krishna Nagar', 'Seelampur']), p1.unplaced.join(','));
+  const p2 = placeLabels(routeItems.filter(it => p1.unplaced.includes(it.id)), { placeBox: { x0: rvb[0], y0: rvb[1], x1: rvb[0] + rvb[2], y1: rvb[1] + rvb[3] }, viewBox: rvb, measure: fakeMeasure, slideExtra: 40, extraLanes: [-140, 148, -164, 172], initialPlaced: Object.keys(p1.labels).map(k => p1.labels[k].box).filter(Boolean) });
+  check('placeLabels pass 2 places all 3 audit stations', p2.unplaced.length === 0, p2.unplaced.join(','));
+  check('placeLabels: no overlaps across both passes', (() => {
+    const all = Object.assign({}, p1.labels, p2.labels);
+    const bs = Object.values(all).map(l => l.box).filter(Boolean);
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i], b = bs[j];
+      if (a.x0 < b.x1 + 6 && a.x1 > b.x0 - 6 && a.y0 < b.y1 + 6 && a.y1 > b.y0 - 6) return false;
+    }
+    return Object.keys(all).length === 11;
+  })());
+  check('placeLabels: second-pass labels get leader lines', ['Krishna Nagar', 'East Azad Nagar', 'Seelampur'].every(n => {
+    const id = byName[n];
+    const l = p1.labels[id] || p2.labels[id];
+    return l && !!l.leader;
+  }));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

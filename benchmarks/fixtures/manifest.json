@@ -15,6 +15,42 @@
     "compress-input.pdf": {
       "bytes": 2053419,
       "sha256": "0aa3f0d830eaec3a0dfa7598a676d2f14b105348f6839f6007ea10311e94b419"
+    },
+    "compress-10.pdf": {
+      "bytes": 2055653,
+      "sha256": "bebb61efbeda8ab77bf8715cee6bae15e735ca79e4321454d615fa38d4060872"
+    },
+    "compress-50.pdf": {
+      "bytes": 2068021,
+      "sha256": "2a0d8a5e5d40515b37690e82843834704c9e0b354e2e1f224647e08d71616221"
+    },
+    "compress-100.pdf": {
+      "bytes": 2083532,
+      "sha256": "ee547a91a3ed08383a84ef8cacd2e7471f77acb7098bec176564092f498c0b48"
+    },
+    "compress-250.pdf": {
+      "bytes": 2129884,
+      "sha256": "68ef514babca67b5c79c08a444b6cc559455429a8ea5c402fc25910782762481"
+    },
+    "compress-505.pdf": {
+      "bytes": 2208855,
+      "sha256": "753ff54b5cc938f5effa740152102ddf0088ed13488a549daea56524401445c7"
+    },
+    "large-50mb.pdf": {
+      "bytes": 52865713,
+      "sha256": "b205e18f0e8719098d967bccb77f940a8f8c2cd28711c4a5211fd3c6a5728cf3"
+    },
+    "large-100mb.pdf": {
+      "bytes": 105711671,
+      "sha256": "2c9ad472aa961fc84689f607d622773f7dfca84bbdb0aa64cde5a7cb489d6afb"
+    },
+    "large-186mb.pdf": {
+      "bytes": 177978345,
+      "sha256": "252e97b6dc0c947c6b6bc2d6cb1baf485697d382827e37c93f8cc1145ece2933"
+    },
+    "large-500mb.pdf": {
+      "bytes": 538002356,
+      "sha256": "8f3a1419f1f54eb212cde50585abfddac8639d3dd2ac86aff9e8203971fdeb7a"
     }
   }
 }

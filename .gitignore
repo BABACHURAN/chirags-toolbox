@@ -3,3 +3,16 @@ node_modules/
 test-results/
 playwright-report/
 tests/browser/screenshots/
+
+# Benchmark fixtures are generated locally (node tools/make-benchmark-fixtures.mjs)
+# and verified by hash — never commit the binaries. manifest.json and the
+# baseline/final result JSONs in benchmarks/ ARE committed as evidence.
+benchmarks/fixtures/*.png
+benchmarks/fixtures/*.pdf
+benchmarks/baseline/run.log
+
+benchmarks/fixtures/large-src/
+benchmarks/fixtures/*.jpg
+benchmarks/fixtures/large-src-500/
+benchmarks/.bench-out/
+benchmarks/.downloads/

@@ -113,7 +113,7 @@ RENDER["pdf-nup"]=function(root){
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Created "+sheets+" sheet(s) with "+gr.n+" pages per sheet. Text and vectors preserved.");
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Cancelled — no file was downloaded.");else statusBox(s,"err","N-up failed: "+esc(e.message||e))}
-    endHeavy(hv);
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("pdf-nup");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };

@@ -86,6 +86,9 @@ RENDER["watermark"]=function(root){
     if(!buf){statusBox(s,"err","Choose a PDF first.");return}
     if(wmType==="image"&&!wmImgBytes){statusBox(s,"err","Choose a watermark image first.");return}
     const pages=selectedPages();if(!pages.length){statusBox(s,"err","No valid pages selected.");return}
+    /* v1.3.5 (audit #1 Issues 5+6): preflight before the heavy job. */
+    const pre=await preflightSheet(workloadLimits("pdf-copy",{pages:total,inputBytes:buf.length}),"Watermarking "+pages.length+" of "+total+" pages");
+    if(pre==="cancel"){statusBox(s,"info","Cancelled before it started — no file was downloaded.");return}
     const hv=beginHeavy("pdf-watermark");if(!hv){statusBox(s,"info","Another heavy task is already running — wait for it to finish first.");return}
     prog.start({total:pages.length,unit:"pages",stage:"Adding watermark…",cancellable:true});
     try{
@@ -115,14 +118,14 @@ RENDER["watermark"]=function(root){
           if(g("wpos").value==="tile"){for(let yy=20;yy<ph;yy+=ihPt+70)for(let xx=20;xx<pw;xx+=iwPt+60)drawIm(xx,yy)}
           else{const a=anchor(pw,ph,iwPt,ihPt);drawIm(a.x,a.y)}
         }
-        done++;prog.update(done,"Watermarking page "+pno+" of "+total+"…");await uiYield();
+        done++;prog.update(done,"Watermarking "+done+" of "+pages.length+" selected pages (page "+pno+")…");await uiYield();
       }
       prog.indeterminate("Saving the watermarked PDF…");
       const bytes=await doc.save({useObjectStreams:true});prog.done();
       download(new Blob([bytes],{type:"application/pdf"}),outName(root,"pdf"));
       statusBox(s,"ok","Watermark added to "+pages.length+" page(s) — original text is still selectable.");
     }catch(e){prog.fail();if(e&&e.message==="__cancelled__")statusBox(s,"info","Cancelled — no file was downloaded.");else statusBox(s,"err","Watermark failed: "+esc(e.message||e))}
-    endHeavy(hv);
+    finally{endHeavy(hv)}
   });
   const hf=takeHandoff("watermark");if(hf){root.querySelector("[data-pick-name]").textContent=hf.name;setF(hf)}
 };
