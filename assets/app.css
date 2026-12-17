@@ -15,11 +15,16 @@
   --radius:12px; --shadow:0 1px 2px rgba(24,24,27,.05);
   --shadow-card:0 1px 2px rgba(24,24,27,.04);
   --nav-h:64px;
+  /* type scale (v1.3.5 UI round): named steps, shell components map
+     onto these instead of ad-hoc sizes. Values match the sizes the
+     shell already used, so mapping is not a visual change. */
+  --fs-caption:11px; --fs-small:12.5px; --fs-body-sm:13.5px;
+  --fs-body:15px; --fs-title-sm:16px; --fs-title:20px; --fs-display:22px;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0a0a0b; --surface:#141415; --surface2:#1c1c1e; --ink:#f4f4f5; --ink2:#9a9aa1;
-  --line:#2e2e31; --line-soft:#232326; --brand:#f4f4f5; --brand-deep:#ffffff; --brand-ink:#101012; --brand-soft:#26262a;
+  --line:#38383d; --line-soft:#2b2b2f; --brand:#f4f4f5; --brand-deep:#ffffff; --brand-ink:#101012; --brand-soft:#26262a;
   --amber:#e8a04c; --danger:#f0807c; --danger-soft:#3d2321; --ok:#5cc98a; --ok-soft:#1d3125;
   --warn-soft:#38301d; --tea-bg:#2e2542; --tea-ink:#c9b3f5;
   --shadow:0 1px 2px rgba(0,0,0,.4);
@@ -40,7 +45,7 @@ input[type="checkbox"],input[type="radio"]{width:20px;height:20px;accent-color:v
 body.in-tool .wrap{padding-bottom:40px}
 .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line-soft)}
 .topbar-in{max-width:1060px;margin:0 auto;padding:6px 12px 6px 8px;display:flex;align-items:center;gap:8px;min-height:56px}
-.brandmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;min-width:0}
+.brandmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.01em;min-width:0}
 .brandmark .box{color:var(--ink);display:grid;place-items:center;flex:none}
 .brandmark .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brandmark h1.bname-wrap{font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;margin:0;min-width:0;display:flex;align-items:center}
@@ -369,23 +374,23 @@ video.cam{width:100%;border-radius:11px;background:#000;max-height:55vh}
 @media(min-width:900px){.wrap{max-width:620px}}
 .topbar-in{max-width:560px;padding:4px 8px 4px 14px;min-height:52px}
 @media(min-width:900px){.topbar-in{max-width:620px}}
-.brandmark{font-size:22px;font-weight:800;letter-spacing:-.04em;text-transform:lowercase}
+.brandmark{font-size:var(--fs-display);font-weight:800;letter-spacing:-.04em;text-transform:lowercase}
 .brandmark .box{display:grid;place-items:center}
 .brandmark .box svg{width:25px;height:25px}
 body.in-tool .brandmark .box svg{width:21px;height:21px}
 .brandmark .bname{font-weight:800}
-body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none}
+body.in-tool .brandmark{font-size:var(--fs-title-sm);letter-spacing:-.01em;text-transform:none}
 .searchbar{margin:10px 0 6px}
-.searchbar input[type="text"]{padding:11px 44px 11px 40px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface2);box-shadow:none;font-size:15px;min-height:44px}
+.searchbar input[type="text"]{padding:11px 44px 11px 40px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface2);box-shadow:none;font-size:var(--fs-body);min-height:44px}
 .searchbar input[type="text"]:focus{border-color:var(--line);box-shadow:none;background:var(--surface)}
 .searchbar>svg{left:13px;width:17px;height:17px}
 .searchbar .sfilter{width:44px;height:44px}
-.section-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink2);margin:18px 2px 8px;text-transform:uppercase}
+.section-label{font-size:var(--fs-caption);font-weight:700;letter-spacing:.12em;color:var(--ink2);margin:18px 2px 8px;text-transform:uppercase}
 .fav-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fav-item{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:64px;border-radius:10px}
 .fav-item:active{background:var(--surface2)}
 .fav-item .fav-ic{width:26px;height:26px;display:grid;place-items:center;color:var(--ink)}
-.fav-item span{font-size:12.5px;font-weight:500;color:var(--ink2);max-width:100%;text-align:center;line-height:1.3;word-break:normal;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fav-item span{font-size:var(--fs-small);font-weight:500;color:var(--ink2);max-width:100%;text-align:center;line-height:1.3;word-break:normal;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* v1.3.3 (Part D): categories are cards in a grid, tools are compact
    rows. Cards carry a large icon, name and tool count; rows carry a
    small icon, name and at most one short description — the two must
@@ -398,14 +403,14 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .cat-card:active{background:var(--surface2)}
 .cat-card .tile{width:42px;height:42px;border-radius:11px}
 .cat-card .tile svg{width:22px;height:22px}
-.cat-card b{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.cat-card b{font-size:var(--fs-body);font-weight:700;letter-spacing:-.01em;line-height:1.3}
 .cat-card .catcount{margin-top:auto}
-.catback{appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:2px;padding:0 8px 0 0;margin:12px 0 0;min-height:44px;cursor:pointer}
+.catback{appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:var(--fs-body-sm);font-weight:600;display:inline-flex;align-items:center;gap:2px;padding:0 8px 0 0;margin:12px 0 0;min-height:44px;cursor:pointer}
 .catback:active{color:var(--ink)}
 .catview-head{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
 .catview-head .tile{width:42px;height:42px;border-radius:11px}
 .catview-head .tile svg{width:22px;height:22px}
-.catview-head h2{flex:1;min-width:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catview-head h2{flex:1;min-width:0;font-size:var(--fs-title);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tool-list{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
 .tool-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line-soft);padding:9px 12px;cursor:pointer;font:inherit;color:inherit;min-height:50px}
 .tool-list>.tool-row:last-child{border-bottom:0}
@@ -413,30 +418,30 @@ body.in-tool .brandmark{font-size:17px;letter-spacing:-.01em;text-transform:none
 .tile{width:30px;height:30px;flex:none;border-radius:8px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
 .tile svg{width:17px;height:17px}
 .rowmeta{flex:1;min-width:0}
-.rowmeta b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowmeta b{display:block;font-size:var(--fs-body);font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Short descriptions wrap to at most two lines and cut only at a word
    boundary — never the old single-line mid-word ellipsis. */
-.rowmeta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--ink2);margin-top:1px}
-.catcount{flex:none;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--surface2);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.rowmeta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-small);color:var(--ink2);margin-top:1px}
+.catcount{flex:none;font-size:var(--fs-caption);font-weight:600;color:var(--ink2);background:var(--surface2);border-radius:99px;padding:3px 8px;white-space:nowrap}
 .chev{flex:none;color:var(--ink2);display:grid;place-items:center}
 .tool-row .star{position:static;width:44px;height:44px;flex:none}
 .dropzone{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;text-align:left;margin-top:14px}
 .dropzone .dzic{margin:0}
-.dropzone strong{font-size:14.5px;display:inline}
-.dropzone p{font-size:12.5px}
-.dropzone .btn{margin:0!important;margin-left:auto!important;min-height:38px;padding:7px 12px;font-size:13.5px;flex:none}
+.dropzone strong{font-size:var(--fs-body);display:inline}
+.dropzone p{font-size:var(--fs-small)}
+.dropzone .btn{margin:0!important;margin-left:auto!important;min-height:38px;padding:7px 12px;font-size:var(--fs-body-sm);flex:none}
 .dropzone .suggest{flex-basis:100%}
 #homeCatChips{display:none!important}
 .viewhead{margin:14px 0 2px}
-.viewhead h2{font-size:20px}
+.viewhead h2{font-size:var(--fs-title)}
 .catchips{padding-bottom:6px}
-.catchip{min-height:44px;padding:7px 13px;font-size:13.5px;border-radius:8px}
+.catchip{min-height:44px;padding:7px 13px;font-size:var(--fs-body-sm);border-radius:8px}
 .panel{border-radius:12px;box-shadow:none}
 .card,.grid{display:none!important}
-footer{font-size:12.5px;margin-top:28px}
+footer{font-size:var(--fs-small);margin-top:28px}
 .bottomnav{border-top:1px solid var(--line-soft)}
-.navbtn{min-height:56px;font-size:11px}
-.sidebar .brandmark{font-size:22px}
+.navbtn{min-height:56px;font-size:var(--fs-caption)}
+.sidebar .brandmark{font-size:var(--fs-display)}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* v1.3.4 (Appearance): the Reduced motion preference disables the same
@@ -556,3 +561,33 @@ html[data-density="compact"] footer{margin-top:24px}
 /* Toast notifications (v1.3.3): transient shell-level confirmation banner. */
 .toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px);z-index:60;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ v1.3.5 UI polish: shell & surface consistency ============
+   One coherent increment (see docs/reports/V1.3.5_UI_AUDIT.md):
+   tool titles stop clipping, bottom-nav active state matches the
+   sidebar pill, dropzones lose the card-in-card double border, and
+   empty states get an icon + next action. CSS only, no behaviour. */
+/* Tool title: 16px in-tool (above) fits 360px+; at <=360px the cube
+   logo yields its width to the title so long names ("Document
+   Scanner", "TAG_BAG Generator") never clip at 320px either. The
+   logo stays on Home / sidebar / wider screens. */
+body.in-tool .topbar-in{gap:2px;padding-left:4px}
+@media (max-width:360px){
+  body.in-tool .brandmark .box{display:none}
+  body.in-tool .brandmark{font-size:15px}
+}
+/* Bottom nav: active pill, same language as the desktop sidebar. */
+.bottomnav{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+.bottomnav .navbtn{border-radius:12px;min-height:52px}
+.bottomnav .navbtn[aria-current="page"]{background:var(--brand-soft)}
+/* Dropzone: inside a panel the picker is a filled well, not a second
+   dashed border inside the card border. (Home's Quick upload keeps
+   its dashed zone — there the dashed border is the only surface.) */
+.filepick{background:transparent}
+.panel .filepick{border-color:transparent;background:var(--surface2)}
+.panel .filepick:hover{border-color:var(--line)}
+/* Empty state: icon chip, heading, one line of guidance, one action. */
+.empty-state{text-align:center;padding:44px 20px 36px}
+.empty-state .es-ic{width:56px;height:56px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;margin:0 auto 14px;color:var(--ink2)}
+.empty-state h3{font-size:var(--fs-title-sm);font-weight:700;margin:0 0 6px}
+.empty-state p{color:var(--ink2);font-size:var(--fs-body-sm);line-height:1.5;max-width:36ch;margin:0 auto 16px}

@@ -1452,7 +1452,8 @@ function renderFavs(){
   let html="";
   if(favs.length) html+='<div class="section-label">Favourites</div><div class="tool-list">'+favs.map(toolRowHTML).join("")+'</div>';
   if(rec.length) html+='<div class="section-label">Recent</div><div class="tool-list">'+rec.map(toolRowHTML).join("")+'</div>';
-  $("#favsLists").innerHTML=html||'<p class="empty-note">No favourites yet. Open any tool and tap its star, or tap the star on a tool row.</p>';
+  $("#favsLists").innerHTML=html||'<div class="empty-state"><div class="es-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></div><h3>No favourites yet</h3><p>Open any tool and tap its star, or tap the star on a tool row, and it will be pinned here.</p><button class="btn primary" id="favsBrowseBtn" type="button">Browse tools</button></div>';
+  const fb=$("#favsBrowseBtn"); if(fb)fb.addEventListener("click",()=>showView("tools"));
 }
 async function openTool(id,file){
   const t=TOOLMAP[id]; if(!t)return;
@@ -2077,7 +2078,7 @@ const OFFLINE_HASHES={
   "icon.svg":"1e58532297c13170c929b1ca672868834d6c3e09e4118ce266d08441431a341f",
   "icon-192.png":"557a742748829873d3b9c1bfed067c1120bc86653643e138683981e692fbef9c",
   "icon-512.png":"d1bc0ca3bdf8c611a05a3ae048ad75f1199a483d3b8c1057b15d105789393642",
-  "assets/app.css":"15400ddeaa97e2bafd4d594aebc9cd60a0b0ea73848caef3ef588a50f63386d1",
+  "assets/app.css":"712f1146e29ca9ca9d211270b860e32bfb25b983b8a47de602f0e77b98d92d2e",
   "assets/qpdf.wasm":"69a17eecb26ef73e6b853487500802b18523c7b453382de0063bb2d387edb6bd",
   "assets/qpdf.js":"c0e8fe62e0c3385dd8cb5d6b613f74d87a4138a3a3343e2add45a067a14d0884",
   "assets/lib-2.js":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
